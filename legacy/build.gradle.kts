@@ -50,6 +50,17 @@ android {
             applicationId = "com.nmp90.mysimplediary.test"
             resValue("string", "app_name", "My Simple Diary Test")
         }
+
+        // The old app as the end-to-end tests install it before updating to the new one.
+        create("Baseline") {
+            dimension = "default"
+            applicationId = "com.nmp90.mysimplediary.e2e"
+            resValue("string", "app_name", "Diary E2E")
+            signingConfig = signingConfigs.create("e2e") {
+                storeFile = rootProject.file("e2e/fixtures/e2e-tests-only.keystore")
+                storePassword = "e2e-tests-only"; keyAlias = "e2e"; keyPassword = "e2e-tests-only"
+            }
+        }
     }
 }
 

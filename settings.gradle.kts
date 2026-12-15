@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "simple-diary-android"
-include(":app")
+include(":legacy") // the old app, removed in phase 1.11
