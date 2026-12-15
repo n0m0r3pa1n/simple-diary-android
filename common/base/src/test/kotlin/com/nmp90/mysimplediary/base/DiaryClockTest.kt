@@ -33,11 +33,14 @@ class DiaryClockTest {
         clock.set(LocalDateTime(2026, 10, 25, 3, 30)); assertThat(clock.today()).isEqualTo(LocalDate(2026, 10, 25))
     }
 
-    @Test fun `the system clock tells the time`() = assertThat(SystemDiaryClock().now() > FakeClock(at = LocalDateTime(2020, 1, 1, 0, 0)).now()).isTrue()
+    @Test fun `the system clock tells the time and the zone of the phone`() { assertThat(SystemDiaryClock().now() > FakeClock(at = LocalDateTime(2020, 1, 1, 0, 0)).now()).isTrue(); assertThat(SystemDiaryClock().zone()).isEqualTo(TimeZone.currentSystemDefault()) }
+    @Test fun `files and work have their own threads`() = assertThat(DiaryDispatchers().run { io === work }).isFalse()
 
     @Test fun `outcome keeps the reason`() {
         assertThat(Outcome.Done(2).map { it * 2 }).isEqualTo(Outcome.Done(4))
         val failed: Outcome<Int> = Outcome.Failed(Outcome.Reason.NoSpace)
         assertThat(failed.map { it * 2 }).isEqualTo(failed)
     }
+
+    @Test fun `the same words are equal`() { assertThat(Words.Res(1, listOf(Words.Plain("Sage")))).isEqualTo(Words.Res(1, listOf(Words.Plain("Sage")))); assertThat(Words.Res(1)).isNotEqualTo(Words.Res(2)) }
 }

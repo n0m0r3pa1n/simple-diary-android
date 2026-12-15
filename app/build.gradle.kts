@@ -9,6 +9,8 @@ android {
         versionName = "2.0"
     }
     androidResources { generateLocaleConfig = true; localeFilters += listOf("en", "bg") }
+    // Both languages are always on the phone, because the person may choose one that is not the system's.
+    bundle.language.enableSplit = false
     signingConfigs.create("e2e") { storeFile = rootProject.file("e2e/fixtures/e2e-tests-only.keystore"); storePassword = "e2e-tests-only"; keyAlias = "e2e"; keyPassword = "e2e-tests-only" }
     flavorDimensions += "world"
     productFlavors {

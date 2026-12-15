@@ -2,6 +2,7 @@ import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.dsl.TestExtension
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -23,9 +24,22 @@ internal fun Project.namespace() = ROOT + path.removePrefix(":feature").removePr
 
 private fun Project.kotlinOptions() {
     extensions.configure<JavaPluginExtension> { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
-    tasks.withType<KotlinCompile>().configureEach { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); allWarningsAsErrors.set(true); freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime") } }
+    tasks.withType<KotlinCompile>().configureEach { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); allWarningsAsErrors.set(true); freeCompilerArgs.addAll("-opt-in=kotlin.time.ExperimentalTime", "-jvm-default=no-compatibility") } }
     val jdk = extensions.getByType<JavaToolchainService>().launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
     tasks.withType<Test>().configureEach { javaLauncher.set(jdk); testLogging { events("failed"); setExceptionFormat("full") } }
+}
+
+/** How much of the code the unit tests must reach. Screens are not counted here: each must have its own UI test and pictures instead. */
+private fun Project.coverage(atLeast: Int) {
+    pluginManager.apply("org.jetbrains.kotlinx.kover")
+    extensions.configure<KoverProjectExtension> {
+        currentProject { sources { excludedSourceSets.add("testFixtures") } }
+        reports {
+            filters.excludes { classes("*.di.*", "*.BuildConfig", "*Screen*Kt*", "*Sheet*Kt*", "*ComposableSingletons*", "metro.hints.*", "*MetroFactory*", "*MetroContribution*", "*\$\$serializer"); annotatedBy("androidx.compose.runtime.Composable") }
+            verify.rule("lines reached by unit tests") { minBound(atLeast) }
+        }
+    }
+    tasks.matching { it.name == "check" }.configureEach { dependsOn("koverVerify") }
 }
 
 private fun Project.plainKotlin() {
@@ -53,7 +67,7 @@ private fun Project.androidTests() = dependencies {
     for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "androidx-test-runner", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
 }
 
-class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) = p.plainKotlin() }
+class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) { p.plainKotlin(); p.coverage(95) } }
 
 class CommonAndroidPlugin : Plugin<Project> {
     override fun apply(p: Project) = p.run { pluginManager.apply("com.android.library"); extensions.configure<LibraryExtension> { android(this) }; androidTests() }
@@ -84,6 +98,7 @@ class MetroPlugin : Plugin<Project> { override fun apply(p: Project) { p.pluginM
 class FeatureImplPlugin : Plugin<Project> {
     override fun apply(p: Project) = p.run {
         for (id in listOf("diary.common.android", "diary.compose", "diary.metro")) pluginManager.apply(id)
+        coverage(85)
         dependencies {
             for (m in listOf(path.removeSuffix("impl") + "api", ":common:base", ":common:ui", ":common:navigation")) "implementation"(project(m))
             for (l in listOf("androidx-lifecycle-runtime-compose", "androidx-lifecycle-viewmodel-compose", "metrox-viewmodel-compose")) "implementation"(lib(l))

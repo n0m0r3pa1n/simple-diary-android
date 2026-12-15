@@ -1,6 +1,7 @@
 package com.nmp90.mysimplediary.ui
 
 import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +31,7 @@ val LocalDiaryColors = staticCompositionLocalOf { colorsOf(DiaryLook()) }
 
 object Diary { val colors: DiaryColors @Composable get() = LocalDiaryColors.current; val look: DiaryLook @Composable get() = LocalDiaryLook.current }
 
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
 fun canMatchWallpaper() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable fun DiaryTheme(look: DiaryLook, content: @Composable () -> Unit) {

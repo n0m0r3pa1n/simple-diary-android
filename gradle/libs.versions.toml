@@ -13,6 +13,7 @@ work = "2.12.0"
 robolectric = "4.18.1"
 roborazzi = "1.82.0"
 turbine = "1.2.1"
+kover = "0.9.11"
 truth = "1.4.5"
 testCore = "1.7.0"
 testRunner = "1.7.0"
@@ -45,6 +46,7 @@ plugin-kotlin-compose = { module = "org.jetbrains.kotlin:compose-compiler-gradle
 plugin-kotlin-serialization = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 plugin-ksp = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 plugin-metro = { module = "dev.zacsweers.metro:gradle-plugin", version.ref = "metro" }
+plugin-kover = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 plugin-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }

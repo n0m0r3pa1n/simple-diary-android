@@ -7,6 +7,7 @@ dependencies {
     implementation(libs.plugin.kotlin.serialization)
     implementation(libs.plugin.ksp)
     implementation(libs.plugin.metro)
+    implementation(libs.plugin.kover)
     implementation(libs.plugin.roborazzi)
     testImplementation(libs.junit)
 }

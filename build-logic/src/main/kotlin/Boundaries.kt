@@ -8,19 +8,20 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import java.io.File
 
-/** Stops the build at once when a module asks for something it must not know. */
-internal fun Project.guardDependencies() {
+/** Stops the build before anything is compiled when a module asks for something it must not know. */
+internal fun Project.guardDependencies() = afterEvaluate {
     val from = path
-    configurations.configureEach {
-        val tests = name.contains("test", ignoreCase = true)
-        val declared = name.endsWith("api", true) || name.endsWith("implementation", true) || name.endsWith("compileOnly", true)
-        if (declared) dependencies.configureEach {
-            val why = when (this) {
-                is ProjectDependency -> ModuleRules.project(from, path, tests)
-                is ExternalDependency -> if (tests) null else ModuleRules.library(from, "$group:$name")
-                else -> null
+    for (c in configurations) {
+        if (listOf("api", "implementation", "compileOnly", "runtimeOnly").none { c.name.endsWith(it, ignoreCase = true) }) continue
+        val tests = c.name.contains("test", ignoreCase = true)
+        // Read, not watched: Gradle does not tell a watcher about libraries that come from the version catalog.
+        for (d in c.dependencies) {
+            val (to, why) = when (d) {
+                is ProjectDependency -> d.path to ModuleRules.project(from, d.path, tests)
+                is ExternalDependency -> "${d.group}:${d.name}".let { it to if (tests) null else ModuleRules.library(from, it) }
+                else -> continue
             }
-            if (why != null) throw GradleException("$from must not depend on ${if (this is ProjectDependency) path else "$group:$name"}: $why")
+            if (why != null) throw GradleException("$from must not depend on $to: $why")
         }
     }
 }
@@ -34,7 +35,7 @@ abstract class CheckSources : DefaultTask() {
 
     @TaskAction fun check() {
         val src = root.get()
-        val bad = SourceRules.check(sources.files.filter { it.extension == "kt" }.map {
+        val bad = SourceRules.check(sources.files.map {
             val rel = it.relativeTo(src).invariantSeparatorsPath; SourceRules.Source(module.get(), rel.substringBefore('/'), it.name, it.readText())
         })
         if (bad.isNotEmpty()) throw GradleException("Rules from docs/IMPLEMENTATION.md, part 2:\n" + bad.joinToString("\n") { "  - $it" })
@@ -45,7 +46,7 @@ abstract class CheckSources : DefaultTask() {
 internal fun Project.guardSources() {
     val task = tasks.register("checkSources", CheckSources::class.java) {
         group = "verification"; description = "Checks the module's layers, portability, colors, texts and that every screen is tested."
-        module.set(path.substringBeforeLast(":checkSources")); root.set(layout.projectDirectory.dir("src").asFile); sources.from(layout.projectDirectory.dir("src"))
+        module.set(path.substringBeforeLast(":checkSources")); root.set(layout.projectDirectory.dir("src").asFile); sources.from(layout.projectDirectory.dir("src").asFileTree.matching { include("**/*.kt") })
     }
     tasks.matching { it.name == "check" || it.name == "assemble" }.configureEach { dependsOn(task) }
 }
