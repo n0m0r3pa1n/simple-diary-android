@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.update
 
 class InMemoryPreferences : Preferences {
     private val all = MutableStateFlow(emptyMap<String, Any>())
-    @Suppress("UNCHECKED_CAST") override fun <T : Any> watch(preference: Preference<T>): Flow<T> = all.map { it[preference.name] as T? ?: preference.default }.distinctUntilChanged()
-    override suspend fun <T : Any> set(preference: Preference<T>, value: T): Unit = all.update { it + (preference.name to value) }
+    // Written and read the same way as on the phone, so that a test sees the same values.
+    override fun <T : Any> watch(preference: Preference<T>): Flow<T> = all.map { it[preference.name]?.let(preference.read) ?: preference.default }.distinctUntilChanged()
+    override suspend fun <T : Any> set(preference: Preference<T>, value: T): Unit = all.update { it + (preference.name to preference.write(value)) }
 }

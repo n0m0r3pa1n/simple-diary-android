@@ -1,0 +1,56 @@
+package com.nmp90.mysimplediary.e2e
+
+import android.content.Intent
+import android.os.ParcelFileDescriptor
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import java.util.regex.Pattern
+
+const val APP = "com.nmp90.mysimplediary.e2e"
+
+/** The phone in a person's hand. It knows only what is on the screen. A failed test leaves a picture and the screen's text. */
+class Phone : TestWatcher() {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    val device: UiDevice = UiDevice.getInstance(ins)
+    fun shell(command: String): String = device.executeShellCommand(command).trim()
+
+    override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); language("en-US") }
+    override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); shell("uiautomator dump $at.xml") }
+
+    /** A phone that has never had the app. */
+    fun fresh() { shell("pm clear $APP") }
+    fun open() { ins.targetContext.startActivity(ins.targetContext.packageManager.getLaunchIntentForPackage(APP)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 15_000)) { "the app did not open" } }
+    /** As the system does when it needs memory: no goodbye. */
+    fun killInBackground() { device.pressHome(); device.waitForIdle(); device.wait(Until.gone(By.pkg(APP).depth(0)), 5_000); shell("am kill $APP"); check(shell("pidof $APP").isEmpty()) { "still running" } }
+    fun stop() { shell("am force-stop $APP") }
+    fun language(tag: String) { if (android.os.Build.VERSION.SDK_INT >= 33) shell("cmd locale set-app-locales $APP --locales $tag") }
+    fun moveClock(minutes: Long): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --el minutes $minutes").substringAfter("data=\"").substringBefore('"')
+
+    fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
+    fun sees(text: String): Boolean = device.hasObject(By.text(text))
+    fun press(text: String) { see(text).click(); device.waitForIdle() }
+    fun back() { device.pressBack(); device.waitForIdle() }
+
+    /** Waits, and looks further down the page when there is more. */
+    private fun find(text: String): UiObject2? {
+        device.wait(Until.findObject(By.text(text)), 8_000)?.let { return it }
+        device.findObject(By.pkg(APP).scrollable(true))?.let { it.setGestureMargin(it.visibleBounds.height() / 6); it.scrollUntil(Direction.DOWN, Until.hasObject(By.text(text))) }
+        return device.findObject(By.text(text))
+    }
+    fun words(): List<String> = device.findObjects(By.pkg(APP).text(Pattern.compile("(?s).+"))).mapNotNull { runCatching { it.text }.getOrNull() }
+
+    /** Installs a package that the tests carry with them. */
+    fun install(asset: String) {
+        val bytes = ins.context.assets.open(asset).use { it.readBytes() }
+        val (out, into) = ins.uiAutomation.executeShellCommandRw("pm install -r -d -S ${bytes.size}").let { it[0] to it[1] }
+        ParcelFileDescriptor.AutoCloseOutputStream(into).use { it.write(bytes) }
+        val said = ParcelFileDescriptor.AutoCloseInputStream(out).use { it.readBytes().decodeToString() }
+        check("Success" in said) { "pm install said $said" }
+    }
+}

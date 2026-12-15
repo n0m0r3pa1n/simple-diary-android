@@ -12,6 +12,16 @@ object SourceRules {
 
     fun check(sources: List<Source>): List<String> = sources.filter { it.set == "main" }.flatMap(::file) + untested(sources)
 
+    private val address = Regex("(?:data object|data class|object|class) (\\w+)(?:\\([^{]*?\\))? : NavKey")
+    private val drawn = Regex("\\bscreen<(\\w+)>")
+
+    /** Every address has exactly one screen, across all features. */
+    fun checkScreens(sources: List<Source>): List<String> {
+        val main = sources.filter { it.set == "main" }; val screens = main.flatMap { s -> drawn.findAll(s.text).map { it.groupValues[1] } }.groupingBy { it }.eachCount()
+        val keys = main.filter { it.module.endsWith(":api") }.flatMap { s -> address.findAll(s.text).map { it.groupValues[1] } }
+        return keys.mapNotNull { k -> when (screens[k] ?: 0) { 1 -> null; 0 -> "$k has no screen; register it with screen<$k> in its impl"; else -> "$k has more than one screen" } } + (screens.keys - keys.toSet()).map { "$it is drawn but is not an address in any api" }
+    }
+
     private fun file(s: Source): List<String> = buildList {
         fun bad(why: String) { add("${s.module} ${s.name}: $why") }
         val isFeature = s.module.startsWith(":feature")

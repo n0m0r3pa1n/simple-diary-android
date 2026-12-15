@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_your_day">Твоят ден</string>
+    <string name="settings_how_it_looks">Как изглежда</string>
+    <string name="settings_privacy">Поверителност</string>
+    <string name="settings_your_data">Твоите данни</string>
+    <string name="settings_about">За приложението</string>
+</resources>

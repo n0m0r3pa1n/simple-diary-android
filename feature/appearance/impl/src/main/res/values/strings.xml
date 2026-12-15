@@ -1,0 +1,23 @@
+<resources>
+    <string name="look_title">Choose your look</string>
+    <string name="look_later">You can change it any time in Settings.</string>
+    <string name="look_sage">Sage</string>
+    <string name="look_rose">Rose</string>
+    <string name="look_system">System</string>
+    <string name="look_light">Light</string>
+    <string name="look_dark">Dark</string>
+    <string name="look_wallpaper">Match my wallpaper</string>
+    <string name="look_wallpaper_detail">Take the colors from your phone instead</string>
+    <string name="look_continue">Continue</string>
+    <string name="look_theme">Theme</string>
+    <string name="look_wallpaper_colors">Wallpaper colors</string>
+    <string name="look_now_system">%1$s, light or dark with the system</string>
+    <string name="look_now_light">%1$s, light</string>
+    <string name="look_now_dark">%1$s, dark</string>
+    <string name="look_preview_day">Monday</string>
+    <string name="look_preview_prompt">What happened today?</string>
+    <string name="look_preview_entry1">Calm Sunday</string>
+    <string name="look_preview_text1">A long walk in the park</string>
+    <string name="look_preview_entry2">Market and soup</string>
+    <string name="look_preview_text2">Cooked for the week</string>
+</resources>

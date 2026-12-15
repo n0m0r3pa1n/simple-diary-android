@@ -1,0 +1,51 @@
+package com.nmp90.mysimplediary.app
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import com.nmp90.mysimplediary.appearance.api.domain.Appearance
+import com.nmp90.mysimplediary.base.DiaryClock
+import com.nmp90.mysimplediary.base.DiaryDispatchers
+import com.nmp90.mysimplediary.navigation.BackStacks
+import com.nmp90.mysimplediary.navigation.Navigator
+import com.nmp90.mysimplediary.navigation.Screen
+import com.nmp90.mysimplediary.navigation.Tab
+import com.nmp90.mysimplediary.preferences.Preferences
+import com.nmp90.mysimplediary.preferences.StoredPreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import java.io.File
+import kotlin.reflect.KClass
+
+/** Everything the app is made of. The features add themselves; nothing here names their screens. */
+@DependencyGraph(AppScope::class)
+interface AppGraph : ViewModelGraph {
+    val stacks: BackStacks
+    val appearance: Appearance
+    val clock: DiaryClock
+
+    @Provides fun context(app: Application): Context = app
+    @Provides @SingleIn(AppScope::class) fun dispatchers(): DiaryDispatchers = DiaryDispatchers()
+    @Provides @SingleIn(AppScope::class) fun preferences(context: Context, dispatchers: DiaryDispatchers): Preferences = StoredPreferences(File(context.filesDir, "settings.preferences_pb"), CoroutineScope(SupervisorJob() + dispatchers.io))
+    @Provides @SingleIn(AppScope::class) fun stacks(tabs: Set<Tab>, screens: Set<Screen<*>>): BackStacks = BackStacks(tabs, screens)
+    @Provides fun navigator(stacks: BackStacks): Navigator = stacks
+
+    @DependencyGraph.Factory fun interface Factory { fun create(@Provides app: Application): AppGraph }
+}
+
+@Inject @ContributesBinding(AppScope::class) @SingleIn(AppScope::class)
+class DiaryViewModels(
+    override val viewModelProviders: Map<KClass<out ViewModel>, () -> ViewModel>,
+    override val assistedFactoryProviders: Map<KClass<out ViewModel>, () -> ViewModelAssistedFactory>,
+    override val manualAssistedFactoryProviders: Map<KClass<out ManualViewModelAssistedFactory>, () -> ManualViewModelAssistedFactory>,
+) : MetroViewModelFactory()

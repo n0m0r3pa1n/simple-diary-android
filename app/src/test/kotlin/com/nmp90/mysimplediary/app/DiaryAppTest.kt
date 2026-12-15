@@ -1,0 +1,61 @@
+package com.nmp90.mysimplediary.app
+
+import android.content.Intent
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.nmp90.mysimplediary.appearance.api.ui.LookKey
+import com.nmp90.mysimplediary.settings.api.ui.SettingsKey
+import com.nmp90.mysimplediary.uitesting.checkAccessible
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The whole app put together, with the real graph and every feature. */
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [35], qualifiers = "w390dp-h844dp-440dpi")
+class DiaryAppTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val app get() = ApplicationProvider.getApplicationContext<DiaryApplication>()
+    private fun wait(text: String) = try { compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() } } catch (e: Throwable) { throw AssertionError("no \"$text\" in " + compose.onAllNodes(androidx.compose.ui.test.hasText("", substring = true)).fetchSemanticsNodes().map { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text) }, e) }
+
+    @Test fun `the first time asks for a look and never again`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { wait("Choose your look"); compose.checkAccessible(); compose.onNodeWithText("Continue").performClick(); wait("How it looks") }
+        app.graph.stacks.restore("")
+        ActivityScenario.launch(DiaryActivity::class.java).use { wait("How it looks"); compose.onAllNodesWithText("Continue").assertCountEquals(0) }
+    }
+
+    @Test fun `settings lead to the theme, the choice shows at once and back returns`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { s ->
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme")
+            compose.onNodeWithText("Sage, light or dark with the system", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Theme").performClick(); wait("Choose your look")
+            compose.onNodeWithText("Dark").performScrollTo().performClick(); compose.onNodeWithText("Rose").performClick()
+            s.onActivity { it.onBackPressedDispatcher.onBackPressed() }; wait("Rose, dark")
+        }
+    }
+
+    @Test fun `the place is kept when the system closes the app`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { s -> wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme"); compose.onNodeWithText("Theme").performClick(); wait("Choose your look"); s.recreate(); wait("Choose your look"); assertThat(app.graph.stacks.current).isEqualTo(LookKey()) }
+    }
+
+    @Test fun `a notification opens its screen and back leads to the first tab`() {
+        val open = Intent(app, DiaryActivity::class.java).putExtra(DiaryActivity.OPEN, app.graph.stacks.write(LookKey()))
+        ActivityScenario.launch<DiaryActivity>(open).use { s ->
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); compose.waitUntil(5_000) { compose.runOnIdle { app.graph.stacks.gated == null } }
+            assertThat(app.graph.stacks.current).isEqualTo(LookKey()); s.onActivity { it.onBackPressedDispatcher.onBackPressed() }; wait("How it looks"); assertThat(app.graph.stacks.current).isEqualTo(SettingsKey)
+        }
+    }
+
+    @Test fun `an address nobody knows opens the diary as usual`() { ActivityScenario.launch<DiaryActivity>(Intent(app, DiaryActivity::class.java).putExtra(DiaryActivity.OPEN, "{\"name\":\"gone\",\"value\":{}}")).use { wait("Continue"); compose.onNodeWithText("Continue").assertIsDisplayed() } }
+}

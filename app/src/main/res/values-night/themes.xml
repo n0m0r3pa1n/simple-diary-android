@@ -1,0 +1,6 @@
+<resources>
+    <style name="Diary" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+    <color name="window">#111412</color>
+</resources>

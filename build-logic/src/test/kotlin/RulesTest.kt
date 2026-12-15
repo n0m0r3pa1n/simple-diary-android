@@ -40,4 +40,9 @@ class RulesTest {
         assertEquals(2, bad(s).size); assertEquals(1, bad(s, ui).size); assertEquals(1, bad(s, pic).size); assertTrue(bad(s, ui, pic).isEmpty())
         assertEquals(2, bad(src(impl, "notes.impl.ui", "@Composable internal fun TagsSheet() {}")).size)
     }
+    @Test fun `every address has exactly one screen`() {
+        val key = src(":feature:notes:api", "notes.api.ui", "@Serializable public data class NoteKey(val id: Long = 1, val day: String? = null) : NavKey\npublic data object ListKey : NavKey"); fun draws(k: String) = src(impl, "notes.impl.di", "screen<$k> {}")
+        assertEquals(2, SourceRules.checkScreens(listOf(key)).size); assertTrue(SourceRules.checkScreens(listOf(key, draws("NoteKey"), draws("ListKey"))).isEmpty())
+        assertEquals(1, SourceRules.checkScreens(listOf(key, draws("NoteKey"), draws("NoteKey"), draws("ListKey"))).size); assertEquals(1, SourceRules.checkScreens(listOf(draws("LostKey"))).size)
+    }
 }

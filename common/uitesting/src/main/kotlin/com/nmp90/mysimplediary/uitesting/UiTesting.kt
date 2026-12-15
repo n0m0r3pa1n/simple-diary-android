@@ -45,7 +45,8 @@ fun SemanticsNodeInteractionsProvider.checkAccessible(minimum: Float = 48f) {
     fun name(n: SemanticsNode): String = (n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).joinToString(" ").trim()
     fun look(n: SemanticsNode) {
         val pressed = n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.Disabled) == null
-        if (pressed) {
+        // What is scrolled out of sight has no size yet and is checked by the pictures that show it.
+        if (pressed && !n.boundsInRoot.isEmpty) {
             val d = n.layoutInfo.density.density; val b = n.touchBoundsInRoot
             if (name(n).isEmpty() && n.config.getOrNull(SemanticsProperties.EditableText) == null) bad += "something at ${n.boundsInRoot} can be pressed but has no name"
             if (b.width / d + .5f < minimum || b.height / d + .5f < minimum) bad += "\"${name(n)}\" is ${(b.width / d).toInt()} by ${(b.height / d).toInt()} dp"

@@ -62,11 +62,16 @@ class BackStacks(tabs: Collection<Tab>, screens: Collection<Screen<*>>) : Naviga
 
     /** Takes back what [save] wrote. Addresses that no longer exist, after an update, are left out with everything above them. */
     fun restore(text: String) {
+        stacks.values.forEach { while (it.size > 1) it.removeAt(it.lastIndex) }; tab = first
         val saved = runCatching { Json.decodeFromString(Saved.serializer(), text) }.getOrNull() ?: return
         if (saved.stacks.size != tabs.size) return
         tabs.forEachIndexed { i, t -> val stack = stacks.getValue(t.key); for (k in saved.stacks[i]) stack.add(decode(k) ?: break) }
         tab = tabs.getOrNull(saved.tab)?.key ?: first
     }
+
+    /** One address as text, for a notification or the widget. */
+    fun write(key: NavKey): String = Json.encodeToString(Saved.Key.serializer(), Saved.Key(name(key), encode(key)))
+    fun read(text: String): NavKey? = runCatching { Json.decodeFromString(Saved.Key.serializer(), text) }.getOrNull()?.let(::decode)
 
     private fun name(key: NavKey) = screens.getValue(key::class).serializer.descriptor.serialName
     @Suppress("UNCHECKED_CAST") private fun encode(key: NavKey) = Json.encodeToJsonElement(screens.getValue(key::class).serializer as KSerializer<NavKey>, key)

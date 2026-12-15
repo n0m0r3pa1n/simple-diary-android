@@ -38,6 +38,7 @@ class BackStacksTest {
     }
     @Test fun `what an update removed is left out of the history`() { nav.goTo(Pick(1)); nav.goTo(Entry(1)); val later = BackStacks(testTabs, testScreens.filter { it.key != Pick::class }).apply { restore(nav.save()) }; assertThat(later.stackOf(Home)).containsExactly(Home) }
     @Test fun `a damaged history starts over`() { nav.restore("{nonsense"); assertThat(nav.current).isEqualTo(Home); nav.restore(BackStacks(testTabs.take(1), testScreens).save()); assertThat(nav.current).isEqualTo(Home) }
+    @Test fun `an address can be written and read`() { assertThat(nav.read(nav.write(Entry(4)))).isEqualTo(Entry(4)); assertThat(nav.read("{}")).isNull(); assertThat(nav.read("""{"name":"gone","value":{}}""")).isNull() }
     @Test fun `a gate stands in front of everything`() { nav.hold(Entry(0)); assertThat(nav.current).isEqualTo(Entry(0)); assertThat(nav.canGoBack).isFalse(); nav.release(); assertThat(nav.current).isEqualTo(Home) }
 
     @Test fun `a forgotten or doubled screen is a mistake we hear about`() {

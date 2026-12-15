@@ -1,0 +1,23 @@
+<resources>
+    <string name="look_title">Избери как да изглежда</string>
+    <string name="look_later">Можеш да го смениш по всяко време от Настройки.</string>
+    <string name="look_sage">Салвия</string>
+    <string name="look_rose">Роза</string>
+    <string name="look_system">Системно</string>
+    <string name="look_light">Светло</string>
+    <string name="look_dark">Тъмно</string>
+    <string name="look_wallpaper">Цветове от тапета</string>
+    <string name="look_wallpaper_detail">Вземи цветовете от телефона</string>
+    <string name="look_continue">Продължи</string>
+    <string name="look_theme">Тема</string>
+    <string name="look_wallpaper_colors">Цветове от тапета</string>
+    <string name="look_now_system">%1$s, светло или тъмно със системата</string>
+    <string name="look_now_light">%1$s, светло</string>
+    <string name="look_now_dark">%1$s, тъмно</string>
+    <string name="look_preview_day">Понеделник</string>
+    <string name="look_preview_prompt">Какво се случи днес?</string>
+    <string name="look_preview_entry1">Спокойна неделя</string>
+    <string name="look_preview_text1">Дълга разходка в парка</string>
+    <string name="look_preview_entry2">Пазар и супа</string>
+    <string name="look_preview_text2">Сготвих за седмицата</string>
+</resources>

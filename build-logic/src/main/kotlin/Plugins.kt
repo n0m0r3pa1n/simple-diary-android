@@ -88,6 +88,7 @@ class FeatureImplPlugin : Plugin<Project> {
             for (m in listOf(path.removeSuffix("impl") + "api", ":common:base", ":common:ui", ":common:navigation")) "implementation"(project(m))
             for (l in listOf("androidx-lifecycle-runtime-compose", "androidx-lifecycle-viewmodel-compose", "metrox-viewmodel-compose")) "implementation"(lib(l))
             for (c in listOf("testImplementation", "androidTestImplementation")) { c(project(":common:uitesting")); c(testFixtures(project(path.removeSuffix("impl") + "api"))) }
+            "testImplementation"(project(":common:testing"))
         }
     }
 }
@@ -96,12 +97,21 @@ class AppPlugin : Plugin<Project> {
     override fun apply(p: Project) = p.run {
         pluginManager.apply("com.android.application"); extensions.configure<ApplicationExtension> { android(this); defaultConfig.targetSdk = 37 }
         for (id in listOf("diary.compose", "diary.metro")) pluginManager.apply(id)
-        androidTests()
+        androidTests(); guardScreens()
     }
 }
 
+/** Tests that live outside the app and drive the installed, shrunk build like a person would. */
 class E2ePlugin : Plugin<Project> {
     override fun apply(p: Project) = p.run {
-        pluginManager.apply("com.android.test"); extensions.configure<TestExtension> { android(this); defaultConfig.targetSdk = 37 }
+        pluginManager.apply("com.android.test")
+        extensions.configure<TestExtension> {
+            android(this); defaultConfig.targetSdk = 37; targetProjectPath = ":app"
+            experimentalProperties["android.experimental.self-instrumenting"] = true
+            flavorDimensions += "world"; productFlavors.create("e2e") { dimension = "world" }
+            val signing = signingConfigs.create("e2e") { storeFile = rootProject.file("e2e/fixtures/e2e-tests-only.keystore"); storePassword = "e2e-tests-only"; keyAlias = "e2e"; keyPassword = "e2e-tests-only" }
+            buildTypes.maybeCreate("release").signingConfig = signing
+        }
+        dependencies { for (l in listOf("junit", "truth", "androidx-test-runner", "androidx-test-core", "androidx-test-ext-junit", "androidx-uiautomator")) "implementation"(lib(l)) }
     }
 }

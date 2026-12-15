@@ -49,3 +49,22 @@ internal fun Project.guardSources() {
     }
     tasks.matching { it.name == "check" || it.name == "assemble" }.configureEach { dependsOn(task) }
 }
+
+@CacheableTask
+abstract class CheckScreens : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val sources: ConfigurableFileCollection
+    @get:Internal abstract val root: Property<File>
+    @get:OutputFile val done = project.layout.buildDirectory.file("checkScreens.txt")
+
+    @TaskAction fun check() {
+        val bad = SourceRules.checkScreens(sources.files.map { val p = it.relativeTo(root.get()).invariantSeparatorsPath.split('/'); SourceRules.Source(":feature:${p[0]}:${p[1]}", p[3], it.name, it.readText()) })
+        if (bad.isNotEmpty()) throw GradleException("Addresses without one screen each:\n" + bad.joinToString("\n") { "  - $it" })
+        done.get().asFile.writeText("ok")
+    }
+}
+
+internal fun Project.guardScreens() {
+    val features = rootProject.layout.projectDirectory.dir("feature")
+    val task = tasks.register("checkScreens", CheckScreens::class.java) { group = "verification"; description = "Checks that every address of every feature has exactly one screen."; root.set(features.asFile); sources.from(features.asFileTree.matching { include("*/*/src/main/**/*.kt") }) }
+    tasks.matching { it.name == "check" || it.name == "preBuild" }.configureEach { dependsOn(task) }
+}
