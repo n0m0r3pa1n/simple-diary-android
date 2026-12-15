@@ -1,0 +1,90 @@
+package com.nmp90.mysimplediary.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.nmp90.mysimplediary.base.Words
+
+@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
+
+@Composable fun DiaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Surface(modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), content = content) }
+
+@Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(text, modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+
+/** One line of a list: opens something, or is switched on and off as a whole. */
+@Composable fun DiaryRow(title: String, modifier: Modifier = Modifier, detail: String? = null, icon: ImageVector? = null, divided: Boolean = false, onClick: (() -> Unit)? = null, checked: Boolean? = null, onChecked: (Boolean) -> Unit = {}, end: @Composable RowScope.() -> Unit = {}) {
+    if (divided) HorizontalDivider(color = Diary.colors.hairline)
+    val press = when {
+        checked != null -> Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChecked)
+        onClick != null -> Modifier.clickable(role = Role.Button, onClick = onClick)
+        else -> Modifier
+    }
+    Row(modifier.fillMaxWidth().then(press).heightIn(min = 66.dp).padding(vertical = 9.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        if (icon != null) Icon(icon, null, Modifier.size(24.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (!detail.isNullOrEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        end()
+        if (checked != null) Switch(checked, null) else if (onClick != null) Icon(DiaryIcons.Next, null, Modifier.size(20.dp))
+    }
+}
+
+/** A few words of which one is chosen. Stacks when the letters are large. */
+@Composable fun <T> ChoiceBar(options: List<T>, chosen: T, onChoose: (T) -> Unit, modifier: Modifier = Modifier, label: @Composable (T) -> String) =
+    Surface(modifier.fillMaxWidth(), RoundedCornerShape(26.dp), MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Row(Modifier.padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
+            for (o in options) {
+                val on = o == chosen
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent).selectable(on, role = Role.RadioButton) { onChoose(o) }.heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 10.dp), Alignment.Center) {
+                    Text(label(o), color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+
+/** The dot before a choice. The whole choice is pressed, not the dot. */
+@Composable fun ChoiceDot(on: Boolean, modifier: Modifier = Modifier) {
+    val line = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(modifier.size(20.dp).background(line, CircleShape), Alignment.Center) { Box(Modifier.size(if (on) 8.dp else 16.dp).background(if (on) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)) }
+}
+
+@Composable fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 56.dp), enabled, RoundedCornerShape(28.dp)) { Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }
+
+@Composable fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) = IconButton(onClick, modifier.size(48.dp)) { Icon(DiaryIcons.Back, stringResource(R.string.ui_back)) }

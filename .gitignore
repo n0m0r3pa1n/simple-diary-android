@@ -11,3 +11,6 @@
 
 # Kotlin compiler caches
 .kotlin/
+
+# Build output of every module
+build/

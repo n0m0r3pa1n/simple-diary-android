@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
@@ -16,3 +17,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "simple-diary-android"
 include(":legacy") // the old app, removed in phase 1.11
+include(":common:base", ":common:markdown", ":common:preferences")
+include(":common:ui", ":common:art", ":common:navigation", ":common:testing", ":common:uitesting")

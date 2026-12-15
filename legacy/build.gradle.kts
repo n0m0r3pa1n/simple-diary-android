@@ -1,8 +1,8 @@
 plugins {
-    alias(libs.plugins.android.application)
+    id("com.android.application")
     // Data binding with Kotlin still needs kapt; Room uses KSP.
     alias(libs.plugins.android.legacy.kapt)
-    alias(libs.plugins.ksp)
+    id("com.google.devtools.ksp")
 }
 
 android {

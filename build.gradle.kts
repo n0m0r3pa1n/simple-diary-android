@@ -1,6 +1,5 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+// Everything the modules share is in build-logic. Loading it here once keeps the plugins in one class loader.
 plugins {
-    alias(libs.plugins.android.application) apply false
+    id("diary.app") apply false
     alias(libs.plugins.android.legacy.kapt) apply false
-    alias(libs.plugins.ksp) apply false
 }

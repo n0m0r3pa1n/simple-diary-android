@@ -1,0 +1,76 @@
+package com.nmp90.mysimplediary.navigation
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+
+/**
+ * A history for each tab. Back from another tab leads to the first one, and from the first one out of the app.
+ * Everything can be written down with [save], because the system may close the app at any moment.
+ */
+class BackStacks(tabs: Collection<Tab>, screens: Collection<Screen<*>>) : Navigator {
+    val tabs = tabs.sortedBy(Tab::position)
+    val screens: Map<kotlin.reflect.KClass<*>, Screen<*>> = screens.associateBy(Screen<*>::key)
+    private val first = this.tabs.first().key
+    private val stacks = mutableStateMapOf<NavKey, SnapshotStateList<NavKey>>()
+    var tab: NavKey by mutableStateOf(first); private set
+
+    /** True while the person must finish something first, such as choosing a look the first time. */
+    private var gate: NavKey? by mutableStateOf(null)
+
+    init {
+        val twice = screens.groupBy(Screen<*>::key).filterValues { it.size > 1 }.keys
+        require(twice.isEmpty()) { "more than one screen for $twice" }
+        this.tabs.forEach { require(it.key::class in this.screens) { "no screen for the tab ${it.key}" }; stacks[it.key] = mutableStateListOf(it.key) }
+    }
+
+    fun stackOf(tab: NavKey): List<NavKey> = stacks.getValue(tab)
+
+    /** The tabs whose entries are on screen or under it, the first one lowest. */
+    val inUse: List<NavKey> get() = if (tab == first) listOf(first) else listOf(first, tab)
+    val current: NavKey get() = gate ?: stacks.getValue(tab).last()
+    val gated: NavKey? get() = gate
+    val canGoBack: Boolean get() = gate == null && (tab != first || stacks.getValue(tab).size > 1)
+
+    override fun goTo(key: NavKey) {
+        if (key in stacks) return openTab(key)
+        require(key::class in screens) { "no screen for $key" }
+        // A second tap on the same button must not open the screen twice.
+        if (stacks.getValue(tab).last() != key) stacks.getValue(tab).add(key)
+    }
+
+    override fun back() { val stack = stacks.getValue(tab); if (stack.size > 1) stack.removeAt(stack.lastIndex) else tab = first }
+
+    /** Opens the tab where it was left. Pressing the open tab again goes to its beginning. */
+    override fun openTab(key: NavKey) { require(key in stacks); if (key == tab) stacks.getValue(key).let { while (it.size > 1) it.removeAt(it.lastIndex) } else tab = key }
+
+    /** From a notification or the widget: back leads to the first tab and not out of the app. */
+    fun openFromOutside(key: NavKey) { tab = first; stacks.getValue(first).let { while (it.size > 1) it.removeAt(it.lastIndex) }; goTo(key) }
+
+    fun hold(key: NavKey) { require(key::class in screens); gate = key }
+    fun release() { gate = null }
+
+    fun save(): String = Json.encodeToString(Saved.serializer(), Saved(tabs.indexOfFirst { it.key == tab }, tabs.map { t -> stacks.getValue(t.key).drop(1).map { Saved.Key(name(it), encode(it)) } }))
+
+    /** Takes back what [save] wrote. Addresses that no longer exist, after an update, are left out with everything above them. */
+    fun restore(text: String) {
+        val saved = runCatching { Json.decodeFromString(Saved.serializer(), text) }.getOrNull() ?: return
+        if (saved.stacks.size != tabs.size) return
+        tabs.forEachIndexed { i, t -> val stack = stacks.getValue(t.key); for (k in saved.stacks[i]) stack.add(decode(k) ?: break) }
+        tab = tabs.getOrNull(saved.tab)?.key ?: first
+    }
+
+    private fun name(key: NavKey) = screens.getValue(key::class).serializer.descriptor.serialName
+    @Suppress("UNCHECKED_CAST") private fun encode(key: NavKey) = Json.encodeToJsonElement(screens.getValue(key::class).serializer as KSerializer<NavKey>, key)
+    private fun decode(k: Saved.Key): NavKey? = screens.values.firstOrNull { it.serializer.descriptor.serialName == k.name }?.let { s -> runCatching { Json.decodeFromJsonElement(s.serializer, k.value) }.getOrNull() }
+
+    @Serializable private class Saved(val tab: Int, val stacks: List<List<Key>>) { @Serializable class Key(val name: String, val value: JsonElement) }
+}

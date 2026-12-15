@@ -1,0 +1,107 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.dsl.TestExtension
+import org.gradle.api.JavaVersion
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.testing.Test
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
+import org.gradle.kotlin.dsl.*
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+private const val ROOT = "com.nmp90.mysimplediary"
+internal fun Project.lib(name: String) = extensions.getByType<VersionCatalogsExtension>().named("libs").findLibrary(name).get()
+
+/** ":feature:settings:impl" becomes "com.nmp90.mysimplediary.settings.impl". */
+internal fun Project.namespace() = ROOT + path.removePrefix(":feature").removePrefix(":common").replace(':', '.')
+
+private fun Project.kotlinOptions() {
+    extensions.configure<JavaPluginExtension> { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
+    tasks.withType<KotlinCompile>().configureEach { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); allWarningsAsErrors.set(true); freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime") } }
+    val jdk = extensions.getByType<JavaToolchainService>().launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
+    tasks.withType<Test>().configureEach { javaLauncher.set(jdk); testLogging { events("failed"); setExceptionFormat("full") } }
+}
+
+private fun Project.plainKotlin() {
+    pluginManager.apply("org.jetbrains.kotlin.jvm"); pluginManager.apply("java-test-fixtures")
+    guardDependencies(); guardSources(); kotlinOptions()
+    extensions.configure<JavaPluginExtension> { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    dependencies { for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "turbine")) "testImplementation"(lib(t)) }
+}
+
+private fun Project.android(e: CommonExtension) {
+    guardDependencies(); guardSources(); kotlinOptions()
+    e.apply {
+        namespace = this@android.namespace()
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
+        defaultConfig.apply { minSdk = 24; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+        compileOptions.apply { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }
+        testOptions.unitTests.apply { isIncludeAndroidResources = true }
+        lint.apply { abortOnError = true; checkDependencies = false }
+    }
+    dependencies { "coreLibraryDesugaring"(lib("desugar")) }
+}
+
+private fun Project.androidTests() = dependencies {
+    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "turbine")) "testImplementation"(lib(t))
+    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "androidx-test-runner", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
+}
+
+class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) = p.plainKotlin() }
+
+class CommonAndroidPlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run { pluginManager.apply("com.android.library"); extensions.configure<LibraryExtension> { android(this) }; androidTests() }
+}
+
+/** What others may know of a feature: plain Kotlin, with the fakes for tests beside it. */
+class FeatureApiPlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run {
+        plainKotlin(); pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
+        extensions.configure<KotlinJvmProjectExtension> { explicitApi() }
+        dependencies { "api"(project(":common:base")); "api"(lib("navigation3-runtime")); "api"(lib("kotlinx-coroutines-core")); "api"(lib("kotlinx-serialization-json")) }
+    }
+}
+
+class ComposePlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run {
+        pluginManager.apply("org.jetbrains.kotlin.plugin.compose"); pluginManager.apply("io.github.takahirom.roborazzi")
+        dependencies {
+            val bom = platform(lib("compose-bom"))
+            for (c in listOf("implementation", "testImplementation", "androidTestImplementation")) c(bom)
+            for (l in listOf("compose-ui", "compose-foundation", "compose-material3")) "implementation"(lib(l))
+        }
+    }
+}
+
+class MetroPlugin : Plugin<Project> { override fun apply(p: Project) { p.pluginManager.apply("dev.zacsweers.metro") } }
+
+class FeatureImplPlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run {
+        for (id in listOf("diary.common.android", "diary.compose", "diary.metro")) pluginManager.apply(id)
+        dependencies {
+            for (m in listOf(path.removeSuffix("impl") + "api", ":common:base", ":common:ui", ":common:navigation")) "implementation"(project(m))
+            for (l in listOf("androidx-lifecycle-runtime-compose", "androidx-lifecycle-viewmodel-compose", "metrox-viewmodel-compose")) "implementation"(lib(l))
+            for (c in listOf("testImplementation", "androidTestImplementation")) { c(project(":common:uitesting")); c(testFixtures(project(path.removeSuffix("impl") + "api"))) }
+        }
+    }
+}
+
+class AppPlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run {
+        pluginManager.apply("com.android.application"); extensions.configure<ApplicationExtension> { android(this); defaultConfig.targetSdk = 37 }
+        for (id in listOf("diary.compose", "diary.metro")) pluginManager.apply(id)
+        androidTests()
+    }
+}
+
+class E2ePlugin : Plugin<Project> {
+    override fun apply(p: Project) = p.run {
+        pluginManager.apply("com.android.test"); extensions.configure<TestExtension> { android(this); defaultConfig.targetSdk = 37 }
+    }
+}
