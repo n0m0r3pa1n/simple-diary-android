@@ -4,7 +4,7 @@ import androidx.paging.DataSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy.REPLACE
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
 @Dao
@@ -16,7 +16,7 @@ interface NotesDataDao {
     @Query("SELECT COUNT(*) from notes WHERE date BETWEEN :start_time AND :end_time")
     fun notesCount(start_time: Long, end_time: Long): Int
 
-    @Insert(onConflict = REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(note: Note)
 
     @Delete

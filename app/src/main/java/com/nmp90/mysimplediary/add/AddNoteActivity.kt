@@ -4,14 +4,13 @@ import android.app.DatePickerDialog
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import com.nmp90.mysimplediary.R
 import com.nmp90.mysimplediary.databinding.ActivityAddNoteBinding
 import com.nmp90.mysimplediary.utils.extensions.toSimpleString
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_add_note.*
 import java.util.*
 
 
@@ -26,9 +25,9 @@ class AddNoteActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_add_note)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
 
-        viewModel = ViewModelProviders.of(this).get(AddNoteViewModel::class.java)
+        viewModel = ViewModelProvider(this).get(AddNoteViewModel::class.java)
 
         binding.content.tvDate.text = date.toSimpleString()
         binding.content.tvDate.setOnClickListener({ onDatePick() })

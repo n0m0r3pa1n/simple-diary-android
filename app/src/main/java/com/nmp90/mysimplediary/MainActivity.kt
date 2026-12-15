@@ -11,7 +11,7 @@ import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import androidx.paging.PagedList
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity(), NotesAdapter.NoteClickListener {
             startActivity(intent)
         })
 
-        diaryViewModel = ViewModelProviders.of(this).get(DiaryViewModel::class.java)
+        diaryViewModel = ViewModelProvider(this).get(DiaryViewModel::class.java)
 
         getNotes(PeriodFilter.WEEK)
 

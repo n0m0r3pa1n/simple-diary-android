@@ -1,6 +1,9 @@
 package com.nmp90.mysimplediary.settings
 
+import android.Manifest
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.preference.PreferenceActivity
 import android.preference.PreferenceManager
@@ -36,16 +39,27 @@ class SettingsActivity : PreferenceActivity(), SharedPreferences.OnSharedPrefere
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        if (item?.itemId == android.R.id.home) {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) {
             finish()
             return true
         }
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
+        if (key == PREF_ENABLE_NOTIFICATIONS && sharedPreferences.getBoolean(PREF_ENABLE_NOTIFICATIONS, false)) {
+            requestNotificationPermissionIfNeeded()
+        }
         dailyNotificationController.setupNotifications(sharedPreferences)
+    }
+
+    // Android 13+ only shows notifications after the user grants POST_NOTIFICATIONS at runtime.
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        }
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
