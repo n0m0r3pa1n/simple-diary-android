@@ -5,6 +5,7 @@ import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.notes.api.domain.DayFact
 import com.nmp90.mysimplediary.notes.api.domain.DayFacts
 import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
+import com.nmp90.mysimplediary.notes.api.domain.PhotosInUse
 import com.nmp90.mysimplediary.notes.api.domain.SearchHit
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.notes.impl.domain.Finding
@@ -38,4 +39,9 @@ class StoredDayFacts(db: DiaryDatabase) : DayFacts {
         val byDay = levels.groupBy { it.day }
         counts.associate { c -> LocalDate.parse(c.day) to DayFact(c.notes, byDay[c.day].orEmpty().associate { it.trackerId to it.average }) }
     }.distinctUntilChanged()
+}
+
+@Inject @ContributesBinding(AppScope::class)
+class StoredPhotosInUse(private val db: DiaryDatabase) : PhotosInUse {
+    override suspend fun ids(): Set<String> = db.notes().withPhotos().flatMap { it.lineSequence().mapNotNull { line -> Markdown.photo(line)?.first } }.toSet()
 }

@@ -17,6 +17,8 @@ concurrency:
 
 env:
   JAVA: "21"
+  # Maven Central sometimes answers "too many requests".
+  GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000"
 
 jobs:
   build:

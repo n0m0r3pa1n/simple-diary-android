@@ -12,6 +12,8 @@ import com.nmp90.mysimplediary.notes.api.FakeNotes
 import com.nmp90.mysimplediary.notes.api.FakeTrash
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.Track
+import com.nmp90.mysimplediary.photos.api.FakePhotos
+import com.nmp90.mysimplediary.plus.api.FakePlus
 import com.nmp90.mysimplediary.preferences.InMemoryPreferences
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.EntryFont
@@ -32,10 +34,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest {
     @get:Rule val main = MainDispatcherRule()
-    private val today = LocalDate(2026, 12, 14); private val clock = FakeClock(); private val letters = FakeLetters(); private val trackers = FakeTrackers(); private val questions = StoredQuestions(InMemoryPreferences())
+    private val today = LocalDate(2026, 12, 14); private val clock = FakeClock(); private val letters = FakeLetters(); private val trackers = FakeTrackers(); private val photos = FakePhotos(); private val plus = FakePlus(); private val questions = StoredQuestions(InMemoryPreferences())
     private val notes = FakeNotes(listOf(Note(7, LocalDate(2026, 12, 13), null, "# Ден\nс #Sport", listOf("#sport", "#walk", "@Ana"), Track("sleep", 4), "color:sage", "caveat", changed = clock.now())), clock); private val trash = FakeTrash(notes)
     private val store = ViewModelStore()
-    private fun open(key: EditorKey = EditorKey(), name: String = "n1") = EditorViewModel(key, name, notes, trash, letters, trackers, questions, clock, CoroutineScope(main.dispatcher)).also { store.put(name, it) }
+    private fun open(key: EditorKey = EditorKey(), name: String = "n1") = EditorViewModel(key, name, notes, trash, letters, trackers, questions, photos, plus, clock, CoroutineScope(main.dispatcher)).also { store.put(name, it) }
     private val EditorViewModel.now get() = state.value!!
     private fun entry(id: Long) = notes.all.value.single { it.id == id }
     /** The day of the screen never ends on its own, so the tests close it. */
@@ -71,6 +73,11 @@ class EditorViewModelTest {
         assertThat(Questions.of(today, 0)).isNotEqualTo(Questions.of(LocalDate(2026, 12, 15), 0)); assertThat(Questions.of(LocalDate(1950, 1, 1), 0)).isAtLeast(0)
     }
 
+    @Test fun `the first photo is free, the second asks for plus, and those that are there stay`() = test {
+        val m = open(); val went = ArrayList<String>(); fun add() { m.addPhoto({ went += "choose $it" }, { went += "plus" }); runCurrent() }
+        add(); m.type("ден\n\n![](photo:1)\n\n"); add(); plus.active.value = true; add(); plus.active.value = false; assertThat(went).containsExactly("choose n1", "plus", "choose n1").inOrder(); advanceTimeBy(1_000); assertThat(entry(8).text).contains("photo:1")
+        photos.hand("n1", "p9"); assertThat(m.chosen.first()).isEqualTo("p9"); photos.paths = mapOf("p9" to "/x"); assertThat(m.photo("p9")).isEqualTo("/x"); assertThat(m.photo("p8")).isNull()
+    }
     @Test fun `a full phone is told of, nothing is left behind and it is tried again`() = test {
         val m = open(); notes.full = true; m.type("важно"); advanceTimeBy(1_000); assertThat(m.now.stuck).isTrue(); var left = 0; m.finish { left++ }; runCurrent(); assertThat(left).isEqualTo(0)
         notes.full = false; advanceTimeBy(6_000); assertThat(entry(8).text).isEqualTo("важно"); assertThat(m.now.stuck).isFalse(); m.finish { left++ }; m.finish { left++ }; runCurrent(); assertThat(left).isEqualTo(1)

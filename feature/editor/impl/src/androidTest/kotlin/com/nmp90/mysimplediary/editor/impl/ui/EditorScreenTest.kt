@@ -28,6 +28,8 @@ import com.nmp90.mysimplediary.navigation.Notices
 import com.nmp90.mysimplediary.notes.api.FakeNotes
 import com.nmp90.mysimplediary.notes.api.FakeTrash
 import com.nmp90.mysimplediary.notes.api.domain.Note
+import com.nmp90.mysimplediary.photos.api.FakePhotos
+import com.nmp90.mysimplediary.plus.api.FakePlus
 import com.nmp90.mysimplediary.preferences.InMemoryPreferences
 import com.nmp90.mysimplediary.uitesting.Dressed
 import com.nmp90.mysimplediary.uitesting.View
@@ -77,9 +79,9 @@ class EditorScreenTest {
     @Test fun canBeUsedByEveryone() { show(written.copy(question = 3, blank = true), view = large); compose.checkAccessible(); icon("Още").performClick(); compose.checkAccessible(); /* a sheet is a window of its own and speaks the language of the phone here; its own tests are in Bulgarian */ text("Background").performScrollTo().assertIsDisplayed() }
 
     // ----- the route with the real view model
-    private val notes = FakeNotes(listOf(Note(7, sunday, LocalTime(21, 10), "# Ден\nтих", listOf("#walk"), changed = Instant.fromEpochMilliseconds(0)))); private val trash = FakeTrash(notes); private val notices = Notices()
-    private fun model(key: EditorKey) = EditorViewModel(key, "n1", notes, trash, FakeLetters(), FakeTrackers(), StoredQuestions(InMemoryPreferences()), FakeClock(), CoroutineScope(Dispatchers.Main.immediate))
-    private fun route(key: EditorKey) = model(key).also { m -> compose.setContent { Dressed { EditorRoute(key, notices, { went += "back" }, { went += "background $it" }, { went += "font $it" }, "n1", m) } } }
+    private val notes = FakeNotes(listOf(Note(7, sunday, LocalTime(21, 10), "# Ден\nтих", listOf("#walk"), changed = Instant.fromEpochMilliseconds(0)))); private val trash = FakeTrash(notes); private val notices = Notices(); private val photos = FakePhotos()
+    private fun model(key: EditorKey) = EditorViewModel(key, "n1", notes, trash, FakeLetters(), FakeTrackers(), StoredQuestions(InMemoryPreferences()), photos, FakePlus(), FakeClock(), CoroutineScope(Dispatchers.Main.immediate))
+    private fun route(key: EditorKey) = model(key).also { m -> compose.setContent { Dressed { EditorRoute(key, notices, { went += "back" }, { went += "background $it" }, { went += "font $it" }, { went += "photo $it"; photos.hand(it, "p1") }, { went += "more photos" }, "n1", m) } } }
     private fun type(text: String) { compose.waitForIdle(); compose.runOnUiThread { words.append(text) } }
 
     @Test fun whatIsTypedIsSaved() { route(EditorKey()); type("здравей"); text("Save").performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(notes.all.value.last().text).isEqualTo("здравей"); assertThat(went).containsExactly("back") }
@@ -88,8 +90,21 @@ class EditorScreenTest {
         route(EditorKey(7)); type("!"); icon("More").performClick(); text("Delete entry").performScrollTo().performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(notes.all.value).isEmpty(); val n = notices.current.value!!; assertThat(n.text).isEqualTo(Words.Res(R.string.editor_deleted))
         compose.runOnUiThread { n.onAction() }; compose.waitForIdle(); assertThat(notes.all.value.single().text).isEqualTo("# Ден\nтих!")
     }
+    @Test fun aPhotoComesWhereTheCursorIs() {
+        route(EditorKey(7)); compose.waitForIdle(); compose.runOnUiThread { words.requestFocus(); words.setSelection(5) }; icon("Photo").performClick(); compose.waitUntil(5_000) { compose.runOnUiThread { "photo:p1" in words.words } }; compose.runOnUiThread { assertThat(words.words).isEqualTo("# Ден\n\n![](photo:p1)\n\nтих") }
+        icon("Photo").performClick(); compose.waitUntil(5_000) { went.size == 2 }; assertThat(went).containsExactly("photo n1", "more photos").inOrder()
+    }
     @Test fun anEntryThatIsGoneClosesTheScreen() { route(EditorKey(99)); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(went).containsExactly("back") }
     @Test fun aFullPhoneKeepsTheScreenOpen() { route(EditorKey(7)); notes.full = true; type("!"); text("Save").performClick(); compose.waitUntil(5_000) { compose.onAllNodesWithText("Your last words", substring = true).fetchSemanticsNodes().isNotEmpty() }; compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }; compose.waitForIdle(); assertThat(went).isEmpty(); notes.full = false; text("Save").performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(notes.all.value.single().text).endsWith("тих!") }
+}
+
+class PhotoSheetTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val went = ArrayList<String>()
+    private fun show(view: View = View("sage")) = compose.setContent { Dressed(view) { PhotoSheet("парк", { went += it }, { went += "remove" }) } }
+    @Test fun theWordsAreChanged() { show(); compose.onNode(hasSetTextAction()).performTextInput("ът "); compose.onNodeWithText("Done").performScrollTo().performClick(); assertThat(went.single()).contains("ът") }
+    @Test fun itIsTakenOut() { show(); compose.onNodeWithText("Take it out of the entry").performScrollTo().performClick(); assertThat(went).containsExactly("remove") }
+    @Test fun canBeUsedByEveryone() { show(large); compose.checkAccessible(); compose.onNodeWithText("Готово").performScrollTo().performClick(); assertThat(went).containsExactly("парк") }
 }
 
 class TagsSheetTest {

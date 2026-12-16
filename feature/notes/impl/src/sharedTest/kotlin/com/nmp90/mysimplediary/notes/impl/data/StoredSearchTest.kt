@@ -20,6 +20,10 @@ import kotlin.time.measureTime
 
 @RunWith(AndroidJUnit4::class)
 class StoredSearchTest {
+    @Test fun aPhotoIsInUseWhileAnyVersionShowsIt() = runBlocking<Unit> {
+        val inUse = StoredPhotosInUse(diary.db); val id = diary.notes.save(NoteDraft(text = "а\n\n![x](photo:1)\n\n![](photo:2)"))!!; diary.clock.advance(kotlin.time.Duration.parse("1h")); diary.notes.save(NoteDraft(id, text = "а\n\n![](photo:2)")); assertThat(inUse.ids()).containsExactly("1", "2")
+        diary.trash.delete(id); assertThat(inUse.ids()).containsExactly("1", "2"); diary.trash.erase(id); assertThat(inUse.ids()).isEmpty()
+    }
     @get:Rule val diary = DiaryRule()
     private val search by lazy { StoredSearch(diary.db) }
     private suspend fun write(text: String, day: LocalDate? = null, vararg tags: String, track: Track? = null) = diary.notes.save(NoteDraft(day = day, text = text, tags = tags.toList(), track = track))!!

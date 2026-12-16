@@ -1,4 +1,6 @@
 <resources>
     <string name="richtext_done">Done</string>
     <string name="richtext_not_done">Not done</string>
+    <string name="richtext_photo">Photo</string>
+    <string name="richtext_no_photo">This photo is not on this phone</string>
 </resources>

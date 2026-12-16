@@ -7,12 +7,15 @@ import com.nmp90.mysimplediary.appearance.api.domain.Letters
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.editor.impl.domain.Questions
+import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.markdown.Tags
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.NotesRepository
 import com.nmp90.mysimplediary.notes.api.domain.Track
 import com.nmp90.mysimplediary.notes.api.domain.TrashRepository
+import com.nmp90.mysimplediary.photos.api.domain.Photos
+import com.nmp90.mysimplediary.plus.api.domain.Plus
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.tracking.api.domain.Tracker
@@ -84,7 +87,7 @@ import kotlin.time.Duration.Companion.seconds
 @AssistedInject
 class EditorViewModel(
     @Assisted private val key: EditorKey, @Assisted private val name: String, private val notes: NotesRepository, private val trash: TrashRepository,
-    private val letters: Letters, trackers: Trackers, private val questions: Questions, private val clock: DiaryClock, private val app: CoroutineScope,
+    private val letters: Letters, trackers: Trackers, private val questions: Questions, private val photos: Photos, private val plus: Plus, private val clock: DiaryClock, private val app: CoroutineScope,
 ) : ViewModel() {
     var text: String = ""; private set
 
@@ -145,6 +148,12 @@ class EditorViewModel(
     /** The same face once more takes it back. */
     fun feel(level: Int) { val about = state.value?.tracker ?: return; mine.update { m -> m.copy(track = Track(about.id, level).takeIf { it != m.track }) }; touch() }
     fun anotherQuestion() = mine.update { it.copy(another = it.another + 1) }
+
+    /** Photos chosen for this entry while another screen was in front. */
+    val chosen: Flow<String> = photos.chosenFor(name)
+    fun photo(id: String): String? = photos.path(id)
+    /** One photo in an entry is free. Those that are there stay, whatever happens with Plus. */
+    fun addPhoto(choose: (String) -> Unit, more: () -> Unit) { viewModelScope.launch { if (Markdown.photos(text) == 0 || plus.active.first()) choose(name) else more() } }
 
     /** The entry as something other screens can be opened for, made now if it was not there yet. */
     fun withEntry(then: (Long) -> Unit) { viewModelScope.launch { if (write()) { val m = mine.value; val id = m.id ?: notes.begin(NoteDraft(day = m.day, tags = m.tags, uuid = name, font = m.font)); mine.update { it.copy(id = id) }; then(id) } } }

@@ -11,6 +11,8 @@ import com.nmp90.mysimplediary.navigation.Navigator
 import com.nmp90.mysimplediary.navigation.Notices
 import com.nmp90.mysimplediary.navigation.Screen
 import com.nmp90.mysimplediary.navigation.screen
+import com.nmp90.mysimplediary.photos.api.ui.AddPhotoKey
+import com.nmp90.mysimplediary.plus.api.ui.PlusKey
 import com.nmp90.mysimplediary.settings.api.domain.SettingsEntry
 import com.nmp90.mysimplediary.settings.api.domain.SettingsGroup
 import dev.zacsweers.metro.AppScope
@@ -23,7 +25,7 @@ import kotlinx.coroutines.flow.flowOf
 @ContributesTo(AppScope::class) @BindingContainer
 object EditorModule {
     @Provides @IntoSet fun editor(navigator: () -> Navigator, notices: Notices): Screen<*> = screen<EditorKey> { key ->
-        EditorRoute(key, notices, { navigator().back() }, { navigator().goTo(BackgroundKey(it)) }, { navigator().goTo(FontKey(it)) })
+        EditorRoute(key, notices, { navigator().back() }, { navigator().goTo(BackgroundKey(it)) }, { navigator().goTo(FontKey(it)) }, { navigator().goTo(AddPhotoKey(it)) }, { navigator().goTo(PlusKey(PlusKey.Wanted.Photos)) })
     }
     @Provides @IntoSet fun question(questions: Questions): SettingsEntry = SettingsEntry("question", SettingsGroup.YourDay, 3, SettingsEntry.Icon.Question, Words.Res(R.string.editor_question_setting), flowOf(null), SettingsEntry.Action.Switch(questions.on, questions::set))
 }

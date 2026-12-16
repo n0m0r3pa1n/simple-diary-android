@@ -2,9 +2,14 @@ package com.nmp90.mysimplediary.editor.impl.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +19,7 @@ import android.text.Layout
 import android.text.Selection
 import android.text.Spanned
 import android.text.TextPaint
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
@@ -34,6 +40,7 @@ import com.nmp90.mysimplediary.markdown.Markdown.Kind
 import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.richtext.Inks
 import com.nmp90.mysimplediary.richtext.ListSigns
+import com.nmp90.mysimplediary.richtext.PhotoFrame
 import kotlin.math.hypot
 
 /** What the words look like. [size] is in sp. With [source] everything is shown as plain Markdown in letters of one width. */
@@ -55,11 +62,30 @@ internal class EntryField(context: Context, initial: String, private var look: F
         override fun getSize(p: Paint, t: CharSequence?, s: Int, e: Int, fm: Paint.FontMetricsInt?) = ListSigns.indent(p.textSize).toInt()
         override fun draw(c: Canvas, t: CharSequence?, s: Int, e: Int, x: Float, top: Int, y: Int, b: Int, p: Paint) = if (done == null) ListSigns.bullet(c, x, y.toFloat(), p.textSize, inks) else ListSigns.box(c, x, y.toFloat(), p.textSize, done, inks)
     }
-    /** Holds the place of a photo. */
-    private class Frame(val width: Int, val height: Int, val inks: Inks) : ReplacementSpan(), Ours {
-        override fun getSize(p: Paint, t: CharSequence?, s: Int, e: Int, fm: Paint.FontMetricsInt?): Int { fm?.let { it.ascent = -height; it.top = -height; it.descent = 0; it.bottom = 0 }; return width }
-        override fun draw(c: Canvas, t: CharSequence?, s: Int, e: Int, x: Float, top: Int, y: Int, b: Int, p: Paint) { val r = height * .1f; val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = inks.quiet.copy(alpha = .2f).toArgb() }; c.drawRoundRect(x, (y - height).toFloat(), x + width, y.toFloat(), r, r, paint) }
+    /** A photo in place of its line. The line itself is never shown, because an address says nothing to a person. */
+    internal inner class Frame(val photo: String, val words: String, val width: Int) : ReplacementSpan(), Ours {
+        val top = (PhotoFrame.GAP * dp).toInt(); val height = (PhotoFrame.HEIGHT * dp).toInt(); private val small = TextPaint(paint).apply { textSize = this@EntryField.textSize * .8f; typeface = look.regular; color = look.inks.quiet.toArgb() }
+        private val under = if (words.isBlank()) 0 else (small.textSize * 1.7f).toInt()
+        override fun getSize(p: Paint, t: CharSequence?, s: Int, e: Int, fm: Paint.FontMetricsInt?): Int { fm?.let { it.ascent = -(top + height + under + top); it.top = it.ascent; it.descent = 0; it.bottom = 0 }; return width }
+        override fun draw(c: Canvas, t: CharSequence?, s: Int, e: Int, x: Float, lineTop: Int, y: Int, b: Int, p: Paint) {
+            val r = RectF(x, (y - top - under - height).toFloat(), x + width, (y - top - under).toFloat()); val corner = PhotoFrame.CORNER * dp; val path = photoPath(photo); val bitmap = path?.let { pictures(it, width) }
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            if (bitmap == null) { fill.color = look.inks.quiet.copy(alpha = .16f).toArgb(); c.drawRoundRect(r, corner, corner, fill); if (path == null) c.drawText(TextUtils.ellipsize(context.getString(com.nmp90.mysimplediary.richtext.R.string.richtext_no_photo), small, width - 4 * corner, TextUtils.TruncateAt.END).toString(), r.left + corner, r.centerY(), small) }
+            else {
+                val scale = maxOf(r.width() / bitmap.width, r.height() / bitmap.height)
+                fill.shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(scale, scale); postTranslate(r.centerX() - bitmap.width * scale / 2, r.centerY() - bitmap.height * scale / 2) }) }
+                c.drawRoundRect(r, corner, corner, fill)
+            }
+            val (bx, by) = cross(r); fill.shader = null; fill.color = 0x99000000.toInt(); c.drawCircle(bx, by, 16 * dp, fill); fill.color = -1; fill.strokeWidth = 1.8f * dp; val a = 5 * dp; c.drawLine(bx - a, by - a, bx + a, by + a, fill); c.drawLine(bx - a, by + a, bx + a, by - a, fill)
+            if (under > 0) c.drawText(TextUtils.ellipsize(words, small, width - 8 * dp, TextUtils.TruncateAt.END).toString(), x + 4 * dp, y - top - under * .3f, small)
+        }
+        fun cross(r: RectF) = r.right - 26 * dp to r.top + 26 * dp
     }
+    /** Where a photo is, and the picture itself when it is in memory; otherwise it is fetched and the field is drawn again. */
+    var photoPath: (String) -> String? = { null }
+    var pictures: (String, Int) -> Bitmap? = { _, _ -> null }
+    /** A photo was pressed, at this place in the text. */
+    var onPhoto: (Int) -> Unit = {}
     private class Voice(val face: Typeface?, val scale: Float = 1f, val lean: Boolean = false) : MetricAffectingSpan(), Ours {
         override fun updateMeasureState(p: TextPaint) = updateDrawState(p)
         override fun updateDrawState(p: TextPaint) { if (face != null) p.typeface = face; p.textSize *= scale; if (lean) p.textSkewX = -.2f }
@@ -76,7 +102,7 @@ internal class EntryField(context: Context, initial: String, private var look: F
 
     private val dp get() = resources.displayMetrics.density
     private var ready = false; private var self = false
-    private var from = 0; private var upTo = 0; private var newline = -1
+    private var from = 0; private var upTo = 0; private var newline = -1; private var broken = -1; private var left = 0
     private var activeStart = -1; private var activeEnd = -1; private var told = -1
 
     val words: String get() = editableText.toString()
@@ -93,10 +119,21 @@ internal class EntryField(context: Context, initial: String, private var look: F
         setEditableFactory(object : Editable.Factory() { override fun newEditable(source: CharSequence): Editable = QuietEditable(source) })
         dress(); setText(initial)
         addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, st: Int, c: Int, a: Int) = Unit
+            override fun beforeTextChanged(s: CharSequence, st: Int, c: Int, a: Int) {
+                // Deleting into a photo takes the whole of it; half an address is nothing.
+                broken = -1; if (self || look.source || c == 0) return
+                for (at in setOf(st, st + c - 1)) {
+                    val ls = Markdown.lineStart(s, at); val le = Markdown.lineEnd(s, at); val taken = minOf(le, st + c) - maxOf(ls, st)
+                    if (taken !in 1 until le - ls || Markdown.photo(s.subSequence(ls, le)) == null) continue
+                    val b = if (st < ls) st + a else ls; val e = b + le - ls - taken + (if (st < ls) 0 else a)
+                    if (broken < 0) { broken = b; left = e } else { broken = minOf(broken, b); left = maxOf(left, e) + (if (st < ls) le - ls - taken else 0) }
+                }
+            }
             override fun onTextChanged(s: CharSequence, st: Int, before: Int, count: Int) { from = st; upTo = st + count; newline = if (!self && before == 0 && count == 1 && s[st] == '\n') st else -1 }
             override fun afterTextChanged(s: Editable) {
-                restyle(s, from, upTo)
+                if (broken >= 0) { val b = broken; broken = -1; val was = self; self = true; s.delete(b, left.coerceIn(b, s.length)); self = was; from = b.coerceAtMost(s.length); upTo = from }
+                else if (!self && !look.source) Markdown.apart(s, upTo)?.let { put(s, it) }
+                restyle(s, from.coerceAtMost(s.length), upTo.coerceAtMost(s.length))
                 val at = newline; newline = -1
                 if (at >= 0) Markdown.afterNewline(s, at)?.let { put(s, it) }
                 if (!self) { onText(words); onPlace(start, end) }
@@ -140,7 +177,7 @@ internal class EntryField(context: Context, initial: String, private var look: F
                 Kind.CHECK_OPEN -> list(Sign(false, inks))
                 Kind.CHECK_DONE -> { put(Ink(inks.quiet.toArgb()), p.start, p.end); list(Sign(true, inks)) }
                 Kind.NUMBER -> list(null)
-                Kind.PHOTO -> if (!open && width > 0) put(Frame(width - paddingLeft - paddingRight, (178 * dp).toInt(), inks), p.start, p.end)
+                Kind.PHOTO -> if (width > 0) Markdown.photo(s.subSequence(p.start, p.end))?.let { (id, words) -> put(Frame(id, words, width - paddingLeft - paddingRight), p.start, p.end) }
                 Kind.TABLE -> put(Voice(Typeface.MONOSPACE, .85f), p.start, p.end)
             }
         }
@@ -170,6 +207,11 @@ internal class EntryField(context: Context, initial: String, private var look: F
         val l = layout
         if (e.actionMasked == MotionEvent.ACTION_UP && l != null && hypot(e.x - dx, e.y - dy) < 8 * dp && e.eventTime - e.downTime < 400 && e.y - paddingTop <= l.height) {
             val at = l.getLineStart(l.getLineForVertical((e.y - paddingTop).toInt())); val s = editableText
+            s.getSpans(at, at + 1, Frame::class.java).firstOrNull()?.let { f ->
+                val c = MotionEvent.obtain(e); c.action = MotionEvent.ACTION_CANCEL; super.onTouchEvent(c); c.recycle()
+                val line = l.getLineForOffset(at); val top = l.getLineTop(line) + f.top + paddingTop; val (x, y) = f.cross(RectF(paddingLeft.toFloat(), top.toFloat(), paddingLeft.toFloat() + f.width, (top + f.height).toFloat()))
+                if (hypot(e.x - x, e.y - y) < 24 * dp) Markdown.withoutPhoto(s, at)?.let(::apply) else onPhoto(at); return true
+            }
             if (e.x - paddingLeft < ListSigns.indent(textSize) && s.getSpans(at, at + 1, Sign::class.java).any { it.done != null }) Markdown.toggleCheck(s, at)?.let {
                 val c = MotionEvent.obtain(e); c.action = MotionEvent.ACTION_CANCEL; super.onTouchEvent(c); c.recycle()
                 apply(Markdown.Edit(it, selectionStart, selectionEnd)); return true
@@ -187,6 +229,9 @@ internal class EntryField(context: Context, initial: String, private var look: F
         if (action == R.id.entry_tick) { Markdown.toggleCheck(editableText, start)?.let { apply(Markdown.Edit(it, start, end)) }; return true }
         return super.performAccessibilityAction(action, arguments)
     }
+
+    /** The pictures have come. */
+    fun refresh() = restyle(editableText, 0, editableText.length)
 
     private fun put(s: Editable, edit: Markdown.Edit) { self = true; difference(s.toString(), edit.text) { a, b, w -> s.replace(a, b, w) }; Selection.setSelection(s, edit.selStart.coerceAtMost(s.length), edit.selEnd.coerceAtMost(s.length)); self = false; follow() }
     /** A change made by a button. It is one step for undo. */

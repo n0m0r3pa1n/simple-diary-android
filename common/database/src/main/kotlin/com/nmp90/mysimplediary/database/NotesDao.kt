@@ -63,5 +63,7 @@ private const val NEWEST = "ORDER BY day DESC, date DESC, id DESC"
     @Query("SELECT day, COUNT(*) AS notes FROM visible_notes WHERE day BETWEEN :from AND :to GROUP BY day") fun counts(from: String, to: String): Flow<List<DayCount>>
     @Query("SELECT day, trackerId, AVG(level) AS average, COUNT(*) AS times FROM visible_notes WHERE trackerId IS NOT NULL AND level IS NOT NULL AND day BETWEEN :from AND :to GROUP BY day, trackerId") fun levels(from: String, to: String): Flow<List<DayLevel>>
 
+    /** Every text that has a photo in it, whatever has become of the entry. */
+    @Query("SELECT text FROM notes WHERE text LIKE '%](photo:%' UNION ALL SELECT text FROM note_versions WHERE text LIKE '%](photo:%'") suspend fun withPhotos(): List<String>
     @Query("SELECT COUNT(*) FROM notes") suspend fun rows(): Int
 }

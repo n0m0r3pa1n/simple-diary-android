@@ -10,6 +10,10 @@
     <string name="editor_tick">Отметни</string>
     <string name="editor_untick">Махни отметката</string>
 
+    <string name="editor_photo">Снимка</string>
+    <string name="editor_this_photo">Тази снимка</string>
+    <string name="editor_photo_words">Няколко думи под нея</string>
+    <string name="editor_photo_remove">Махни я от записа</string>
     <string name="editor_bullets">Списък</string>
     <string name="editor_checks">Списък с отметки</string>
     <string name="editor_heading">Заглавие</string>

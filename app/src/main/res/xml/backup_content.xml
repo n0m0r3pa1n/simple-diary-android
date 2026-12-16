@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. The system keeps 25 MB at most; a few photos would push the words out. -->
+<full-backup-content>
+    <exclude domain="file" path="photos" />
+</full-backup-content>

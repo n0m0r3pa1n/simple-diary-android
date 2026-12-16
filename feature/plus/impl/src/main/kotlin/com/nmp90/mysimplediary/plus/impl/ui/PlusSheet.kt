@@ -21,7 +21,7 @@ import com.nmp90.mysimplediary.ui.MainButton
 @Composable internal fun PlusSheet(wanted: Wanted, onClose: () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.plus_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(when (wanted) { Wanted.Place -> R.string.plus_place; Wanted.Background -> R.string.plus_background; Wanted.Font -> R.string.plus_font }), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(when (wanted) { Wanted.Place -> R.string.plus_place; Wanted.Background -> R.string.plus_background; Wanted.Font -> R.string.plus_font; Wanted.Photos -> R.string.plus_photos }), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.plus_soon), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         MainButton(stringResource(R.string.plus_close), onClose, Modifier.padding(top = 8.dp))
     }

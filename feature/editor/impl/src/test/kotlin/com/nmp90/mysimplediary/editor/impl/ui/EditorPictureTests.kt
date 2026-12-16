@@ -34,6 +34,11 @@ class EditorScreenPictureTest : PictureTest() {
     @Test fun `on a backdrop`() = picture("editor-backdrop", Views.take(3)) { EditorScreen(written.copy(backdrop = fox, font = EntryFont.Bookish), words("# Calm Sunday\nSlept in and went for a **long walk**.")) }
     @Test fun `long on a backdrop`() = picture("editor-backdrop-long", Views.take(1)) { EditorScreen(written.copy(backdrop = fox), words("$CALM_SUNDAY\n$CALM_SUNDAY")) }
     @Test fun `on a dark color`() = picture("editor-dark-paper", Views.take(1)) { EditorScreen(written.copy(backdrop = Backdrop.of("color:forest"), font = EntryFont.Handwritten, size = 21), words(CALM_SUNDAY)) }
+    @Test fun `with a photo`() {
+        val file = java.io.File.createTempFile("photo", ".jpg"); android.graphics.Bitmap.createBitmap(900, 600, android.graphics.Bitmap.Config.ARGB_8888).also { b -> android.graphics.Canvas(b).run { drawColor(0xFFF2C9A0.toInt()); drawCircle(650f, 200f, 120f, android.graphics.Paint().apply { color = 0xFFE07A3F.toInt() }); drawRect(0f, 420f, 900f, 600f, android.graphics.Paint().apply { color = 0xFF7FA37F.toInt() }) } }.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, file.outputStream())
+        com.nmp90.mysimplediary.richtext.PhotoPictures.load(file.path, 1072 - 110); for (w in listOf(400, 800, 900, 1000, 1200)) com.nmp90.mysimplediary.richtext.PhotoPictures.load(file.path, w)
+        picture("editor-photo", Views.take(3)) { EditorScreen(written, EditorActions(text = { "# Calm Sunday\nSlept in.\n\n![The path behind the park](photo:1)\n\n- [x] coffee with Ana\n\n![](photo:2)" }, photo = { if (it == "1") file.path else null })) }
+    }
     @Test fun `not saved`() = picture("editor-stuck", Views.take(1)) { EditorScreen(written.copy(stuck = true), words(CALM_SUNDAY)) }
 }
 
@@ -44,4 +49,5 @@ class EntrySheetPictureTest : PictureTest() {
     @Test fun menu() = picture("menu") { Sheet { EntrySheet(false, false, {}, {}, {}, {}, {}) } }
     @Test fun `menu of an empty page`() = picture("menu-empty", Views.take(1)) { Sheet { EntrySheet(true, false, {}, {}, {}, {}, {}) } }
 }
+class PhotoSheetPictureTest : PictureTest() { @Test fun photo() = picture("photo") { Sheet { PhotoSheet("The path behind the park", {}, {}) } } }
 class DaySheetPictureTest : PictureTest() { @Test fun day() = picture("day") { Sheet { DaySheet(sunday, monday, LocalTime(21, 10), {}, {}) } } }

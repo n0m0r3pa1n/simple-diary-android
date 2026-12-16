@@ -1,0 +1,8 @@
+<resources>
+    <string name="photo_title">Add a photo</string>
+    <string name="photo_take">Take a photo</string>
+    <string name="photo_choose">Choose one</string>
+    <string name="photo_no_space">There is no room for this photo. Make some on your phone and try again.</string>
+    <string name="photo_damaged">This photo could not be opened. Try another one.</string>
+    <string name="photo_stays">Photos stay on this phone. Android can carry your text to a new phone, but not your photos.</string>
+</resources>

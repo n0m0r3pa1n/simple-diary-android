@@ -11,6 +11,10 @@
     <string name="editor_tick">Tick</string>
     <string name="editor_untick">Take the tick off</string>
 
+    <string name="editor_photo">Photo</string>
+    <string name="editor_this_photo">This photo</string>
+    <string name="editor_photo_words">A few words under it</string>
+    <string name="editor_photo_remove">Take it out of the entry</string>
     <string name="editor_bullets">List</string>
     <string name="editor_checks">Checklist</string>
     <string name="editor_heading">Heading</string>

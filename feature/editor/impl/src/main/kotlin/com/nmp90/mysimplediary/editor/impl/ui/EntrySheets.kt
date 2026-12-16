@@ -128,3 +128,14 @@ import java.time.format.TextStyle
         }
     }
 }
+
+/** The words under a photo, and the way to take it out of the entry. */
+@Composable internal fun PhotoSheet(words: String, onDone: (String) -> Unit, onRemove: () -> Unit) {
+    var typed by rememberSaveable { mutableStateOf(words) }; val none = Color.Transparent; val paper = MaterialTheme.colorScheme.surfaceContainer
+    SheetPage(stringResource(R.string.editor_this_photo)) {
+        TextField(typed, { typed = it.replace("\n", " ") }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.editor_photo_words)) }, shape = RoundedCornerShape(20.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone(typed) }),
+            colors = TextFieldDefaults.colors(focusedContainerColor = paper, unfocusedContainerColor = paper, focusedIndicatorColor = none, unfocusedIndicatorColor = none))
+        DiaryRow(stringResource(R.string.editor_photo_remove), icon = DiaryIcons.Delete, onClick = onRemove, arrow = false, color = MaterialTheme.colorScheme.error)
+        MainButton(stringResource(R.string.editor_done), { onDone(typed) })
+    }
+}

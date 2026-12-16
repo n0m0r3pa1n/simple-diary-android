@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -22,6 +23,10 @@ import com.nmp90.mysimplediary.editor.impl.R
 import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.richtext.Inks
+import com.nmp90.mysimplediary.richtext.PhotoPictures
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the buttons around the page write with. Remembers where the cursor was when the screen is made again. */
 @Stable internal class Pen(private var start: Int = -1, private var end: Int = -1, private var writing: Boolean = false) {
@@ -35,6 +40,12 @@ import com.nmp90.mysimplediary.richtext.Inks
     fun mark(mark: Markdown.Mark) = change { Markdown.toggle(it.words, it.start, it.end, mark) }
     /** Puts the question in the entry and waits for the answer under it. */
     fun answer(question: String) = change { "> $question\n\n${it.words}".let { t -> Markdown.Edit(t, question.length + 4) } }
+
+    fun photo(id: String) = change { Markdown.insertPhoto(it.words, it.end, id) }
+    /** The words under the photo at this place in the text, or null when there is none. */
+    fun caption(at: Int): String? = field?.let { f -> f.words.let { t -> Markdown.photo(t.substring(Markdown.lineStart(t, at), Markdown.lineEnd(t, at)))?.second } }
+    fun caption(at: Int, words: String) { val f = field ?: return; Markdown.caption(f.words, at, words)?.let { f.apply(Markdown.Edit(it, f.start.coerceAtMost(it.length), f.end.coerceAtMost(it.length))) } }
+    fun withoutPhoto(at: Int) { val f = field ?: return; Markdown.withoutPhoto(f.words, at)?.let(f::apply) }
 
     private fun change(how: (EntryField) -> Markdown.Edit) { val f = field ?: return; if (!f.isFocused) { f.setSelection(f.length()); f.write() }; f.apply(how(f)) }
 
@@ -51,11 +62,14 @@ import com.nmp90.mysimplediary.richtext.Inks
 @Composable internal fun rememberPen(): Pen = rememberSaveable(saver = Pen.Saver) { Pen() }
 
 /** The page with the words. It scrolls on its own, and the line being written is always in sight above the keyboard. */
-@Composable internal fun WordsField(text: () -> String, onText: (String) -> Unit, pen: Pen, font: EntryFont, size: Int, inks: Inks, source: Boolean, fresh: Boolean, modifier: Modifier = Modifier) {
+@Composable internal fun WordsField(text: () -> String, onText: (String) -> Unit, pen: Pen, font: EntryFont, size: Int, inks: Inks, source: Boolean, fresh: Boolean, modifier: Modifier = Modifier, photos: (String) -> String? = { null }, onPhoto: (Int) -> Unit = {}) {
+    val scope = rememberCoroutineScope(); val asked = remember { HashSet<String>() }
     val fonts = LocalFontFamilyResolver.current; val hint = stringResource(R.string.editor_hint); val name = stringResource(if (source) R.string.editor_source else R.string.editor_entry)
     val look = remember(font, size, inks, source, fonts) { FieldLook(fonts.resolve(font.family, FontWeight.Normal).value as android.graphics.Typeface, fonts.resolve(font.family, FontWeight.Bold).value as android.graphics.Typeface, size * font.scale, inks, source) }
     AndroidView({ context -> Page(context, EntryField(context, text(), look)).also { pen.takes(it.field, fresh) } }, modifier, onRelease = { pen.lets(it.field) }) { page ->
-        page.field.look(look); page.field.onText = onText; page.field.hint = hint; page.contentDescription = name
+        page.field.look(look); page.field.onText = onText; page.field.hint = hint; page.field.photoPath = photos; page.field.onPhoto = onPhoto
+        page.field.pictures = { path, width -> PhotoPictures.ready(path, width).also { if (it == null && asked.add(path)) scope.launch { if (withContext(Dispatchers.IO) { PhotoPictures.load(path, width) } != null) page.field.refresh(); asked -= path } } }
+        page.contentDescription = name
     }
 }
 

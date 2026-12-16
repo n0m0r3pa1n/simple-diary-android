@@ -58,6 +58,14 @@ class MarkdownTest {
         assertEquals("виж парка!", Markdown.plain("виж [парка](https://x.bg)!")); assertEquals(listOf(TABLE to "| а | **б** |"), kinds("| а | **б** |"))
     }
     @Test fun readableForOthers() = assertEquals("Ден\n\nбеше тих, виж парка (https://x.bg)\nПътеката\n\n• хляб\n☐ кафе\n☑ сол\n1. едно\nтишина", Markdown.readable("# Ден\n\n\n\nбеше **тих**, виж [парка](https://x.bg)\n![Пътеката](photo:1)\n![](photo:2)\n\n- хляб\n- [ ] кафе\n- [x] *сол*\n1. едно\n> тишина\n"))
+    @Test fun wordsNeverShareALineWithAPhoto() {
+        fun apart(t: String) = at(t).let { (x, s, _) -> Markdown.apart(x, s)?.shown() }
+        assertEquals("а\n![п](photo:1)\nб|", apart("а\n![п](photo:1)б|")); assertEquals("б|\n![п](photo:1)", apart("б|![п](photo:1)")); assertEquals("а\n![](photo:1)\nб|", apart("а![](photo:1)б|")); assertNull(apart("![](photo:1)|")); assertNull(apart("а|\n![](photo:1)"))
+    }
+    @Test fun aPhotoIsRenamedAndTakenAway() {
+        assertEquals("а\n\n![парк зад блока](photo:1)\n\nб", Markdown.caption("а\n\n![п](photo:1)\n\nб", 4, " парк\nзад блока ")); assertNull(Markdown.caption("а", 0, "x"))
+        assertEquals(Markdown.Edit("а\n\nб", 1), Markdown.withoutPhoto("а\n\n![п](photo:1)\n\nб", 5)); assertEquals("", Markdown.withoutPhoto("![](photo:1)\n\n", 0)!!.text); assertNull(Markdown.withoutPhoto("а", 0)); assertEquals(2, Markdown.photos("![](photo:1)\nа ![](photo:3)\n![x](photo:2)"))
+    }
     @Test fun aPhotoKnowsItsWords() { assertEquals("7" to "парк", Markdown.photo("![парк](photo:7)")); assertNull(Markdown.photo("парк")) }
     @Test fun enterInLists() {
         fun enter(t: String) = Markdown.afterNewline(t + "\n", t.length)

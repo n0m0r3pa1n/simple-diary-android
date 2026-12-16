@@ -1,3 +1,4 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
@@ -70,7 +71,10 @@ private fun Project.androidTests() = dependencies {
 class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) { p.plainKotlin(); p.coverage(95) } }
 
 class CommonAndroidPlugin : Plugin<Project> {
-    override fun apply(p: Project) = p.run { pluginManager.apply("com.android.library"); extensions.configure<LibraryExtension> { android(this) }; androidTests() }
+    override fun apply(p: Project) = p.run { pluginManager.apply("com.android.library"); extensions.configure<LibraryExtension> { android(this) }; androidTests()
+        // Without device tests there is nothing to build for a device, and nothing to download for it.
+        if (listOf("src/androidTest", "src/sharedTest").none { file(it).exists() }) extensions.configure<LibraryAndroidComponentsExtension> { beforeVariants { it.androidTest.enable = false } }
+    }
 }
 
 /** What others may know of a feature: plain Kotlin, with the fakes for tests beside it. */

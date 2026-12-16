@@ -50,6 +50,9 @@ public interface TrashRepository {
     public companion object { public const val DAYS: Int = 30 }
 }
 
+/** The photos that some entry still shows: one that is there, one that waits among the deleted, or an older version of either. */
+public interface PhotosInUse { public suspend fun ids(): Set<String> }
+
 public interface VersionsRepository {
     /** Newest first, at most [LIMIT]. */
     public fun versions(note: Long): Flow<List<NoteVersion>>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. In the cloud the photos are left out, as above. From phone to phone there is room for everything. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="file" path="photos" /></cloud-backup>
+    <device-transfer />
+</data-extraction-rules>

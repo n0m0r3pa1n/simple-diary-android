@@ -1,0 +1,8 @@
+<resources>
+    <string name="photo_title">Добави снимка</string>
+    <string name="photo_take">Снимай</string>
+    <string name="photo_choose">Избери</string>
+    <string name="photo_no_space">Няма място за снимката. Освободи малко на телефона и опитай пак.</string>
+    <string name="photo_damaged">Снимката не може да се отвори. Опитай с друга.</string>
+    <string name="photo_stays">Снимките остават на този телефон. Android може да пренесе текста ти на нов телефон, но не и снимките.</string>
+</resources>

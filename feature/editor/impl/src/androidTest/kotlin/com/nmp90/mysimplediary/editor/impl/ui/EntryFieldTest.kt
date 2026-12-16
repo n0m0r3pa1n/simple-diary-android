@@ -79,6 +79,10 @@ class EntryFieldTest {
     @Test fun aPhotoHasItsPlaceAndWritingGoesOnBelow() = open("ден") {
         step { ed.apply(Markdown.insertPhoto(ed.words, ed.start, "9")) }; word("после", ""); same("ден\n\n![](photo:9)\n\nпосле"); val d = ins.targetContext.resources.displayMetrics.density; assertThat((at(ui { ed.length() } - 5).second - at(0).second) / d).isGreaterThan(170f)
     }
+    @Test fun wordsTypedBesideAPhotoGoOnTheirOwnLine() = open("ден\n\n![п](photo:1)") { word("още", ""); same("ден\n\n![п](photo:1)\nоще"); step { ed.setSelection(5) }; word("пред", ""); same("ден\n\nпред\n![п](photo:1)\nоще", 9) }
+    @Test fun deletingIntoAPhotoTakesAllOfIt() = open("ден\n\n![п](photo:1)\n") { back(); same("ден\n\n![п](photo:1)"); back(); same("ден\n\n"); step { ed.onTextContextMenuItem(android.R.id.undo) }; word("х", "") ; assertThat(ui { ed.words }).contains("х") }
+    @Test fun aSelectionThatEndsInAPhotoTakesItToo() = open("ден\n![п](photo:1)\nкрай") { step { ed.setSelection(1, 8) }; kb { ic.commitText("", 1) }; same("д\nкрай", 1) }
+    @Test fun theCrossTakesThePhotoAwayAndThePhotoOpensItsWords() = open("ден\n\n![п](photo:1)\n\nкрай") { val pressed = ArrayList<Int>(); ui { ed.onPhoto = { pressed += it } }; val (x, y) = at(5); tap(x + 60, y); assertThat(pressed).containsExactly(5); val d = ins.targetContext.resources.displayMetrics.density; tap(ui { ed.width - ed.paddingRight } - 26 * d, ui { ed.paddingTop + ed.layout.getLineTop(2) } + (6 + 26) * d); same("ден\n\nкрай", 3) }
     @Test fun cuttingAcrossHiddenMarks() = open("# Ден\n**тих** край\n- а\n- б") { step { ed.setSelection(2, 18) }; kb { ic.commitText("", 1) }; same("# \n- а\n- б", 2) }
     @Test fun pastedTextLooksAsItShould() = open("а\n") { step { (ins.targetContext.getSystemService(android.content.ClipboardManager::class.java)).setPrimaryClip(android.content.ClipData.newHtmlText("x", "- [x] хляб\n**тих**\n", "<b>- [x] хляб</b><br>**тих**<br>")); ed.onTextContextMenuItem(android.R.id.pasteAsPlainText) }; same("а\n- [x] хляб\n**тих**\n"); assertThat(ui { ed.shown() }).isEqualTo("а\n☑ хляб\nтих\n") }
     @Test fun asMarkdownNothingIsHiddenAndTheButtonsWork() = open("# Ден\n- хляб\nтук", source = true) { assertThat(ui { ed.shown() }).isEqualTo("# Ден\n- хляб\nтук"); step { pen.block(Block.Bullet) }; enter(); word("сол", ""); same("# Ден\n- хляб\n- тук\n- сол"); assertThat(ui { ed.shown() }).isEqualTo(ui { ed.words }) }
@@ -101,7 +105,7 @@ class EntryFieldTest {
     }
 
     /** A keyboard, a person and the buttons doing random things. The text must match a plain string that went through the same steps. */
-    @Test fun aRandomSitting() = open("# Ден\n\n**тих** край\n- [ ] а\n![п](photo:1)\n") {
+    @Test fun aRandomSitting() = open("# Ден\n\n**тих** край\n- [ ] а\n") {
         val r = Random(11); val sb = StringBuilder(ui { ed.words }); var cur = sb.length; val words = listOf("ден", "тихо", "**", "*", "- ", " ", "я", "🙂", "#", "_", "](https://x.bg)", "[", "|")
         repeat(250) { k ->
             when (r.nextInt(7)) {

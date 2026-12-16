@@ -196,6 +196,25 @@ object Markdown {
         return text.substring(0, s + 3) + (if (m.groupValues[1] == " ") "x" else " ") + text.substring(s + 4)
     }
 
+    private val PHOTO_INSIDE = Regex("!\\[[^\\]\\n]*]\\(photo:[^)\\n]*\\)")
+    /** Puts a line break between a photo and words typed right beside it, around [at]. Null when there is nothing to part. */
+    fun apart(text: CharSequence, at: Int): Edit? {
+        val s = lineStart(text, at); val line = text.substring(s, lineEnd(text, at)); val m = PHOTO_INSIDE.find(line) ?: return null
+        if (m.value.length == line.length) return null
+        val before = line.substring(0, m.range.first); val after = line.substring(m.range.last + 1); val cursor = at - s
+        val first = if (before.isEmpty()) "" else "$before\n"; val last = if (after.isEmpty()) "" else "\n$after"
+        return Edit(text.substring(0, s) + first + m.value + last + text.substring(s + line.length), s + cursor + (if (cursor > m.range.first && before.isNotEmpty()) 1 else 0) + (if (cursor > m.range.last + 1) 1 else 0))
+    }
+    /** Other words under the photo of the line at [at]. What would break the line is left out. */
+    fun caption(text: CharSequence, at: Int, words: String): String? { val s = lineStart(text, at); val e = lineEnd(text, at); val (id, _) = photo(text.subSequence(s, e)) ?: return null; return text.substring(0, s) + "![${words.replace(Regex("[\\[\\]\\n]"), " ").trim()}](photo:$id)" + text.substring(e) }
+    /** Takes away the photo at [at], with one of the empty lines around it. */
+    fun withoutPhoto(text: CharSequence, at: Int): Edit? {
+        val s = lineStart(text, at); val e = lineEnd(text, at); if (photo(text.subSequence(s, e)) == null) return null
+        val before = text.substring(0, s).trimEnd('\n'); val after = text.substring(e).trimStart('\n')
+        return Edit(before + (if (before.isEmpty() || after.isEmpty()) "" else "\n\n") + after, before.length)
+    }
+    fun photos(text: CharSequence): Int { var n = 0; forEachLine(text) { s, e -> if (PHOTO.containsMatchIn(text.subSequence(s, e))) n++ }; return n }
+
     /** A photo is a paragraph of its own, with empty lines around it so other Markdown readers agree. */
     fun insertPhoto(text: CharSequence, at: Int, id: String, caption: String = ""): Edit {
         val e = lineEnd(text, at); val before = text.substring(0, e).trimEnd('\n'); val after = text.substring(e).trimStart('\n')

@@ -36,6 +36,7 @@ object DiaryIcons {
     val Italic by icon("M10 5h8M6 19h8M14 5l-4 14")
     val Quote by icon("M5 6v12M10 8h10M10 12h10M10 16h7")
     val Picture by icon("M4 5h16v14H4zM4 16l4.500-4.500 4 4 3-3 4.500 4.500M15.500 9h.01")
+    val Camera by icon("M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z")
     val Pin by icon("M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6")
     val Share by icon("M12 15V4M8 8l4-4 4 4M5 14v5h14v-5")
     val Delete by icon("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5")
