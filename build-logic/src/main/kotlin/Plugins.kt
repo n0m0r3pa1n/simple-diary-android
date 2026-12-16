@@ -64,7 +64,7 @@ private fun Project.android(e: CommonExtension) {
 
 private fun Project.androidTests() = dependencies {
     for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "turbine")) "testImplementation"(lib(t))
-    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "androidx-test-runner", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
+    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "androidx-test-runner", "androidx-test-core", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
 }
 
 class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) { p.plainKotlin(); p.coverage(95) } }
