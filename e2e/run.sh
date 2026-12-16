@@ -15,7 +15,7 @@ only=${2:+-e class com.nmp90.mysimplediary.e2e.$2}
 out=$(on shell am instrument -w $only com.nmp90.mysimplediary.e2e.tests/androidx.test.runner.AndroidJUnitRunner); echo "$out"
 if ! grep -q '^OK (' <<<"$out"; then
   # What the phone showed when a test failed: pictures, the words on screen and the system's log.
-  seen=e2e/tests/build/reports/seen; mkdir -p "$seen"
+  seen=e2e/tests/build/reports/seen; mkdir -p "$seen"; echo "$out" > "$seen/result.txt"
   for f in $(on shell ls /sdcard/Download 2>/dev/null | tr -d '\r' | grep '^e2e-' || true); do on pull "/sdcard/Download/$f" "$seen/" >/dev/null || true; done
   on logcat -d -t 4000 > "$seen/logcat.txt" || true
   exit 1
