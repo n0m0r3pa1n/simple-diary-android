@@ -1,0 +1,4 @@
+<resources>
+    <item name="entry_field" type="id" />
+    <item name="entry_tick" type="id" />
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="richtext_done">Done</string>
+    <string name="richtext_not_done">Not done</string>
+</resources>

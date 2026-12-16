@@ -1,0 +1,4 @@
+<resources>
+    <string name="richtext_done">Готово</string>
+    <string name="richtext_not_done">Не е готово</string>
+</resources>

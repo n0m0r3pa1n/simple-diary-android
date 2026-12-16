@@ -63,10 +63,13 @@ object BackdropPictures {
  */
 @Composable fun OnBackdrop(backdrop: Backdrop, calm: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var height by remember { mutableIntStateOf(0) }
+    Box(modifier.onSizeChanged { height = it.height }.paperUnder(backdrop, height > calm)) { CompositionLocalProvider(LocalContentColor provides backdrop.ink, content = content) }
+}
+
+/** The sheet of paper itself. A color needs none. */
+@Composable fun Modifier.paperUnder(backdrop: Backdrop?, shown: Boolean): Modifier {
     val edge = with(LocalDensity.current) { 12.dp.toPx() }
-    Box(modifier.onSizeChanged { height = it.height }.drawBehind {
-        if (backdrop is Backdrop.Picture && height > calm) drawRoundRect(backdrop.paper.copy(alpha = SHEET), Offset(-edge, -edge), Size(size.width + 2 * edge, size.height + 2 * edge), CornerRadius(2 * edge))
-    }) { CompositionLocalProvider(LocalContentColor provides backdrop.ink, content = content) }
+    return if (shown && backdrop is Backdrop.Picture) drawBehind { drawRoundRect(backdrop.paper.copy(alpha = SHEET), Offset(-edge, -edge), Size(size.width + 2 * edge, size.height + 2 * edge), CornerRadius(2 * edge)) } else this
 }
 
 /** The share of a page that is calm enough to write on. Checked for every picture by a test. */

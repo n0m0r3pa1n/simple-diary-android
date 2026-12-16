@@ -60,7 +60,7 @@ class DiaryActivity : ComponentActivity() {
         LaunchedEffect(start.gate) { if (start.gate != null) graph.stacks.hold(start.gate) else graph.stacks.release() }
         CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
             DiaryTheme(DiaryLook(if (start.look.palette == LookPalette.Rose) Palette.Rose else Palette.Sage, dark, start.look.wallpaper)) {
-                DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true })
+                DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true }, graph.notices)
             }
         }
     }

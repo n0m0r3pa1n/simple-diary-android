@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.nmp90.mysimplediary.ui.Nunito
@@ -21,12 +22,14 @@ enum class EntryFont(val id: String, val label: String, val free: Boolean, val s
 
     /** The text of an entry when the person reads at [size], which is the size of Nunito. */
     fun text(size: Int = DEFAULT_SIZE): TextStyle = style(size * scale, 1.5f, FontWeight.Normal)
-    fun heading(size: Int = DEFAULT_SIZE): TextStyle = style(size * 1.6f * scale, 1.25f, FontWeight.Bold)
-    private fun style(size: Float, line: Float, weight: FontWeight): TextStyle { val s: TextUnit = size.sp; return TextStyle(fontFamily = family, fontSize = s, lineHeight = s * line, fontWeight = weight) }
+    fun heading(size: Int = DEFAULT_SIZE, level: Int = 1): TextStyle = style(size * HEADINGS[level - 1] * scale, 1.25f, FontWeight.Bold)
+    private fun style(size: Float, line: Float, weight: FontWeight): TextStyle { val s: TextUnit = size.sp; return TextStyle(fontFamily = family, fontSize = s, lineHeight = s * line, fontWeight = weight, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)) }
 
     companion object {
         const val DEFAULT_SIZE = 17
         val SIZES = 14..21
+        /** How much larger than the text the three headings are. */
+        val HEADINGS = listOf(1.6f, 1.3f, 1.12f)
         /** An entry without a font, or with one this version does not know, is in the usual one. */
         fun of(id: String?): EntryFont = entries.firstOrNull { it.id == id } ?: Friendly
     }

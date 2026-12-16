@@ -15,6 +15,7 @@ private const val NEWEST = "ORDER BY day DESC, date DESC, id DESC"
     // ----- reading
     @Transaction @Query("SELECT * FROM notes WHERE id = :id") fun watch(id: Long): Flow<TaggedNote?>
     @Transaction @Query("SELECT * FROM notes WHERE id = :id") suspend fun get(id: Long): TaggedNote?
+    @Transaction @Query("SELECT * FROM notes WHERE uuid = :uuid") suspend fun named(uuid: String): TaggedNote?
     @Transaction @Query("SELECT * FROM visible_notes WHERE day = :day $NEWEST") fun ofDay(day: String): Flow<List<TaggedNote>>
     @Transaction @Query("SELECT * FROM visible_notes WHERE day < :day $NEWEST") fun before(day: String): PagingSource<Int, TaggedNote>
     @Transaction @Query("SELECT * FROM visible_notes WHERE id IN (SELECT noteId FROM note_tags WHERE tag = :tag) $NEWEST") fun withTag(tag: String): PagingSource<Int, TaggedNote>
@@ -49,8 +50,8 @@ private const val NEWEST = "ORDER BY day DESC, date DESC, id DESC"
     @Transaction @Query("SELECT * FROM notes WHERE deletedAt > :after ORDER BY deletedAt DESC, id DESC") fun deleted(after: Long): Flow<List<TaggedNote>>
     @Query("DELETE FROM notes WHERE id = :id AND deletedAt IS NOT NULL") suspend fun erase(id: Long)
     @Query("DELETE FROM notes WHERE deletedAt <= :until") suspend fun eraseDeleted(until: Long): Int
-    /** Entries emptied by the person and left that way because the app was closed. Those of the old app have no versions and are not touched. */
-    @Query("SELECT id FROM notes WHERE deletedAt IS NULL AND trackerId IS NULL AND trim(text, char(32, 9, 10, 13, 160)) = '' AND id IN (SELECT noteId FROM note_versions)") suspend fun leftEmpty(): List<Long>
+    /** Entries emptied by the person, or begun with a background only, and left that way because the app was closed. Those of the old app have neither and are not touched. */
+    @Query("SELECT id FROM notes WHERE deletedAt IS NULL AND trackerId IS NULL AND trim(text, char(32, 9, 10, 13, 160)) = '' AND updatedAt < :before AND (background IS NOT NULL OR font IS NOT NULL OR id IN (SELECT noteId FROM note_versions))") suspend fun leftEmpty(before: Long): List<Long>
 
     // ----- searching
     @Transaction @Query("""SELECT * FROM visible_notes AS n WHERE (:words IS NULL OR n.id IN (SELECT rowid FROM notes_fts WHERE notes_fts MATCH :words))

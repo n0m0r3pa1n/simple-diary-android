@@ -29,11 +29,19 @@ public class FakeNotes(notes: List<Note> = emptyList(), private val clock: Diary
     override fun withTag(tag: String): Flow<PagingData<Note>> = newest { tag in it.tags }.map { PagingData.from(it) }
     override fun sizeOf(tag: String): Flow<TagSize> = newest { tag in it.tags }.map { l -> TagSize(l.size, l.count { it.day.year == clock.today().year && it.day.month == clock.today().month }) }
 
+    private val names = HashMap<String, Long>()
+    /** The next saves fail, as on a full phone. */
+    public var full: Boolean = false
+    override suspend fun find(uuid: String): Long? = names[uuid]?.takeIf { id -> all.value.any { it.id == id } }
+    override suspend fun begin(draft: NoteDraft): Long = draft.id ?: draft.uuid?.let { find(it) } ?: add(draft)
     override suspend fun save(draft: NoteDraft): Long? {
-        val id = draft.id; if (id != null) { change(id) { it.copy(day = draft.day ?: it.day, text = draft.text, tags = draft.tags, track = draft.track) }; return id }
-        if (draft.text.isBlank() && draft.track == null) return null
+        check(!full) { "no space" }
+        val id = draft.id ?: draft.uuid?.let { find(it) }; if (id != null) { change(id) { it.copy(day = draft.day ?: it.day, text = draft.text, tags = draft.tags, track = draft.track) }; return id }
+        return if (draft.text.isBlank() && draft.track == null) null else add(draft)
+    }
+    private fun add(draft: NoteDraft): Long {
         val new = (all.value.maxOfOrNull { it.id } ?: 0) + 1; val day = draft.day ?: clock.today()
-        all.update { it + Note(new, day, LocalTime(18, 45).takeIf { day == clock.today() }, draft.text, draft.tags, draft.track, changed = clock.now()) }; return new
+        all.update { it + Note(new, day, LocalTime(18, 45).takeIf { day == clock.today() }, draft.text, draft.tags, draft.track, font = draft.font, changed = clock.now()) }; draft.uuid?.let { names[it] = new }; return new
     }
     override suspend fun leave(id: Long): Unit = all.update { l -> l.filterNot { it.id == id && it.text.isBlank() && it.track == null } }
     override suspend fun setBackground(id: Long, background: String?): Unit = change(id) { it.copy(background = background) }

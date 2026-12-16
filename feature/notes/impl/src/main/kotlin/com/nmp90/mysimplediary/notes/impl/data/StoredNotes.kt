@@ -12,6 +12,7 @@ import com.nmp90.mysimplediary.database.TagRow
 import com.nmp90.mysimplediary.database.TaggedNote
 import com.nmp90.mysimplediary.database.VersionRow
 import com.nmp90.mysimplediary.markdown.Markdown
+import com.nmp90.mysimplediary.markdown.Tags
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.NotesRepository
@@ -20,7 +21,6 @@ import com.nmp90.mysimplediary.notes.api.domain.PinnedNote
 import com.nmp90.mysimplediary.notes.api.domain.TagSize
 import com.nmp90.mysimplediary.notes.api.domain.TagUse
 import com.nmp90.mysimplediary.notes.api.domain.VersionsRepository
-import com.nmp90.mysimplediary.notes.impl.domain.Tags
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -37,6 +37,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -63,17 +64,19 @@ class StoredNotes(private val db: DiaryDatabase, private val clock: DiaryClock) 
     private suspend fun <T> surely(work: suspend () -> T): T = withContext(NonCancellable) { db.together(work) }
 
     override suspend fun save(draft: NoteDraft): Long? = surely {
-        val blank = draft.text.isBlank() && draft.track == null
-        val id = draft.id
-        if (id == null) { if (blank) null else add(draft) } else { notes.get(id)?.let { change(it, draft, blank); id } }
+        val blank = draft.text.isBlank() && draft.track == null; val old = old(draft)
+        if (old != null) { change(old, draft, blank); old.note.id } else if (blank || draft.id != null && draft.uuid == null) null else add(draft)
     }
+    override suspend fun begin(draft: NoteDraft): Long = surely { old(draft)?.note?.id ?: add(draft) }
+    override suspend fun find(uuid: String): Long? = notes.named(uuid)?.takeIf { it.note.deletedAt == null }?.note?.id
+    private suspend fun old(draft: NoteDraft) = draft.id?.let { notes.get(it) } ?: draft.uuid?.let { notes.named(it) }
 
     @OptIn(ExperimentalUuidApi::class)
     private suspend fun add(draft: NoteDraft): Long {
         val moment = clock.now().toLocalDateTime(clock.zone()); val day = checked(draft.day ?: moment.date)
         // Written today, it has an hour. Written for another day, only the person knows when it was.
         val time = moment.time.takeIf { day == moment.date }
-        val id = notes.add(NoteRow(text = draft.text, date = if (time == null) startOf(day) else now, uuid = Uuid.random().toHexString(), day = day.toString(), minute = time?.let { it.hour * 60 + it.minute }, writtenAt = now, updatedAt = now, trackerId = draft.track?.tracker, level = draft.track?.level))
+        val id = notes.add(NoteRow(text = draft.text, date = if (time == null) startOf(day) else now, uuid = draft.uuid ?: Uuid.random().toHexString(), day = day.toString(), minute = time?.let { it.hour * 60 + it.minute }, writtenAt = now, updatedAt = now, trackerId = draft.track?.tracker, level = draft.track?.level, font = draft.font))
         tag(id, draft)
         return id
     }
@@ -100,8 +103,8 @@ class StoredNotes(private val db: DiaryDatabase, private val clock: DiaryClock) 
         if (last != null) notes.change(note.copy(text = last.text)) // it waits among the deleted with its last words
         notes.delete(id, now, now); if (last == null) notes.erase(id)
     }
-    /** For entries emptied just before the app was closed, when nobody could say "leave". */
-    internal suspend fun closeLeftEmpty() = surely { notes.leftEmpty().forEach { close(it) } }
+    /** For entries emptied just before the app was closed, when nobody could say "leave". Not those of the last day: the editor may come back to them. */
+    internal suspend fun closeLeftEmpty() = surely { notes.leftEmpty((clock.now() - 1.days).toEpochMilliseconds()).forEach { close(it) } }
 
     override suspend fun setBackground(id: Long, background: String?) = surely { notes.background(id, background, now) }
     override suspend fun setFont(id: Long, font: String?) = surely { notes.font(id, font, now) }

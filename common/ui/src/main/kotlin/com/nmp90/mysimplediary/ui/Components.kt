@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -48,7 +49,7 @@ import com.nmp90.mysimplediary.base.Words
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(text, modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 
 /** One line of a list: opens something, or is switched on and off as a whole. */
-@Composable fun DiaryRow(title: String, modifier: Modifier = Modifier, detail: String? = null, icon: ImageVector? = null, divided: Boolean = false, onClick: (() -> Unit)? = null, checked: Boolean? = null, onChecked: (Boolean) -> Unit = {}, end: @Composable RowScope.() -> Unit = {}) {
+@Composable fun DiaryRow(title: String, modifier: Modifier = Modifier, detail: String? = null, icon: ImageVector? = null, divided: Boolean = false, onClick: (() -> Unit)? = null, checked: Boolean? = null, onChecked: (Boolean) -> Unit = {}, arrow: Boolean = true, color: Color = Color.Unspecified, end: @Composable RowScope.() -> Unit = {}) {
     if (divided) HorizontalDivider(color = Diary.colors.hairline)
     val press = when {
         checked != null -> Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChecked)
@@ -56,13 +57,13 @@ import com.nmp90.mysimplediary.base.Words
         else -> Modifier
     }
     Row(modifier.fillMaxWidth().then(press).heightIn(min = 66.dp).padding(vertical = 9.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-        if (icon != null) Icon(icon, null, Modifier.size(24.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        if (icon != null) Icon(icon, null, Modifier.size(24.dp), if (color.isSpecified) color else MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(title, color = color, style = MaterialTheme.typography.titleSmall)
             if (!detail.isNullOrEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         end()
-        if (checked != null) Switch(checked, null) else if (onClick != null) Icon(DiaryIcons.Next, null, Modifier.size(20.dp))
+        if (checked != null) Switch(checked, null) else if (onClick != null && arrow) Icon(DiaryIcons.Next, null, Modifier.size(20.dp))
     }
 }
 

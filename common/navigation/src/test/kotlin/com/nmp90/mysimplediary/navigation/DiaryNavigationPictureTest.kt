@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.testing.PictureTest
 import com.nmp90.mysimplediary.testing.Views
 import com.nmp90.mysimplediary.uitesting.Dressed
@@ -44,6 +45,14 @@ class DiaryNavigationPictureTest : PictureTest() {
         compose.runOnIdle { nav.goTo(Entry(5)); nav.goTo(Pick(5)) }
         compose.onNodeWithText("pick for 5").assertIsDisplayed(); compose.onNodeWithText("entry 5").assertExists()
         compose.runOnIdle { nav.back() }; compose.waitForIdle(); compose.onAllNodesWithText("pick for 5").assertCountEquals(0); assertThat(nav.current).isEqualTo(Entry(5))
+    }
+
+    @Test fun `a notice stays while the screen under it changes and can be undone`() {
+        val notices = Notices(); val undone = ArrayList<String>(); compose.setContent { Dressed { DiaryNavigation(nav, notices = notices) } }
+        compose.runOnIdle { nav.goTo(Entry(5)); notices.show(Notice(Words.Plain("first"))) }; compose.onNodeWithText("first").assertIsDisplayed()
+        compose.runOnIdle { nav.back(); notices.show(Notice(Words.Plain("Deleted"), Words.Plain("Undo")) { undone += "yes" }) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Undo").fetchSemanticsNodes().isNotEmpty() }; compose.onAllNodesWithText("first").assertCountEquals(0); compose.checkAccessible()
+        compose.onNodeWithText("Undo").performClick(); compose.waitForIdle(); assertThat(undone).containsExactly("yes"); assertThat(notices.current.value).isNull()
     }
 
     @Test fun `a gate has no bar and no way back`() {

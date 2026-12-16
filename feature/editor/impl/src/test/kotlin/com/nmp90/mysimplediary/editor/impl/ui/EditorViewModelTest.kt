@@ -1,0 +1,80 @@
+package com.nmp90.mysimplediary.editor.impl.ui
+
+import androidx.lifecycle.ViewModelStore
+import com.google.common.truth.Truth.assertThat
+import com.nmp90.mysimplediary.appearance.api.FakeLetters
+import com.nmp90.mysimplediary.base.FakeClock
+import com.nmp90.mysimplediary.base.MainDispatcherRule
+import com.nmp90.mysimplediary.editor.api.ui.EditorKey
+import com.nmp90.mysimplediary.editor.impl.data.StoredQuestions
+import com.nmp90.mysimplediary.editor.impl.domain.Questions
+import com.nmp90.mysimplediary.notes.api.FakeNotes
+import com.nmp90.mysimplediary.notes.api.FakeTrash
+import com.nmp90.mysimplediary.notes.api.domain.Note
+import com.nmp90.mysimplediary.notes.api.domain.Track
+import com.nmp90.mysimplediary.preferences.InMemoryPreferences
+import com.nmp90.mysimplediary.richtext.Backdrop
+import com.nmp90.mysimplediary.richtext.EntryFont
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EditorViewModelTest {
+    @get:Rule val main = MainDispatcherRule()
+    private val today = LocalDate(2026, 12, 14); private val clock = FakeClock(); private val letters = FakeLetters(); private val questions = StoredQuestions(InMemoryPreferences())
+    private val notes = FakeNotes(listOf(Note(7, LocalDate(2026, 12, 13), null, "# Ден\nс #Sport", listOf("#sport", "#walk", "@Ana"), Track("sleep", 4), "color:sage", "caveat", changed = clock.now())), clock); private val trash = FakeTrash(notes)
+    private val store = ViewModelStore()
+    private fun open(key: EditorKey = EditorKey(), name: String = "n1") = EditorViewModel(key, name, notes, trash, letters, questions, clock, CoroutineScope(main.dispatcher)).also { store.put(name, it) }
+    private val EditorViewModel.now get() = state.value!!
+    private fun entry(id: Long) = notes.all.value.single { it.id == id }
+    /** The day of the screen never ends on its own, so the tests close it. */
+    private fun test(body: suspend TestScope.() -> Unit) = runTest(main.dispatcher) { try { body() } finally { store.clear(); runCurrent() } }
+
+    @Test fun `what is typed is written while typing`() = test {
+        val m = open(); assertThat(m.now.run { listOf(day, blank, fresh) }).isEqualTo(listOf(today, true, true)); for (i in 1..20) { m.type("х".repeat(i)); advanceTimeBy(100) }
+        assertThat(notes.all.value).hasSize(2); assertThat(entry(8).text.length).isAtLeast(15); advanceTimeBy(1_000); assertThat(entry(8).text).isEqualTo("х".repeat(20)); assertThat(m.now.blank).isFalse()
+    }
+    @Test fun `nothing is made until there is something`() = test { val m = open(); m.type(" "); m.toggle("#walk"); advanceTimeBy(1_000); assertThat(notes.all.value).hasSize(1); m.type("ден"); advanceTimeBy(1_000); assertThat(entry(8).run { text to tags }).isEqualTo("ден" to listOf("#walk")) }
+    @Test fun `leaving the app writes at once`() = test { val m = open(); m.type("почти"); m.flush(); runCurrent(); assertThat(entry(8).text).isEqualTo("почти") }
+    @Test fun `closing the screen writes at once and takes away an empty entry`() = test { open(name = "a").type("почти"); store.clear(); runCurrent(); assertThat(entry(8).text).isEqualTo("почти"); open(name = "b").run { withEntry {} }; runCurrent(); assertThat(notes.all.value).hasSize(3); store.clear(); runCurrent(); assertThat(notes.all.value).hasSize(2) }
+    @Test fun `a new entry is found again after the system closed the app`() = test { open(name = "same").type("първо"); advanceTimeBy(1_000); val again = open(name = "same"); runCurrent(); assertThat(again.text).isEqualTo("първо"); again.type("първо и второ"); advanceTimeBy(1_000); assertThat(notes.all.value).hasSize(2); assertThat(entry(8).text).isEqualTo("първо и второ") }
+
+    @Test fun `an old entry opens as it is and only reading changes nothing`() = test {
+        val before = entry(7); val m = open(EditorKey(7)); assertThat(m.text).isEqualTo("# Ден\nс #Sport"); m.now.run { assertThat(day).isEqualTo(LocalDate(2026, 12, 13)); assertThat(tags).containsExactly("#walk", "@Ana", "#sport").inOrder(); assertThat(inText).containsExactly("#sport"); assertThat(backdrop).isEqualTo(Backdrop.of("color:sage")); assertThat(font).isEqualTo(EntryFont.Handwritten); assertThat(question).isNull(); assertThat(fresh).isFalse() }
+        m.type(m.text); store.clear(); runCurrent(); assertThat(entry(7)).isEqualTo(before)
+    }
+    @Test fun `what was tracked stays with the entry`() = test { open(EditorKey(7)).type("друго"); advanceTimeBy(1_000); assertThat(entry(7).track).isEqualTo(Track("sleep", 4)) }
+    @Test fun `a tag that leaves the text leaves the entry and the chosen ones stay`() = test { val m = open(EditorKey(7)); m.type("без"); advanceTimeBy(1_000); assertThat(entry(7).tags).containsExactly("#walk", "@Ana"); assertThat(m.now.inText).isEmpty() }
+    @Test fun `tags are typed, chosen and known by one spelling`() = test { val m = open(EditorKey(7)); assertThat(m.add("12")).isFalse(); assertThat(m.add("дълга разходка")).isTrue(); m.add("@ana"); m.add("sport"); m.toggle("#walk"); runCurrent(); assertThat(m.now.tags).containsExactly("@Ana", "#дълга-разходка", "#sport").inOrder() }
+    @Test fun `an entry begun from a tag or for a past day`() = test { val m = open(EditorKey(day = LocalDate(2026, 12, 1), tag = "#sport")); assertThat(m.now.run { day to tags }).isEqualTo(LocalDate(2026, 12, 1) to listOf("#sport")); assertThat(m.now.question).isNull(); m.type("x"); advanceTimeBy(1_000); assertThat(entry(8).day).isEqualTo(LocalDate(2026, 12, 1)) }
+    @Test fun `it moves to another day but never to one that has not come`() = test { val m = open(EditorKey(7)); m.moveTo(LocalDate(2026, 12, 15)); advanceTimeBy(1_000); assertThat(entry(7).day).isEqualTo(LocalDate(2026, 12, 13)); m.moveTo(LocalDate(2026, 12, 5)); assertThat(m.now.day).isEqualTo(LocalDate(2026, 12, 5)); advanceTimeBy(1_000); assertThat(entry(7).day).isEqualTo(LocalDate(2026, 12, 5)) }
+    @Test fun `an empty page left open over midnight is for the new day`() = test { val m = open(); clock.set(LocalDateTime(2026, 12, 15, 0, 5)); advanceTimeBy(61_000); assertThat(m.now.day).isEqualTo(LocalDate(2026, 12, 15)) }
+
+    @Test fun `a new entry has the usual letters and the size the person reads at`() = test { letters.useForNewEntries("literata"); letters.setSize(20); val m = open(); assertThat(m.now.run { font to size }).isEqualTo(EntryFont.Bookish to 20); m.type("x"); advanceTimeBy(1_000); assertThat(entry(8).font).isEqualTo("literata") }
+    @Test fun `the background is chosen before the first word and seen at once`() = test { val m = open(); var id = 0L; m.withEntry { id = it }; runCurrent(); notes.setBackground(id, "color:mint"); runCurrent(); assertThat(m.now.backdrop?.id).isEqualTo("color:mint"); m.type("x"); advanceTimeBy(1_000); assertThat(entry(id).run { text to background }).isEqualTo("x" to "color:mint") }
+
+    @Test fun `the question is for an empty page of today, changes and can be turned off`() = test {
+        val m = open(); val first = m.now.question!!; m.anotherQuestion(); assertThat(m.now.question).isEqualTo(first + 1); m.type("x"); assertThat(m.now.question).isNull(); m.type(""); assertThat(m.now.question).isNotNull(); questions.set(false); runCurrent(); assertThat(m.now.question).isNull(); assertThat(questions.on.first()).isFalse()
+        assertThat(Questions.of(today, 0)).isNotEqualTo(Questions.of(LocalDate(2026, 12, 15), 0)); assertThat(Questions.of(LocalDate(1950, 1, 1), 0)).isAtLeast(0)
+    }
+
+    @Test fun `a full phone is told of, nothing is left behind and it is tried again`() = test {
+        val m = open(); notes.full = true; m.type("важно"); advanceTimeBy(1_000); assertThat(m.now.stuck).isTrue(); var left = 0; m.finish { left++ }; runCurrent(); assertThat(left).isEqualTo(0)
+        notes.full = false; advanceTimeBy(6_000); assertThat(entry(8).text).isEqualTo("важно"); assertThat(m.now.stuck).isFalse(); m.finish { left++ }; m.finish { left++ }; runCurrent(); assertThat(left).isEqualTo(1)
+    }
+    @Test fun `deleted with its last words and brought back`() = test {
+        val m = open(EditorKey(7)); m.type("последно"); var undo = {}; m.delete { undo = it }; runCurrent(); assertThat(notes.all.value).isEmpty(); store.clear(); runCurrent(); assertThat(trash.deleted.value.single().note.text).isEqualTo("последно"); undo(); runCurrent(); assertThat(entry(7).text).isEqualTo("последно")
+    }
+    @Test fun `kept in sight and let go`() = test { val m = open(EditorKey(7)); val said = ArrayList<Boolean>(); m.pin { said += it }; runCurrent(); assertThat(m.now.pinned).isTrue(); m.pin { said += it }; runCurrent(); assertThat(m.now.pinned).isFalse(); assertThat(said).containsExactly(true); for (i in 1..3) notes.save(com.nmp90.mysimplediary.notes.api.domain.NoteDraft(text = "$i"))!!.let { notes.pin(it) }; m.pin { said += it }; runCurrent(); assertThat(said).containsExactly(true, false) }
+    @Test fun `an entry that is not there any more says so`() = test { val m = open(EditorKey(99)); runCurrent(); assertThat(m.missing.value).isTrue(); assertThat(m.state.value).isNull(); m.type("x"); m.flush(); runCurrent(); assertThat(notes.all.value).hasSize(1) }
+}

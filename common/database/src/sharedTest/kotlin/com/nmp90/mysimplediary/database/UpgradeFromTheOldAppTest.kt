@@ -69,7 +69,7 @@ class UpgradeFromTheOldAppTest {
 
     @Test fun theEmptyNotesAreKeptButNotShown() = runBlocking<Unit> {
         put("empty_daily_notes"); val notes = upgraded().notes()
-        assertThat(notes.rows()).isEqualTo(31); assertThat(notes.count(null, "0000", "9999").first()).isEqualTo(10); assertThat(notes.leftEmpty()).isEmpty()
+        assertThat(notes.rows()).isEqualTo(31); assertThat(notes.count(null, "0000", "9999").first()).isEqualTo(10); assertThat(notes.leftEmpty(Long.MAX_VALUE)).isEmpty()
     }
 
     @Test fun oldNotesAreFoundByWord() = runBlocking<Unit> {

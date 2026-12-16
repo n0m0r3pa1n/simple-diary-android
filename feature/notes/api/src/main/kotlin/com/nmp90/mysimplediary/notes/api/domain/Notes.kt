@@ -21,6 +21,10 @@ public interface NotesRepository {
      * Tags written in the text count too. What the entry said before this sitting is kept as a version.
      */
     public suspend fun save(draft: NoteDraft): Long?
+    /** Makes room for an entry that has nothing in it yet, because the person begins with its background. If nothing follows, [leave] takes it away. */
+    public suspend fun begin(draft: NoteDraft): Long
+    /** The entry that was made with this [NoteDraft.uuid]. */
+    public suspend fun find(uuid: String): Long?
 
     /** The person left the editor. An entry without a word goes: to the deleted ones if it ever said something, or away for good. */
     public suspend fun leave(id: Long)

@@ -1,5 +1,7 @@
 package com.nmp90.mysimplediary.ui
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.material3.ColorScheme
@@ -11,11 +13,14 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 enum class Palette { Sage, Rose }
 
@@ -35,10 +40,20 @@ object Diary { val colors: DiaryColors @Composable get() = LocalDiaryColors.curr
 fun canMatchWallpaper() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable fun DiaryTheme(look: DiaryLook, content: @Composable () -> Unit) {
-    val scheme = if (look.wallpaper && canMatchWallpaper()) LocalContext.current.let { if (look.dark) dynamicDarkColorScheme(it) else dynamicLightColorScheme(it) } else schemeOf(look)
+    val scheme = if (look.wallpaper && canMatchWallpaper()) LocalContext.current.let { if (look.dark) dynamicDarkColorScheme(it) else dynamicLightColorScheme(it) } else schemeOf(look).run { copy(inverseSurface = onSurface, inverseOnSurface = surface, inversePrimary = primaryContainer) }
     val cyrillic = LocalConfiguration.current.locales[0].language in setOf("bg", "ru", "uk", "sr", "mk", "be")
     CompositionLocalProvider(LocalDiaryLook provides look, LocalDiaryColors provides if (look.wallpaper && canMatchWallpaper()) colorsOf(look).copy(room = scheme.surfaceContainerLow, soft = scheme.secondaryContainer, hairline = scheme.surfaceContainerHigh) else colorsOf(look)) {
         MaterialTheme(colorScheme = scheme, typography = if (cyrillic) NunitoType else FigtreeType) { CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content) }
+    }
+}
+
+/** While a page has a color of its own under the clock and the battery, their signs follow it and not the theme. */
+@Composable fun StatusBarOver(dark: Boolean) {
+    val view = LocalView.current; val theme = Diary.look.dark
+    DisposableEffect(view, dark, theme) {
+        val window = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()?.window
+        fun light(on: Boolean) { if (window != null) WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = on }
+        light(!dark); onDispose { light(!theme) }
     }
 }
 

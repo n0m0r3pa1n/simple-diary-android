@@ -23,4 +23,5 @@ include(":common:ui", ":common:art", ":common:navigation", ":common:richtext", "
 include(":feature:settings:api", ":feature:settings:impl", ":feature:appearance:api", ":feature:appearance:impl")
 include(":feature:notes:api", ":feature:notes:impl", ":feature:reminders:api", ":feature:reminders:impl")
 include(":feature:plus:api", ":feature:plus:impl")
+include(":feature:editor:api", ":feature:editor:impl")
 include(":e2e:tests")

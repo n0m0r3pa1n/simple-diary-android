@@ -1,11 +1,15 @@
 package com.nmp90.mysimplediary.app
 
 import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -13,9 +17,14 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.appearance.api.ui.LookKey
+import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.settings.api.ui.SettingsKey
 import com.nmp90.mysimplediary.uitesting.checkAccessible
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +67,19 @@ class DiaryAppTest {
             assertThat(app.graph.stacks.current).isEqualTo(LookKey()); s.onActivity { it.onBackPressedDispatcher.onBackPressed() }; wait("How it looks"); assertThat(app.graph.stacks.current).isEqualTo(SettingsKey)
         }
     }
+
+    @Test fun `an entry is dressed, deleted and brought back over the real screens`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { s ->
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme"); compose.runOnIdle { app.graph.stacks.goTo(EditorKey()) }; wait("Save")
+            fun type(text: String) = s.onActivity { a -> field(a.window.decorView)!!.append(text) }
+            type("ден"); compose.onNodeWithContentDescription("More").performClick(); wait("Background"); compose.onNodeWithText("Background").performClick(); wait("Apply"); compose.onNodeWithContentDescription("Mint").performScrollTo().performClick(); compose.onNodeWithText("Apply").performClick(); wait("Save")
+            type(" и още"); compose.onNodeWithText("Save").performClick(); wait("Theme"); compose.waitUntil(5_000) { found().singleOrNull()?.run { text to background } == ("ден и още" to "color:mint") }
+            compose.runOnIdle { app.graph.stacks.goTo(EditorKey(found().single().id)) }; wait("Save"); compose.onNodeWithContentDescription("More").performClick(); wait("Delete entry"); compose.onNodeWithText("Delete entry").performScrollTo().performClick()
+            wait("Entry deleted"); compose.waitUntil(5_000) { found().isEmpty() }; compose.onNodeWithText("Undo").performClick(); compose.waitUntil(5_000) { found().size == 1 }
+        }
+    }
+    private fun found() = runBlocking { app.graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().map { it.note } }
+    private fun field(v: View): EditText? = v as? EditText ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { field(g.getChildAt(it)) } }
 
     @Test @Config(application = PhoneWithOldNotes::class) fun `old notes are brought over before anything is shown`() {
         ActivityScenario.launch(DiaryActivity::class.java).use { wait("Continue"); assertThat(app.graph.opening.state.value).isEqualTo(DiaryOpening.State.Ready); assertThat(File(app.noBackupFilesDir, "before-2.0/notes.db").exists()).isTrue() }

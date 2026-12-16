@@ -19,7 +19,7 @@ class Phone : TestWatcher() {
     val device: UiDevice = UiDevice.getInstance(ins)
     fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); shell("settings put global hide_error_dialogs 1"); language("en-US") }
+    override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); shell("settings put global hide_error_dialogs 1"); shell("settings put secure show_ime_with_hard_keyboard 1"); language("en-US") }
     override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); shell("uiautomator dump $at.xml") }
 
     /** A phone that has never had the app. */
@@ -33,6 +33,17 @@ class Phone : TestWatcher() {
         shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS"); device.findObject(By.text("Wait"))?.click(); shell("am start -n $entry")
         check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said\nin front: ${shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it || "mFocusedApp" in it }}\non the screen: ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
     }
+    /** The editor, as a notification or the widget would open it. Without a [note] it is a new entry. */
+    fun openEditor(note: Long? = null) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity --es diary.open {\"name\":\"com.nmp90.mysimplediary.editor.api.ui.EditorKey\",\"value\":{${if (note == null) "" else "\"note\":$note"}}}"); page(); if (note == null) keyboard() }
+    /** A person waits for the keyboard to come up before pressing the buttons above it. */
+    private fun keyboard() { until("no keyboard") { "mInputShown=true" in shell("dumpsys input_method") }; device.waitForIdle(); android.os.SystemClock.sleep(600) }
+    private fun until(why: String, true_: () -> Boolean) { val end = android.os.SystemClock.uptimeMillis() + 8_000; while (!true_()) { check(android.os.SystemClock.uptimeMillis() < end) { "$why; the screen says ${words()}" }; android.os.SystemClock.sleep(80) } }
+    /** Where the entry is written. */
+    fun page(): UiObject2 = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 10_000) ?: error("no page to write on; the screen says ${words()}")
+    /** With keys, as the person's keyboard does it, until the words are seen on the page. Only Latin letters; the keyboard may make the first one large. */
+    fun type(text: String) { page(); device.wait(Until.hasObject(By.clazz("android.widget.EditText").focused(true)), 5_000); shell("input text ${text.replace(" ", "%s")}"); until("\"$text\" did not reach the page") { page().text.contains(text, ignoreCase = true) } }
+    fun enter() { device.pressEnter() }
+
     /** The battery dies, or the person is impatient. */
     fun openAndStopAfter(millis: Long) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity"); android.os.SystemClock.sleep(millis); stop() }
     /** As the system does when it needs memory: no goodbye. */

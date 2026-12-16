@@ -1,0 +1,66 @@
+<resources>
+    <string name="editor_hint">Пиши каквото искаш</string>
+    <string name="editor_entry">Запис</string>
+    <string name="editor_source">Записът като Markdown</string>
+    <string name="editor_save">Запази</string>
+    <string name="editor_more">Още</string>
+    <string name="editor_show_source">Покажи като Markdown</string>
+    <string name="editor_change_day">Смени деня</string>
+    <string name="editor_stuck">Последните думи още не са запазени. Може телефонът да е пълен. Освободи място и остани тук: опитва се отново на всеки няколко секунди.</string>
+    <string name="editor_tick">Отметни</string>
+    <string name="editor_untick">Махни отметката</string>
+
+    <string name="editor_bullets">Списък</string>
+    <string name="editor_checks">Списък с отметки</string>
+    <string name="editor_heading">Заглавие</string>
+    <string name="editor_bold">Получер</string>
+    <string name="editor_italic">Курсив</string>
+    <string name="editor_numbers">Номериран списък</string>
+    <string name="editor_quote">Цитат</string>
+
+    <string name="editor_tags">Тагове и хора</string>
+    <string name="editor_add_tag">Добави таг или човек</string>
+    <string name="editor_new_tag">Нов таг или име с @</string>
+    <string name="editor_add">Добави</string>
+    <string name="editor_in_text">Таг, написан в текста, се маха, като го изтриеш оттам.</string>
+    <string name="editor_done">Готово</string>
+
+    <string name="editor_this_entry">Този запис</string>
+    <string name="editor_background">Фон</string>
+    <string name="editor_background_detail">Цветове и картини</string>
+    <string name="editor_font">Шрифт и размер</string>
+    <string name="editor_pin">Дръж пред очите</string>
+    <string name="editor_pin_detail">Стои най-горе в дневника</string>
+    <string name="editor_unpin">Не го дръж повече пред очите</string>
+    <string name="editor_share">Сподели като текст</string>
+    <string name="editor_delete">Изтрий записа</string>
+    <string name="editor_delete_detail">Стои в „Изтрити“ %1$d дни</string>
+    <string name="editor_deleted">Записът е изтрит</string>
+    <string name="editor_undo">Върни го</string>
+    <string name="editor_three_pinned">Вече три записа са пред очите. Първо махни един.</string>
+
+    <string name="editor_when">Кога беше това?</string>
+    <string name="editor_earlier">Предишен месец</string>
+    <string name="editor_later">Следващ месец</string>
+
+    <string name="editor_another">Друг въпрос</string>
+    <string name="editor_question_setting">Въпрос за празната страница</string>
+    <string-array name="editor_questions">
+        <item>Какво те усмихна днес?</item>
+        <item>Кое беше най-хубавото днес?</item>
+        <item>За какво изпитваш благодарност днес?</item>
+        <item>С кого говори днес и за какво?</item>
+        <item>Какво научи днес?</item>
+        <item>Кое беше трудно днес?</item>
+        <item>Какво направи днес само за себе си?</item>
+        <item>Какво искаш да запомниш от днес?</item>
+        <item>Какво те изненада днес?</item>
+        <item>Какво чакаш с нетърпение?</item>
+        <item>Как се чувства тялото ти сега?</item>
+        <item>Какво завърши днес?</item>
+        <item>Кое може да почака до утре?</item>
+        <item>Какво яде, чете или слуша днес?</item>
+        <item>Ако днешният ден имаше име, какво щеше да е?</item>
+        <item>Какво ще кажеш на приятел, който е имал твоя ден?</item>
+    </string-array>
+</resources>

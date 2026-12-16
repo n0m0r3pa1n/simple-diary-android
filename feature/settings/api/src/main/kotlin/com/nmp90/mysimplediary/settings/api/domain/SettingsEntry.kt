@@ -18,7 +18,7 @@ public class SettingsEntry(
     public val detail: Flow<Words?>,
     public val action: Action,
 ) {
-    public enum class Icon { Palette, Home, Letter }
+    public enum class Icon { Palette, Home, Letter, Question }
 
     public sealed interface Action {
         public data class Open(val key: NavKey) : Action

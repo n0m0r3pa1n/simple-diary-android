@@ -23,8 +23,12 @@ public data class Note(
 /** How something the person keeps track of was: 1 is awful, 5 is great. */
 public data class Track(val tracker: String, val level: Int) { init { require(level in LEVELS) { "level $level" } } public companion object { public val LEVELS: IntRange = 1..5 } }
 
-/** What the editor hands over. Without an [id] it is new, without a [day] it is for now. */
-public data class NoteDraft(val id: Long? = null, val day: LocalDate? = null, val text: String = "", val tags: List<String> = emptyList(), val track: Track? = null)
+/**
+ * What the editor hands over. Without an [id] it is new, and without a [day] it is for now, or for the day it already has.
+ * [uuid] is a name the editor gives a new entry before its first word, so that the entry is found again even when the app was closed in between.
+ * [font] is only for a new one; later it changes with [NotesRepository.setFont].
+ */
+public data class NoteDraft(val id: Long? = null, val day: LocalDate? = null, val text: String = "", val tags: List<String> = emptyList(), val track: Track? = null, val uuid: String? = null, val font: String? = null)
 
 /** An entry kept in sight, with how far its boxes have come, when it has any. */
 public data class PinnedNote(val note: Note, val title: String, val done: Int, val total: Int, val next: String?)

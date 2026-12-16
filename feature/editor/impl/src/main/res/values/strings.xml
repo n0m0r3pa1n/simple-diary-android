@@ -1,0 +1,67 @@
+<resources>
+    <string name="editor_hint">Write anything</string>
+    <string name="editor_entry">Entry</string>
+    <string name="editor_source">Entry as Markdown</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_more">More</string>
+    <string name="editor_m" translatable="false">M↓</string>
+    <string name="editor_show_source">Show as Markdown</string>
+    <string name="editor_change_day">Change the day</string>
+    <string name="editor_stuck">Your last words are not saved yet. The phone may be full. Make some room and stay here: it is tried again every few seconds.</string>
+    <string name="editor_tick">Tick</string>
+    <string name="editor_untick">Take the tick off</string>
+
+    <string name="editor_bullets">List</string>
+    <string name="editor_checks">Checklist</string>
+    <string name="editor_heading">Heading</string>
+    <string name="editor_bold">Bold</string>
+    <string name="editor_italic">Italic</string>
+    <string name="editor_numbers">Numbered list</string>
+    <string name="editor_quote">Quote</string>
+
+    <string name="editor_tags">Tags and people</string>
+    <string name="editor_add_tag">Add a tag or a person</string>
+    <string name="editor_new_tag">New tag, or a name with @</string>
+    <string name="editor_add">Add</string>
+    <string name="editor_in_text">A tag written in the text goes when you delete it there.</string>
+    <string name="editor_done">Done</string>
+
+    <string name="editor_this_entry">This entry</string>
+    <string name="editor_background">Background</string>
+    <string name="editor_background_detail">Colors and scenes</string>
+    <string name="editor_font">Font and text size</string>
+    <string name="editor_pin">Keep in sight</string>
+    <string name="editor_pin_detail">Stays at the top of your journal</string>
+    <string name="editor_unpin">No longer keep in sight</string>
+    <string name="editor_share">Share as text</string>
+    <string name="editor_delete">Delete entry</string>
+    <string name="editor_delete_detail">Stays in Recently deleted for %1$d days</string>
+    <string name="editor_deleted">Entry deleted</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_three_pinned">Three entries are in sight already. Take one away first.</string>
+
+    <string name="editor_when">When was this?</string>
+    <string name="editor_earlier">Earlier month</string>
+    <string name="editor_later">Later month</string>
+
+    <string name="editor_another">Another question</string>
+    <string name="editor_question_setting">A question for an empty page</string>
+    <string-array name="editor_questions">
+        <item>What made you smile today?</item>
+        <item>What was the best part of today?</item>
+        <item>What are you grateful for today?</item>
+        <item>Who did you talk to today, and about what?</item>
+        <item>What did you learn today?</item>
+        <item>What was hard today?</item>
+        <item>What did you do just for yourself today?</item>
+        <item>What would you like to remember from today?</item>
+        <item>What surprised you today?</item>
+        <item>What are you looking forward to?</item>
+        <item>How does your body feel right now?</item>
+        <item>What did you finish today?</item>
+        <item>What can wait until tomorrow?</item>
+        <item>What did you eat, read or listen to today?</item>
+        <item>If today had a name, what would it be?</item>
+        <item>What would you say to a friend who had your day?</item>
+    </string-array>
+</resources>

@@ -30,7 +30,7 @@ data class View(val name: String, val look: DiaryLook = DiaryLook(), val languag
 /** The app's theme, language and letter size around a screen, the same on a device and in pictures. */
 @Composable fun Dressed(view: View = View("sage"), content: @Composable () -> Unit) {
     val outer = LocalContext.current
-    val config = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag(view.language)); fontScale = view.letters }
+    val config = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag(if (view.language == "bg") "bg-BG" else "en-US")); fontScale = view.letters }
     CompositionLocalProvider(LocalConfiguration provides config, LocalContext provides Speaking(outer, config), LocalDensity provides Density(LocalDensity.current.density, view.letters)) {
         DiaryTheme(view.look) { Surface(color = MaterialTheme.colorScheme.surface) { Box(Modifier) { content() } } }
     }
@@ -44,7 +44,7 @@ fun SemanticsNodeInteractionsProvider.checkAccessible(minimum: Float = 48f) {
     val bad = ArrayList<String>()
     fun name(n: SemanticsNode): String = (n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).joinToString(" ").trim()
     fun look(n: SemanticsNode) {
-        val pressed = n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.Disabled) == null
+        val pressed = n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.Disabled) == null && n.config.none { it.key.name == "LinkTestMarker" } // links inside a text are read out and pressed as a part of it
         // What is scrolled out of sight has no size yet and is checked by the pictures that show it.
         if (pressed && !n.boundsInRoot.isEmpty) {
             val d = n.layoutInfo.density.density; val b = n.touchBoundsInRoot

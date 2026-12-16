@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,16 +43,18 @@ import androidx.navigation3.ui.NavDisplay
 import com.nmp90.mysimplediary.ui.text
 
 /** Draws the screens of [stacks], with the bar at the bottom on the main screens only. */
-@Composable fun DiaryNavigation(stacks: BackStacks, modifier: Modifier = Modifier) {
+@Composable fun DiaryNavigation(stacks: BackStacks, modifier: Modifier = Modifier, notices: Notices = remember { Notices() }) {
     val provider = { key: NavKey -> entryOf(stacks.screens.getValue(key::class), key) }
+    val bar = stacks.gated == null && stacks.tabs.size > 1 && stacks.tabs.any { it.key == stacks.current }
     Column(modifier) {
         Box(Modifier.weight(1f)) {
             // Every tab keeps its entries while it is out of sight, so its scroll and its view models are still there on return.
             val byTab = stacks.tabs.associate { it.key to rememberDecoratedNavEntries(stacks.stackOf(it.key), listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()), provider) }
             if (stacks.gated != null) NavDisplay(stacks.gateStack, entryProvider = provider, sceneStrategies = listOf(SheetStrategy()), onBack = stacks::back)
             else NavDisplay(stacks.inUse.flatMap(byTab::getValue), sceneStrategies = listOf(SheetStrategy()), onBack = stacks::back)
+            NoticeBar(notices, Modifier.align(Alignment.BottomCenter).then(if (bar) Modifier else Modifier.navigationBarsPadding().imePadding()))
         }
-        if (stacks.gated == null && stacks.tabs.size > 1 && stacks.tabs.any { it.key == stacks.current }) TabBar(stacks.tabs, stacks.tab, stacks::openTab)
+        if (bar) TabBar(stacks.tabs, stacks.tab, stacks::openTab)
     }
 }
 

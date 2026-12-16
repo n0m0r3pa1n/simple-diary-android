@@ -11,6 +11,7 @@ import com.nmp90.mysimplediary.database.DiaryDatabase
 import com.nmp90.mysimplediary.database.DiaryFile
 import com.nmp90.mysimplediary.navigation.BackStacks
 import com.nmp90.mysimplediary.navigation.Navigator
+import com.nmp90.mysimplediary.navigation.Notices
 import com.nmp90.mysimplediary.navigation.Screen
 import com.nmp90.mysimplediary.navigation.Tab
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
@@ -29,6 +30,7 @@ import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.io.File
 import kotlin.reflect.KClass
@@ -43,6 +45,7 @@ interface AppGraph : ViewModelGraph {
     val startTasks: Set<StartTask>
     val search: NotesSearch
     val reminders: Reminders
+    val notices: Notices
 
     @Provides fun context(app: Application): Context = app
     @Provides @SingleIn(AppScope::class) fun dispatchers(): DiaryDispatchers = DiaryDispatchers()
@@ -50,6 +53,9 @@ interface AppGraph : ViewModelGraph {
     @Provides @SingleIn(AppScope::class) fun file(context: Context, clock: DiaryClock, dispatchers: DiaryDispatchers): DiaryFile = DiaryFile(context, clock, dispatchers)
     @Provides @SingleIn(AppScope::class) fun database(file: DiaryFile): DiaryDatabase = file.database()
     @Provides @SingleIn(AppScope::class) fun stacks(tabs: Set<Tab>, screens: Set<Screen<*>>): BackStacks = BackStacks(tabs, screens)
+    @Provides @SingleIn(AppScope::class) fun notices(): Notices = Notices()
+    /** For work that must end even when the screen it came from is gone. */
+    @Provides @SingleIn(AppScope::class) fun scope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @Provides fun navigator(stacks: BackStacks): Navigator = stacks
 
     @DependencyGraph.Factory fun interface Factory { fun create(@Provides app: Application): AppGraph }

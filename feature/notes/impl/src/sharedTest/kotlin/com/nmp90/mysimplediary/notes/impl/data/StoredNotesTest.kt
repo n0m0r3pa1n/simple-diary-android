@@ -51,6 +51,19 @@ class StoredNotesTest {
     @Test fun anUnchangedSaveChangesNothing() = runBlocking<Unit> { val id = write("x", null, "#walk"); val before = read(id); clock.advance(1.hours); notes.save(NoteDraft(id, today, "x", listOf("#walk"))); assertThat(read(id)).isEqualTo(before) }
     @Test fun backgroundAndFontBelongToOneEntry() = runBlocking<Unit> { val a = write("a"); val b = write("b"); notes.setBackground(a, "scene:animal-fox"); notes.setFont(a, "caveat"); assertThat(read(a)!!.run { background to font }).isEqualTo("scene:animal-fox" to "caveat"); assertThat(read(b)!!.run { background to font }).isEqualTo(null to null); notes.setBackground(a, null); edit(a, "a2"); assertThat(read(a)!!.run { background to font }).isEqualTo(null to "caveat") }
 
+    // ----- a new entry before and after its first word
+    @Test fun savingTwiceMakesOneEntry() = runBlocking<Unit> { val a = notes.save(NoteDraft(text = "д", uuid = "n1")); val b = notes.save(NoteDraft(text = "ден", uuid = "n1")); assertThat(b).isEqualTo(a); assertThat(notes.find("n1")).isEqualTo(a); assertThat(notes.ofDay(today).first().single().text).isEqualTo("ден"); assertThat(notes.find("n2")).isNull() }
+    @Test fun anEntryCanBeginWithItsBackground() = runBlocking<Unit> {
+        val id = notes.begin(NoteDraft(uuid = "n1", font = "caveat")); notes.setBackground(id, "color:sage"); assertThat(notes.ofDay(today).first()).isEmpty(); assertThat(notes.begin(NoteDraft(uuid = "n1"))).isEqualTo(id)
+        notes.save(NoteDraft(uuid = "n1", text = "ден")); assertThat(notes.ofDay(today).first().single().run { listOf(text, background, font) }).isEqualTo(listOf("ден", "color:sage", "caveat"))
+    }
+    @Test fun aBackgroundWithoutAWordGoesAway() = runBlocking<Unit> {
+        val left = notes.begin(NoteDraft(uuid = "n1")); notes.leave(left); assertThat(diary.db.notes().get(left)).isNull(); assertThat(trash.deleted.first()).isEmpty()
+        val closed = notes.begin(NoteDraft(uuid = "n2")); notes.setBackground(closed, "color:sage"); notes.closeLeftEmpty(); assertThat(notes.find("n2")).isEqualTo(closed); clock.advance(2.days); notes.closeLeftEmpty(); assertThat(diary.db.notes().get(closed)).isNull()
+    }
+    @Test fun whatIsWrittenIsKeptEvenWhenTheEntryWasTidiedAway() = runBlocking<Unit> { val id = notes.begin(NoteDraft(uuid = "n1")); trash.delete(id); trash.erase(id); val again = notes.save(NoteDraft(id, text = "ден", uuid = "n1"))!!; assertThat(read(again)!!.text).isEqualTo("ден"); assertThat(notes.save(NoteDraft(999, text = "x"))).isNull() }
+    @Test fun withoutADayAnEntryStaysWhereItIs() = runBlocking<Unit> { val id = write("x", LocalDate(2026, 12, 1)); notes.save(NoteDraft(id, text = "y")); assertThat(read(id)!!.day).isEqualTo(LocalDate(2026, 12, 1)) }
+
     // ----- leaving an emptied entry
     @Test fun anEmptiedEntryGoesToTheDeletedWithItsLastWords() = runBlocking<Unit> {
         val id = write("важно нещо"); edit(id, ""); assertThat(read(id)!!.text).isEmpty(); assertThat(notes.ofDay(today).first()).isEmpty()
@@ -59,7 +72,7 @@ class StoredNotesTest {
     @Test fun anEmptiedEntryCanBeWrittenAgainInTheSameSitting() = runBlocking<Unit> { val id = write("едно"); edit(id, " "); edit(id, "друго"); notes.leave(id); assertThat(read(id)!!.text).isEqualTo("друго"); assertThat(trash.deleted.first()).isEmpty() }
     @Test fun whenTheAppWasClosedOnAnEmptiedEntryItIsTidiedNextTime() = runBlocking<Unit> {
         val old = diary.db.notes().add(NoteRow(text = "", date = 0, uuid = "old", day = "2019-06-01", writtenAt = 0, updatedAt = 0)); val id = write("важно"); edit(id, "")
-        notes.closeLeftEmpty(); assertThat(trash.deleted.first().single().note.text).isEqualTo("важно"); assertThat(diary.db.notes().get(old)).isNotNull()
+        notes.closeLeftEmpty(); assertThat(trash.deleted.first()).isEmpty(); clock.advance(2.days); notes.closeLeftEmpty(); assertThat(trash.deleted.first().single().note.text).isEqualTo("важно"); assertThat(diary.db.notes().get(old)).isNotNull()
     }
 
     // ----- what the old app left

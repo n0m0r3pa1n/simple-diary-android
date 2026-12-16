@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 object DiaryIcons {
     val Back by icon("M19 12H5M11 6l-6 6 6 6", mirror = true)
     val Next by icon("M9 6l6 6-6 6", mirror = true)
+    val Earlier by icon("M15 6l-6 6 6 6", mirror = true)
     val Plus by icon("M5 12h14M12 5v14")
     val Microphone by icon("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")
     val Check by icon("M5 12.5l4.500 4.500L19 7.500")
@@ -25,10 +26,25 @@ object DiaryIcons {
     val Close by icon("M6 6l12 12M18 6L6 18")
     val Lock by icon("M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3")
     val Letter by icon("M5 19L12 5l7 14M7.5 14h9")
+    val Down by icon("M7 10l5 5 5-5")
+    val More by icon("M12 5.5h.01M12 12h.01M12 18.500h.01", width = 3.8f)
+    val Bullets by icon("M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01")
+    val Checks by icon("M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M11 6h9M11 13h9M11 19h9")
+    val Numbers by icon("M10 6h10M10 12h10M10 18h10M4 5l1.500-1v5M4 14.500q1.500-1.500 2.500 0T4 18.500h2.700")
+    val Heading by icon("M6 5v14M16 5v14M6 12h10")
+    val Bold by icon("M7 5h6a3.500 3.500 0 0 1 0 7H7zM7 12h7a3.500 3.500 0 0 1 0 7H7z")
+    val Italic by icon("M10 5h8M6 19h8M14 5l-4 14")
+    val Quote by icon("M5 6v12M10 8h10M10 12h10M10 16h7")
+    val Picture by icon("M4 5h16v14H4zM4 16l4.500-4.500 4 4 3-3 4.500 4.500M15.500 9h.01")
+    val Pin by icon("M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6")
+    val Share by icon("M12 15V4M8 8l4-4 4 4M5 14v5h14v-5")
+    val Delete by icon("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5")
+    val Another by icon("M4 7h11l-3-3M20 17H9l3 3")
+    val Question by icon("M4 5h16v11h-8l-4 4v-4H4zM10 9a2 2 0 1 1 2.500 2v.500M12.500 13.500h.01")
     val Home by icon("M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6")
 
-    private fun icon(path: String, mirror: Boolean = false) = lazy {
+    private fun icon(path: String, mirror: Boolean = false, width: Float = 1.8f) = lazy {
         ImageVector.Builder("diary", 24.dp, 24.dp, 24f, 24f, autoMirror = mirror)
-            .addPath(addPathNodes(path), stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round).build()
+            .addPath(addPathNodes(path), stroke = SolidColor(Color.Black), strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round).build()
     }
 }
