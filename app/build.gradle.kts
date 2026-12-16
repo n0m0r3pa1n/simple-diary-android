@@ -25,11 +25,12 @@ android {
 }
 
 dependencies {
-    for (m in listOf("base", "ui", "navigation", "preferences")) implementation(project(":common:$m"))
-    for (f in listOf("settings", "appearance")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
+    for (m in listOf("base", "database", "ui", "navigation", "preferences")) implementation(project(":common:$m"))
+    for (f in listOf("settings", "appearance", "notes", "reminders")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.metrox.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(project(":common:testing"))
+    testImplementation(libs.sqlite.bundled.jvm)
 }

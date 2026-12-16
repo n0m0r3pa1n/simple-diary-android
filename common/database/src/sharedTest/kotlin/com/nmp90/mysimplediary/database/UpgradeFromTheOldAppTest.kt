@@ -53,7 +53,7 @@ class UpgradeFromTheOldAppTest {
     @Test fun theDayAndTheHourAreThoseOfTheWall() = runBlocking<Unit> {
         put("three_notes"); upgraded().notes().rows()
         // Written at 18:30, at midnight sharp and at 09:05 in Greenwich; the person is in Sofia, three hours ahead in summer and two in winter.
-        val rows = read(sql = "SELECT day, minute, updatedAt = date FROM notes ORDER BY id") { Triple(it.getText(0), if (it.isNull(1)) null else it.getLong(1).toInt(), it.getLong(2) == 1L) }
+        val rows = read(sql = "SELECT day, minute, updatedAt = date AND writtenAt = date FROM notes ORDER BY id") { Triple(it.getText(0), if (it.isNull(1)) null else it.getLong(1).toInt(), it.getLong(2) == 1L) }
         assertThat(rows).containsExactly(Triple("2019-06-01", 21 * 60 + 30, true), Triple("2019-06-02", 3 * 60, true), Triple("2026-12-13", 11 * 60 + 5, true)).inOrder()
     }
 

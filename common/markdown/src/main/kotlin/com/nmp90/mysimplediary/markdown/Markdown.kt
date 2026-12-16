@@ -113,4 +113,37 @@ object Markdown {
     }
 
     fun CharSequence.substring(a: Int, b: Int = length) = subSequence(a, b).toString()
+
+    /** The words without any marks, for lists and search results. Photos are left out. */
+    fun plain(text: CharSequence): String {
+        val out = StringBuilder()
+        forEachLine(text) { s, e ->
+            val spans = ArrayList<Span>().also { lineSpans(text, s, e, it) }
+            if (spans.none { it.kind == Kind.PHOTO }) {
+                val line = StringBuilder(text.subSequence(s, e))
+                for (m in spans.filter { it.kind == Kind.MARKER }.sortedByDescending { it.start }) line.delete(m.start - s, m.end - s)
+                if (spans.any { it.kind == Kind.BULLET || it.kind == Kind.CHECK_OPEN || it.kind == Kind.CHECK_DONE }) PREFIX.find(line)?.let { line.delete(0, it.value.length) }
+                if (line.isNotBlank()) { if (out.isNotEmpty()) out.append('\n'); out.append(line.trim()) }
+            }
+        }
+        return out.toString()
+    }
+
+    /** The heading an entry begins with, if it begins with one. */
+    fun title(text: CharSequence): String? {
+        val first = text.lineSequence().firstOrNull { it.isNotBlank() } ?: return null
+        return if (first.startsWith("# ")) plain(first).ifBlank { null } else null
+    }
+
+    /** What is left of an entry under its title. */
+    fun body(text: String): String = if (title(text) == null) text else text.trimStart().substringAfter('\n', "")
+
+    data class Checklist(val done: Int, val total: Int, val next: String?)
+
+    /** How far a list of boxes has come, or null when there are no boxes. */
+    fun checklist(text: CharSequence): Checklist? {
+        var done = 0; var total = 0; var next: String? = null
+        forEachLine(text) { s, e -> CHECK.find(text.subSequence(s, e))?.let { total++; if (it.groupValues[1] == " ") { if (next == null) next = plain(text.subSequence(s, e)) } else done++ } }
+        return if (total == 0) null else Checklist(done, total, next)
+    }
 }

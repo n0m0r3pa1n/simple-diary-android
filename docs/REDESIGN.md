@@ -242,66 +242,31 @@
 
 ### Какво прави v1 → v2
 
-```sql
-ALTER TABLE notes ADD COLUMN title TEXT NOT NULL DEFAULT '';
-ALTER TABLE notes ADD COLUMN day TEXT NOT NULL DEFAULT '';
-ALTER TABLE notes ADD COLUMN uuid TEXT NOT NULL DEFAULT '';
-ALTER TABLE notes ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE notes ADD COLUMN deletedAt INTEGER;
-ALTER TABLE notes ADD COLUMN pinnedAt INTEGER;
-ALTER TABLE notes ADD COLUMN background TEXT;
-ALTER TABLE notes ADD COLUMN font TEXT;
+**Направена на 16.12.2026.** Кодът е в `common/database`, а точната схема в [`schemas/…/2.json`](../common/database/schemas/com.nmp90.mysimplediary.database.DiaryDatabase/2.json).
 
-UPDATE notes SET
-  uuid = lower(hex(randomblob(16))),
-  updatedAt = date,
-  day = strftime('%Y-%m-%d', date / 1000, 'unixepoch', 'localtime');
+| Таблица | Какво пази |
+|---|---|
+| `notes` | Старите `id`, `text` и `date`, плюс: `uuid`, `day`, `minute`, `writtenAt`, `updatedAt`, `deletedAt`, `pinnedAt`, `background`, `font`, `trackerId`, `level` |
+| `note_tags` | Таговете и хората на всеки запис |
+| `trackers` | Нещата, които човек следи |
+| `note_versions` | Какво е пишело преди промяната |
+| `notes_fts` | Индексът за търсене по дума |
+| `visible_notes` | Изглед: всичко, което не е изтрито и не е празно. Всеки списък и всяко число минават през него. |
 
-CREATE UNIQUE INDEX index_notes_uuid ON notes (uuid);
-CREATE INDEX index_notes_day ON notes (day);
-
-CREATE TABLE note_tags (
-  noteId INTEGER NOT NULL, tag TEXT NOT NULL,
-  PRIMARY KEY(noteId, tag),
-  FOREIGN KEY(noteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
-);
-CREATE INDEX index_note_tags_tag ON note_tags (tag);
-
-CREATE TABLE trackers (
-  id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, question TEXT NOT NULL,
-  character TEXT NOT NULL, tint INTEGER NOT NULL,
-  position INTEGER NOT NULL, active INTEGER NOT NULL
-);
-ALTER TABLE notes ADD COLUMN trackerId TEXT;
-ALTER TABLE notes ADD COLUMN level INTEGER;
-
-CREATE TABLE note_versions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, noteId INTEGER NOT NULL,
-  title TEXT NOT NULL, text TEXT NOT NULL, savedAt INTEGER NOT NULL,
-  FOREIGN KEY(noteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
-);
-CREATE INDEX index_note_versions_noteId ON note_versions (noteId);
-
-CREATE VIRTUAL TABLE notes_fts USING FTS4(
-  title TEXT NOT NULL, text TEXT NOT NULL, tokenize=unicode61, content=`notes`
-);
-INSERT INTO notes_fts(notes_fts) VALUES('rebuild');
-```
-
-Следенето замества старата колона `mood`: чувството е просто първият `tracker`. Пусната е и през пробната миграция.
-
-`pinnedAt` пази кога записът е закачен, а `NULL` значи, че не е (т. 15). Колоната е добавена след пробната миграция и още не е пускана.
-
-`deletedAt` пази изтритите записи 30 дни, след което се трият окончателно (т. 12). Търсенето, календарът и статистиките ги пропускат.
-
-`day` е локалната дата на записа. Така календарът и „На този ден“ не се разместват при смяна на часовата зона.
+- **`day` и `minute` са по стенния часовник.** Пътуване до друга часова зона не мести записи. `minute` е празно, когато часът не се знае.
+- **`writtenAt` е за текста, `updatedAt` за всичко.** По първото се правят версиите, по второто се слива бекъпът.
+- **`deletedAt`** пази изтритите 30 дни (т. 12), а **`pinnedAt`** кога е закачен записът (т. 15).
+- **Заглавието** е първият ред `# …` в текста и не се пази отделно.
+- Следенето замества старата идея за колона `mood`: чувството е просто първият `tracker`.
 
 ### Предпазни мерки
 
-1. Преди миграцията приложението копира `notes.db` (и `-wal`, `-shm`) и пази копието поне една версия.
-2. `exportSchema = true`, схемите се пазят в git, а `MigrationTestHelper` тества всяка миграция.
-3. Старите автоматично създадени празни бележки не се трият, а само се скриват от списъка.
-4. Пускане поетапно в Google Play: 5%, 20%, 100%.
+1. Преди някой да отвори старата база, приложението копира `notes.db` (и `-wal`, `-shm`) и пази копието поне една версия. Без копие миграцията не тръгва.
+2. Ако не мине, нищо не е променено, а екранът *Your notes are safe* предлага нов опит и запис на старите бележки във файл.
+3. SQLite идва с приложението. Вграденият в Android изтрива файла, ако го сметне за повреден.
+4. `exportSchema = true`, схемите се пазят в git.
+5. Старите автоматично създадени празни бележки не се трият, а само се скриват от списъка.
+6. Пускане поетапно в Google Play: 5%, 20%, 100%.
 
 ### Условие: същият ключ за подписване
 

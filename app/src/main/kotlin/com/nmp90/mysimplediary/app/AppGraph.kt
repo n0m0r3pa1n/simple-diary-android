@@ -6,12 +6,18 @@ import androidx.lifecycle.ViewModel
 import com.nmp90.mysimplediary.appearance.api.domain.Appearance
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.base.DiaryDispatchers
+import com.nmp90.mysimplediary.base.StartTask
+import com.nmp90.mysimplediary.database.DiaryDatabase
+import com.nmp90.mysimplediary.database.DiaryFile
 import com.nmp90.mysimplediary.navigation.BackStacks
 import com.nmp90.mysimplediary.navigation.Navigator
 import com.nmp90.mysimplediary.navigation.Screen
 import com.nmp90.mysimplediary.navigation.Tab
+import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
 import com.nmp90.mysimplediary.preferences.Preferences
 import com.nmp90.mysimplediary.preferences.StoredPreferences
+import com.nmp90.mysimplediary.reminders.api.domain.Reminders
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.DependencyGraph
@@ -33,10 +39,16 @@ interface AppGraph : ViewModelGraph {
     val stacks: BackStacks
     val appearance: Appearance
     val clock: DiaryClock
+    val opening: DiaryOpening
+    val startTasks: Set<StartTask>
+    val search: NotesSearch
+    val reminders: Reminders
 
     @Provides fun context(app: Application): Context = app
     @Provides @SingleIn(AppScope::class) fun dispatchers(): DiaryDispatchers = DiaryDispatchers()
     @Provides @SingleIn(AppScope::class) fun preferences(context: Context, dispatchers: DiaryDispatchers): Preferences = StoredPreferences(File(context.filesDir, "settings.preferences_pb"), CoroutineScope(SupervisorJob() + dispatchers.io))
+    @Provides @SingleIn(AppScope::class) fun file(context: Context, clock: DiaryClock, dispatchers: DiaryDispatchers): DiaryFile = DiaryFile(context, clock, dispatchers)
+    @Provides @SingleIn(AppScope::class) fun database(file: DiaryFile): DiaryDatabase = file.database()
     @Provides @SingleIn(AppScope::class) fun stacks(tabs: Set<Tab>, screens: Set<Screen<*>>): BackStacks = BackStacks(tabs, screens)
     @Provides fun navigator(stacks: BackStacks): Navigator = stacks
 

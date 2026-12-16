@@ -42,4 +42,17 @@ class MarkdownTest {
             val i = r.nextInt(t.length + 1); Markdown.togglePrefix(t, i, i, "- "); Markdown.toggleWrap(t, i, i, "**"); Markdown.toggleCheck(t, i); Markdown.insertPhoto(t, i, "1")
         }
     }
+
+    @org.junit.Test fun plainTextHasNoMarks() {
+        org.junit.Assert.assertEquals("Ден\nбеше тих и ясен\nхляб\nкафе\n1. едно\nтишина", Markdown.plain("# Ден\n\nбеше **тих** и *ясен*\n![x](photo:1)\n- хляб\n- [x] кафе\n1. едно\n> тишина"))
+        org.junit.Assert.assertEquals("", Markdown.plain("![x](photo:1)\n\n")); org.junit.Assert.assertEquals("a * b", Markdown.plain("a * b"))
+    }
+    @org.junit.Test fun onlyAFirstHeadingIsATitle() {
+        org.junit.Assert.assertEquals("Тих ден", Markdown.title("\n# **Тих** ден\nтекст")); org.junit.Assert.assertEquals("текст\n# друго", Markdown.body("# Ден\nтекст\n# друго")); org.junit.Assert.assertEquals("", Markdown.body("# Ден"))
+        for (t in listOf("", "  ", "текст\n# после", "## малко", "#sport", "# ")) { org.junit.Assert.assertNull(t, Markdown.title(t)); org.junit.Assert.assertEquals(t, Markdown.body(t)) }
+    }
+    @org.junit.Test fun aChecklistKnowsHowFarItIs() {
+        org.junit.Assert.assertEquals(Markdown.Checklist(1, 3, "4 км в събота"), Markdown.checklist("# Цел\n- [x] обувки\n- [ ] **4 км** в събота\n- [ ] 5 км\n- не е кутия"))
+        org.junit.Assert.assertEquals(Markdown.Checklist(1, 1, null), Markdown.checklist("- [X] готово")); org.junit.Assert.assertNull(Markdown.checklist("- хляб"))
+    }
 }

@@ -25,6 +25,9 @@ data class NoteRow(
     @ColumnInfo(defaultValue = "") val uuid: String,
     @ColumnInfo(defaultValue = "") val day: String,
     val minute: Int? = null,
+    /** When the text last changed. Apart from [updatedAt], so that a new background does not look like new words. */
+    @ColumnInfo(defaultValue = "0") val writtenAt: Long,
+    /** When anything at all changed, for the backup. */
     @ColumnInfo(defaultValue = "0") val updatedAt: Long,
     val deletedAt: Long? = null,
     val pinnedAt: Long? = null,

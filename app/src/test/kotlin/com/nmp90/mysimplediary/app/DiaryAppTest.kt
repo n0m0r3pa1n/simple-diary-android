@@ -13,6 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.appearance.api.ui.LookKey
+import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.settings.api.ui.SettingsKey
 import com.nmp90.mysimplediary.uitesting.checkAccessible
 import org.junit.Rule
@@ -21,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /** The whole app put together, with the real graph and every feature. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [35], qualifiers = "w390dp-h844dp-440dpi")
@@ -57,5 +59,21 @@ class DiaryAppTest {
         }
     }
 
+    @Test @Config(application = PhoneWithOldNotes::class) fun `old notes are brought over before anything is shown`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { wait("Continue"); assertThat(app.graph.opening.state.value).isEqualTo(DiaryOpening.State.Ready); assertThat(File(app.noBackupFilesDir, "before-2.0/notes.db").exists()).isTrue() }
+    }
+
+    @Test @Config(application = PhoneWithDamagedNotes::class) fun `a diary that cannot be opened says so and opens on the next try`() {
+        val file = app.getDatabasePath("notes.db")
+        ActivityScenario.launch(DiaryActivity::class.java).use {
+            wait("Your notes are safe"); compose.onNodeWithText("Try again").performClick(); compose.waitForIdle(); wait("Your notes are safe"); assertThat(file.length()).isEqualTo(8192)
+            file.delete(); wait("Try again"); compose.onNodeWithText("Try again").performClick(); wait("Choose your look")
+        }
+    }
+
     @Test fun `an address nobody knows opens the diary as usual`() { ActivityScenario.launch<DiaryActivity>(Intent(app, DiaryActivity::class.java).putExtra(DiaryActivity.OPEN, "{\"name\":\"gone\",\"value\":{}}")).use { wait("Continue"); compose.onNodeWithText("Continue").assertIsDisplayed() } }
 }
+
+/** The files are there before the app starts, as they are after an update. */
+class PhoneWithOldNotes : DiaryApplication() { override fun onCreate() { File("../common/database/fixtures/v1/three_notes.db").copyTo(getDatabasePath("notes.db").also { it.parentFile!!.mkdirs() }); super.onCreate() } }
+class PhoneWithDamagedNotes : DiaryApplication() { override fun onCreate() { getDatabasePath("notes.db").run { parentFile!!.mkdirs(); writeBytes(ByteArray(8192) { 7 }) }; super.onCreate() } }

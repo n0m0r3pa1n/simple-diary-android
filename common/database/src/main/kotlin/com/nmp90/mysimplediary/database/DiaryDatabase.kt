@@ -22,7 +22,7 @@ abstract class DiaryDatabase : RoomDatabase() {
 /** From the old app. It runs inside one transaction: if anything goes wrong, the old tables are as they were. */
 internal class FromTheOldApp(private val zone: () -> TimeZone) : Migration(1, 2) {
     override fun migrate(connection: SQLiteConnection) {
-        for (column in listOf("uuid TEXT NOT NULL DEFAULT ''", "day TEXT NOT NULL DEFAULT ''", "minute INTEGER", "updatedAt INTEGER NOT NULL DEFAULT 0", "deletedAt INTEGER", "pinnedAt INTEGER", "background TEXT", "font TEXT", "trackerId TEXT", "level INTEGER")) connection.execSQL("ALTER TABLE notes ADD COLUMN $column")
+        for (column in listOf("uuid TEXT NOT NULL DEFAULT ''", "day TEXT NOT NULL DEFAULT ''", "minute INTEGER", "writtenAt INTEGER NOT NULL DEFAULT 0", "updatedAt INTEGER NOT NULL DEFAULT 0", "deletedAt INTEGER", "pinnedAt INTEGER", "background TEXT", "font TEXT", "trackerId TEXT", "level INTEGER")) connection.execSQL("ALTER TABLE notes ADD COLUMN $column")
         fillIn(connection)
         for (sql in NEW_TABLES) connection.execSQL(sql)
     }
@@ -31,7 +31,7 @@ internal class FromTheOldApp(private val zone: () -> TimeZone) : Migration(1, 2)
     private fun fillIn(c: SQLiteConnection) {
         val here = zone(); val notes = ArrayList<Pair<Long, Long>>()
         c.prepare("SELECT id, date FROM notes").use { while (it.step()) notes += it.getLong(0) to it.getLong(1) }
-        c.prepare("UPDATE notes SET uuid = lower(hex(randomblob(16))), updatedAt = date, day = ?, minute = ? WHERE id = ?").use { s ->
+        c.prepare("UPDATE notes SET uuid = lower(hex(randomblob(16))), writtenAt = date, updatedAt = date, day = ?, minute = ? WHERE id = ?").use { s ->
             for ((id, date) in notes) {
                 val at = Instant.fromEpochMilliseconds(date).toLocalDateTime(here)
                 // A day picked from the old calendar was written as midnight sharp. Nobody wrote then; the hour is simply unknown.

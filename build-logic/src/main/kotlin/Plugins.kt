@@ -64,7 +64,7 @@ private fun Project.android(e: CommonExtension) {
 
 private fun Project.androidTests() = dependencies {
     for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "turbine")) "testImplementation"(lib(t))
-    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "androidx-test-runner", "androidx-test-core", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
+    for (t in listOf("junit", "truth", "kotlinx-coroutines-test", "turbine", "androidx-test-runner", "androidx-test-core", "androidx-test-ext-junit")) "androidTestImplementation"(lib(t))
 }
 
 class CommonJvmPlugin : Plugin<Project> { override fun apply(p: Project) { p.plainKotlin(); p.coverage(95) } }
@@ -102,7 +102,7 @@ class FeatureImplPlugin : Plugin<Project> {
         dependencies {
             for (m in listOf(path.removeSuffix("impl") + "api", ":common:base", ":common:ui", ":common:navigation")) "implementation"(project(m))
             for (l in listOf("androidx-lifecycle-runtime-compose", "androidx-lifecycle-viewmodel-compose", "metrox-viewmodel-compose")) "implementation"(lib(l))
-            for (c in listOf("testImplementation", "androidTestImplementation")) { c(project(":common:uitesting")); c(testFixtures(project(path.removeSuffix("impl") + "api"))) }
+            for (c in listOf("testImplementation", "androidTestImplementation")) { c(project(":common:uitesting")); c(testFixtures(project(path.removeSuffix("impl") + "api"))); c(testFixtures(project(":common:base"))) }
             "testImplementation"(project(":common:testing"))
         }
     }

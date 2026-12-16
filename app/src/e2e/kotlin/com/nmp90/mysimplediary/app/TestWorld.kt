@@ -4,12 +4,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.nmp90.mysimplediary.base.DiaryClock
+import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.base.SystemDiaryClock
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -28,10 +35,21 @@ class MovableClock(private val context: Context) : DiaryClock {
     }
 }
 
-/** `adb shell am broadcast -n com.nmp90.mysimplediary.e2e/com.nmp90.mysimplediary.app.TestRemote --el minutes 1440` */
+/**
+ * `adb shell am broadcast -n com.nmp90.mysimplediary.e2e/com.nmp90.mysimplediary.app.TestRemote --el minutes 1440` moves the clock,
+ * `--es tell notes` and `--es tell reminder` say what the app knows, for what has no screen yet.
+ */
 class TestRemote : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MovableClock.move(context, intent.getLongExtra("minutes", 0))
-        resultData = (context.applicationContext as DiaryApplication).graph.clock.today().toString()
+        MovableClock.move(context, intent.getLongExtra("minutes", 0)); val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            graph.opening.state.first { it != DiaryOpening.State.Opening }
+            answer.resultData = when (tell) {
+                "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
+                "reminder" -> graph.reminders.daily.first().run { "$on $time" }
+                else -> graph.clock.today().toString()
+            }
+            answer.finish()
+        }
     }
 }

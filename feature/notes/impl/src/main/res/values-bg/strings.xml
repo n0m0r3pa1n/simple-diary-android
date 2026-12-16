@@ -1,0 +1,11 @@
+<resources>
+    <string name="notes_rescue_title">Бележките ти са в безопасност</string>
+    <string name="notes_rescue_damaged">Дневникът не можа да се отвори. Нищо не е променено или изтрито. Опитай пак или първо запази старите си бележки във файл.</string>
+    <string name="notes_rescue_no_space">В телефона няма място, за да се подготви дневникът. Нищо не е променено или изтрито. Освободи малко място и опитай пак.</string>
+    <string name="notes_rescue_again">Опитай пак</string>
+    <string name="notes_rescue_trying">Опитвам…</string>
+    <string name="notes_rescue_save">Запази бележките ми във файл</string>
+    <string name="notes_rescue_saved">Бележките ти са във файла.</string>
+    <string name="notes_rescue_not_saved">Файлът не можа да се запази. Избери друго място и опитай пак.</string>
+    <string name="notes_rescue_file">My Simple Diary, стари бележки.md</string>
+</resources>

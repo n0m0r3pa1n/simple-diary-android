@@ -1,0 +1,11 @@
+<resources>
+    <string name="notes_rescue_title">Your notes are safe</string>
+    <string name="notes_rescue_damaged">The diary could not be opened. Nothing was changed or deleted. You can try again, or save your old notes as a file first.</string>
+    <string name="notes_rescue_no_space">The phone has no room left to get the diary ready. Nothing was changed or deleted. Free up some space and try again.</string>
+    <string name="notes_rescue_again">Try again</string>
+    <string name="notes_rescue_trying">Trying…</string>
+    <string name="notes_rescue_save">Save my notes as a file</string>
+    <string name="notes_rescue_saved">Your notes are in the file.</string>
+    <string name="notes_rescue_not_saved">The file could not be saved. Choose another place and try again.</string>
+    <string name="notes_rescue_file">My Simple Diary, old notes.md</string>
+</resources>

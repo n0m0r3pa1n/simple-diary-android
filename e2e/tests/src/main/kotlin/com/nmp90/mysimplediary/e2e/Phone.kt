@@ -30,11 +30,18 @@ class Phone : TestWatcher() {
         val said = shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $entry")
         check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said" }
     }
+    /** The battery dies, or the person is impatient. */
+    fun openAndStopAfter(millis: Long) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity"); android.os.SystemClock.sleep(millis); stop() }
     /** As the system does when it needs memory: no goodbye. */
     fun killInBackground() { device.pressHome(); device.waitForIdle(); device.wait(Until.gone(By.pkg(APP).depth(0)), 5_000); shell("am kill $APP"); check(shell("pidof $APP").isEmpty()) { "still running" } }
     fun stop() { shell("am force-stop $APP") }
     fun language(tag: String) { if (android.os.Build.VERSION.SDK_INT >= 33) shell("cmd locale set-app-locales $APP --locales $tag") }
     fun moveClock(minutes: Long): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --el minutes $minutes").substringAfter("data=\"").substringBefore('"')
+
+    /** What the app knows about something that has no screen yet. */
+    fun tell(what: String): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es tell $what").substringAfter("data=\"").substringBeforeLast('"')
+    /** A part of the old app, by its name in the old code. */
+    fun old(id: String): UiObject2 = device.wait(Until.findObject(By.res(APP, id)), 8_000) ?: error("the old app has no $id on the screen")
 
     fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
     fun sees(text: String): Boolean = device.hasObject(By.text(text))

@@ -21,11 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import com.nmp90.mysimplediary.appearance.api.domain.Look
 import com.nmp90.mysimplediary.appearance.api.domain.LookMode
 import com.nmp90.mysimplediary.appearance.api.domain.LookPalette
 import com.nmp90.mysimplediary.appearance.api.ui.LookKey
 import com.nmp90.mysimplediary.navigation.DiaryNavigation
+import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.ui.RescueKey
 import com.nmp90.mysimplediary.ui.DiaryLook
 import com.nmp90.mysimplediary.ui.DiaryTheme
 import com.nmp90.mysimplediary.ui.Palette
@@ -39,11 +42,13 @@ class DiaryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         graph.stacks.restore(savedInstanceState?.getString(HISTORY).orEmpty())
         if (savedInstanceState == null) openFrom(intent)
-        val start = combine(graph.appearance.look, graph.appearance.chosen, ::Start)
+        val start = combine(graph.appearance.look, graph.appearance.chosen, graph.opening.state) { look, chosen, opening ->
+            Start(look, opening == DiaryOpening.State.Opening && !rescued(), when { opening is DiaryOpening.State.Failed || (opening == DiaryOpening.State.Opening && rescued()) -> RescueKey; !chosen -> LookKey(first = true); else -> null })
+        }
         setContent {
             val known by start.collectAsStateWithLifecycle(null)
-            // The saved choice is there within a moment. Until then only the window's own color is shown.
-            known?.let { Diary(it) }
+            // The saved choice and the diary are there within a moment. Until then only the window's own color is shown.
+            known?.takeIf { !it.opening }?.let { Diary(it) }
         }
     }
 
@@ -51,8 +56,8 @@ class DiaryActivity : ComponentActivity() {
     @Composable private fun Diary(start: Start) {
         val dark = when (start.look.mode) { LookMode.System -> isSystemInDarkTheme(); LookMode.Light -> false; LookMode.Dark -> true }
         DisposableEffect(dark) { val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT); enableEdgeToEdge(bars, bars); onDispose {} }
-        if (!start.chosen && graph.stacks.gated == null) graph.stacks.hold(LookKey(first = true))
-        LaunchedEffect(start.chosen) { if (start.chosen) graph.stacks.release() }
+        if (graph.stacks.gated == null && start.gate != null) graph.stacks.hold(start.gate)
+        LaunchedEffect(start.gate) { if (start.gate != null) graph.stacks.hold(start.gate) else graph.stacks.release() }
         CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
             DiaryTheme(DiaryLook(if (start.look.palette == LookPalette.Rose) Palette.Rose else Palette.Sage, dark, start.look.wallpaper)) {
                 DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true })
@@ -64,7 +69,9 @@ class DiaryActivity : ComponentActivity() {
     private fun openFrom(intent: Intent) { intent.getStringExtra(OPEN)?.let(graph.stacks::read)?.let(graph.stacks::openFromOutside) }
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); outState.putString(HISTORY, graph.stacks.save()) }
 
-    private class Start(val look: Look, val chosen: Boolean)
+    /** While the person tries again, the rescue screen stays instead of blinking. */
+    private fun rescued() = graph.stacks.gated == RescueKey
+    private class Start(val look: Look, val opening: Boolean, val gate: NavKey?)
 
     companion object {
         private const val HISTORY = "diary.history"
