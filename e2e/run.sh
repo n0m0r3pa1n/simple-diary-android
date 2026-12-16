@@ -8,8 +8,15 @@ device=${1:-$("$adb" devices | awk 'NR>1 && $2=="device" {print $1; exit}')}
 on() { "$adb" -s "$device" "$@"; }
 ./gradlew -q :app:assembleE2eRelease :e2e:tests:assembleE2eRelease
 app=$(ls app/build/outputs/apk/e2e/release/*.apk); tests=$(ls e2e/tests/build/outputs/apk/e2e/release/*.apk)
+on shell rm -f "/sdcard/Download/e2e-*" || true
 on uninstall com.nmp90.mysimplediary.e2e >/dev/null 2>&1 || true
 on install -r "$app" >/dev/null; on install -r -t "$tests" >/dev/null; on push "$app" /data/local/tmp/diary-new.apk >/dev/null
 only=${2:+-e class com.nmp90.mysimplediary.e2e.$2}
 out=$(on shell am instrument -w $only com.nmp90.mysimplediary.e2e.tests/androidx.test.runner.AndroidJUnitRunner); echo "$out"
-grep -q '^OK (' <<<"$out"
+if ! grep -q '^OK (' <<<"$out"; then
+  # What the phone showed when a test failed: pictures, the words on screen and the system's log.
+  seen=e2e/tests/build/reports/seen; mkdir -p "$seen"
+  for f in $(on shell ls /sdcard/Download 2>/dev/null | tr -d '\r' | grep '^e2e-' || true); do on pull "/sdcard/Download/$f" "$seen/" >/dev/null || true; done
+  on logcat -d -t 4000 > "$seen/logcat.txt" || true
+  exit 1
+fi

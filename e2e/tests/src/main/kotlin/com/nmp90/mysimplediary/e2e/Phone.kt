@@ -1,6 +1,5 @@
 package com.nmp90.mysimplediary.e2e
 
-import android.content.Intent
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -25,7 +24,12 @@ class Phone : TestWatcher() {
 
     /** A phone that has never had the app. */
     fun fresh() { shell("pm clear $APP") }
-    fun open() { ins.targetContext.startActivity(ins.targetContext.packageManager.getLaunchIntentForPackage(APP)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 15_000)) { "the app did not open" } }
+    /** Opened by the shell, as the launcher would: a test has no window of its own, and newer Androids stop such a process from opening apps. */
+    fun open() {
+        val entry = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP").lines().last()
+        val said = shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $entry")
+        check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said" }
+    }
     /** As the system does when it needs memory: no goodbye. */
     fun killInBackground() { device.pressHome(); device.waitForIdle(); device.wait(Until.gone(By.pkg(APP).depth(0)), 5_000); shell("am kill $APP"); check(shell("pidof $APP").isEmpty()) { "still running" } }
     fun stop() { shell("am force-stop $APP") }
