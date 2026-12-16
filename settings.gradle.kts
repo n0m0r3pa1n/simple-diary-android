@@ -24,4 +24,5 @@ include(":feature:settings:api", ":feature:settings:impl", ":feature:appearance:
 include(":feature:notes:api", ":feature:notes:impl", ":feature:reminders:api", ":feature:reminders:impl")
 include(":feature:plus:api", ":feature:plus:impl")
 include(":feature:editor:api", ":feature:editor:impl")
+include(":feature:tracking:api", ":feature:tracking:impl")
 include(":e2e:tests")

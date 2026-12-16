@@ -62,4 +62,4 @@ private val SettingsGroup.title get() = when (this) {
     SettingsGroup.YourData -> R.string.settings_your_data; SettingsGroup.About -> R.string.settings_about
 }
 
-private val SettingsEntry.Icon.image get() = when (this) { SettingsEntry.Icon.Palette -> DiaryIcons.Palette; SettingsEntry.Icon.Home -> DiaryIcons.Home; SettingsEntry.Icon.Letter -> DiaryIcons.Letter; SettingsEntry.Icon.Question -> DiaryIcons.Question }
+private val SettingsEntry.Icon.image get() = when (this) { SettingsEntry.Icon.Palette -> DiaryIcons.Palette; SettingsEntry.Icon.Home -> DiaryIcons.Home; SettingsEntry.Icon.Letter -> DiaryIcons.Letter; SettingsEntry.Icon.Question -> DiaryIcons.Question; SettingsEntry.Icon.Smile -> DiaryIcons.Smile }

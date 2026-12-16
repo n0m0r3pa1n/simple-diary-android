@@ -19,6 +19,7 @@ import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
 import com.nmp90.mysimplediary.preferences.Preferences
 import com.nmp90.mysimplediary.preferences.StoredPreferences
 import com.nmp90.mysimplediary.reminders.api.domain.Reminders
+import com.nmp90.mysimplediary.tracking.api.domain.Trackers
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.DependencyGraph
@@ -45,6 +46,7 @@ interface AppGraph : ViewModelGraph {
     val startTasks: Set<StartTask>
     val search: NotesSearch
     val reminders: Reminders
+    val trackers: Trackers
     val notices: Notices
 
     @Provides fun context(app: Application): Context = app

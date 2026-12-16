@@ -19,6 +19,12 @@ internal class ArtShelf(private val context: Context) {
         mapOf("#A1A1A1" to own.getString(0), "#A2A2A2" to own.getString(1), "#A3A3A3" to own.getString(2))
     }
 
+    /** The one color of a tint that the eye remembers: the fur of an animal, the skin of a fruit. */
+    fun tint(character: Character, tint: Int): androidx.compose.ui.graphics.Color {
+        val one = when (character) { Character.Cloud -> 2; Character.Cat, Character.Dog, Character.SleepyDog, Character.Drop -> 1; else -> 0 }
+        return androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(tints.getJSONArray(character.id).getJSONArray(tint).getString(one)))
+    }
+
     fun place(place: Place, night: Boolean, rose: Boolean): Drawing { val name = "${place.id}-${if (night) "night" else "day"}"; return drawing("places/$name.svg", if (rose) "rose" else "sage") { if (rose) colors("places", name) else emptyMap() } }
 
     fun scene(scene: Scene, dark: Boolean, rose: Boolean): Drawing {

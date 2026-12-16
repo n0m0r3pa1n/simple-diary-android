@@ -19,6 +19,8 @@
     <string name="editor_numbers">Numbered list</string>
     <string name="editor_quote">Quote</string>
 
+    <string name="editor_how">How was it?</string>
+    <string name="editor_marked">%1$s, %2$s</string>
     <string name="editor_tags">Tags and people</string>
     <string name="editor_add_tag">Add a tag or a person</string>
     <string name="editor_new_tag">New tag, or a name with @</string>

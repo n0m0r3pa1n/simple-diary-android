@@ -38,10 +38,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nmp90.mysimplediary.base.Words
 
-@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
+@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Together -> parts.map { it.text() }.joinToString(", "); is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
 
 @Composable fun DiaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), content = content) }
@@ -92,3 +93,11 @@ import com.nmp90.mysimplediary.base.Words
     Button(onClick, modifier.fillMaxWidth().heightIn(min = 56.dp), enabled, RoundedCornerShape(28.dp)) { Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }
 
 @Composable fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) = IconButton(onClick, modifier.size(48.dp)) { Icon(DiaryIcons.Back, stringResource(R.string.ui_back)) }
+
+/** Rows of tiles of which one is chosen. With large letters there are fewer in a row, so that their names fit. */
+@Composable fun <T> Tiles(items: List<T>, perRow: Int, modifier: Modifier = Modifier, gap: Dp = 10.dp, tile: @Composable (T, Modifier) -> Unit) {
+    val n = if (LocalDensity.current.fontScale > 1.3f) (perRow + 1) / 2 else perRow
+    Column(modifier.selectableGroup(), Arrangement.spacedBy(gap)) {
+        for (row in items.chunked(n)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(gap)) { for (i in row) tile(i, Modifier.weight(1f)); repeat(n - row.size) { Box(Modifier.weight(1f)) } }
+    }
+}

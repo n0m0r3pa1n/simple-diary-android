@@ -41,6 +41,8 @@ object DiaryIcons {
     val Delete by icon("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5")
     val Another by icon("M4 7h11l-3-3M20 17H9l3 3")
     val Question by icon("M4 5h16v11h-8l-4 4v-4H4zM10 9a2 2 0 1 1 2.500 2v.500M12.500 13.500h.01")
+    val Smile by icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.500 14.500q3.500 3.500 7 0M9 10h.01M15 10h.01")
+    val Handle by icon("M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01", width = 3f)
     val Home by icon("M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6")
 
     private fun icon(path: String, mirror: Boolean = false, width: Float = 1.8f) = lazy {

@@ -37,6 +37,7 @@ import com.nmp90.mysimplediary.appearance.impl.R
 import com.nmp90.mysimplediary.art.HouseAt
 import com.nmp90.mysimplediary.art.HouseView
 import com.nmp90.mysimplediary.art.Place
+import com.nmp90.mysimplediary.ui.Tiles
 import com.nmp90.mysimplediary.ui.BackButton
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.MainButton

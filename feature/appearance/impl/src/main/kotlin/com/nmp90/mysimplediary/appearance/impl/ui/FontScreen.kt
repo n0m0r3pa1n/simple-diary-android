@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nmp90.mysimplediary.appearance.impl.R
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.EntryFont
+import com.nmp90.mysimplediary.ui.Tiles
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryCard
 import com.nmp90.mysimplediary.ui.DiaryRow

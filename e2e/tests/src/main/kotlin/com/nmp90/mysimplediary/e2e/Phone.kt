@@ -34,7 +34,9 @@ class Phone : TestWatcher() {
         check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said\nin front: ${shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it || "mFocusedApp" in it }}\non the screen: ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
     }
     /** The editor, as a notification or the widget would open it. Without a [note] it is a new entry. */
-    fun openEditor(note: Long? = null) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity --es diary.open {\"name\":\"com.nmp90.mysimplediary.editor.api.ui.EditorKey\",\"value\":{${if (note == null) "" else "\"note\":$note"}}}"); page(); if (note == null) keyboard() }
+    fun openEditor(note: Long? = null) { openAt("editor.api.ui.EditorKey", if (note == null) "" else "\"note\":$note"); page(); if (note == null) keyboard() }
+    /** Any screen, by its address. */
+    fun openAt(key: String, value: String) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity --es diary.open {\"name\":\"com.nmp90.mysimplediary.$key\",\"value\":{$value}}") }
     /** A person waits for the keyboard to come up before pressing the buttons above it. */
     private fun keyboard() { until("no keyboard") { "mInputShown=true" in shell("dumpsys input_method") }; device.waitForIdle(); android.os.SystemClock.sleep(600) }
     private fun until(why: String, true_: () -> Boolean) { val end = android.os.SystemClock.uptimeMillis() + 8_000; while (!true_()) { check(android.os.SystemClock.uptimeMillis() < end) { "$why; the screen says ${words()}" }; android.os.SystemClock.sleep(80) } }

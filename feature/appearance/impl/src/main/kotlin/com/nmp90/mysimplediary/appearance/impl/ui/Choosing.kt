@@ -3,17 +3,14 @@ package com.nmp90.mysimplediary.appearance.impl.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -26,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -36,14 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nmp90.mysimplediary.appearance.impl.R
 import com.nmp90.mysimplediary.ui.DiaryIcons
-
-/** Rows of tiles of which one is chosen. With large letters there are fewer in a row, so that their names fit. */
-@Composable internal fun <T> Tiles(items: List<T>, perRow: Int, modifier: Modifier = Modifier, gap: Dp = 10.dp, tile: @Composable (T, Modifier) -> Unit) {
-    val n = if (LocalDensity.current.fontScale > 1.3f) (perRow + 1) / 2 else perRow
-    Column(modifier.selectableGroup(), Arrangement.spacedBy(gap)) {
-        for (row in items.chunked(n)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(gap)) { for (i in row) tile(i, Modifier.weight(1f)); repeat(n - row.size) { Box(Modifier.weight(1f)) } }
-    }
-}
 
 /** A picture to choose, with a lock when it comes with Plus. Locked ones can be tried on too. */
 @Composable internal fun Tile(name: String, chosen: Boolean, locked: Boolean, onPick: () -> Unit, modifier: Modifier, radius: Dp, picture: @Composable BoxScope.() -> Unit) {

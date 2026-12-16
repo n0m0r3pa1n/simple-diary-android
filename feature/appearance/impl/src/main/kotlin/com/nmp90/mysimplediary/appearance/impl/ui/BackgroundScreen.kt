@@ -40,6 +40,7 @@ import com.nmp90.mysimplediary.appearance.impl.R
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.BackdropImage
 import com.nmp90.mysimplediary.richtext.BackdropPage
+import com.nmp90.mysimplediary.ui.Tiles
 import com.nmp90.mysimplediary.ui.ChoiceBar
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.dayText

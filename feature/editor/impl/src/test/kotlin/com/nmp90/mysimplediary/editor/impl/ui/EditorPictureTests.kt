@@ -6,11 +6,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
+import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.BackdropPictures
 import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.testing.PictureTest
 import com.nmp90.mysimplediary.testing.Views
+import com.nmp90.mysimplediary.tracking.api.domain.Tracker
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.junit.Before
@@ -19,7 +21,8 @@ import org.junit.Test
 internal val sunday = LocalDate(2026, 12, 13)
 internal val monday = LocalDate(2026, 12, 14)
 internal const val CALM_SUNDAY = "# Calm Sunday\nSlept in and went for a **long walk** in the park. The air was *cold and clear*.\n\n- [x] coffee with Ana\n- [x] finish the book\n- [ ] no screens after 9 pm, so that I sleep well and wake up in time\n\n> Градът най-сетне беше тих.\n\n- хляб\n- мляко"
-private val written = EditorState(sunday, monday, LocalTime(21, 10), listOf("#walk", "#friends", "@Ana"), known = listOf("#walk", "#friends"), blank = false)
+private val cat = Tracker("feeling", Words.Plain("Feeling"), Words.Plain("How are you?"), "cat")
+private val written = EditorState(sunday, monday, LocalTime(21, 10), listOf("#walk", "#friends", "@Ana"), known = listOf("#walk", "#friends"), blank = false, tracker = cat, level = 5)
 
 class EditorScreenPictureTest : PictureTest() {
     private val fox = Backdrop.of("scene:animal-fox") as Backdrop.Picture
@@ -27,7 +30,7 @@ class EditorScreenPictureTest : PictureTest() {
     private fun words(text: String) = EditorActions(text = { text })
 
     @Test fun written() = picture("editor") { EditorScreen(written, words(CALM_SUNDAY)) }
-    @Test fun `an empty page`() = picture("editor-empty") { EditorScreen(EditorState(monday, monday, question = 0), words("")) }
+    @Test fun `an empty page`() = picture("editor-empty") { EditorScreen(EditorState(monday, monday, question = 0, tracker = cat), words("")) }
     @Test fun `on a backdrop`() = picture("editor-backdrop", Views.take(3)) { EditorScreen(written.copy(backdrop = fox, font = EntryFont.Bookish), words("# Calm Sunday\nSlept in and went for a **long walk**.")) }
     @Test fun `long on a backdrop`() = picture("editor-backdrop-long", Views.take(1)) { EditorScreen(written.copy(backdrop = fox), words("$CALM_SUNDAY\n$CALM_SUNDAY")) }
     @Test fun `on a dark color`() = picture("editor-dark-paper", Views.take(1)) { EditorScreen(written.copy(backdrop = Backdrop.of("color:forest"), font = EntryFont.Handwritten, size = 21), words(CALM_SUNDAY)) }

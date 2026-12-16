@@ -32,6 +32,8 @@ import com.nmp90.mysimplediary.preferences.InMemoryPreferences
 import com.nmp90.mysimplediary.uitesting.Dressed
 import com.nmp90.mysimplediary.uitesting.View
 import com.nmp90.mysimplediary.uitesting.checkAccessible
+import com.nmp90.mysimplediary.tracking.api.FakeTrackers
+import com.nmp90.mysimplediary.tracking.api.domain.Tracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
@@ -47,10 +49,11 @@ private val large = View("bg", language = "bg", letters = 2f)
 class EditorScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val went = ArrayList<Any?>()
-    private fun show(state: EditorState, text: String = "", view: View = View("sage")) = compose.setContent { Dressed(view) { EditorScreen(state, EditorActions({ text }, { went += it }, { went += "back" }, { went += "save" }, { went += it }, { went += it }, { went += it; true }, { went += "another" }, { went += "background" }, { went += "font" }, { went += "pin" }, { went += "share" }, { went += "delete" })) } }
+    private fun show(state: EditorState, text: String = "", view: View = View("sage")) = compose.setContent { Dressed(view) { EditorScreen(state, EditorActions({ text }, { went += it }, { went += "back" }, { went += "save" }, { went += it }, { went += it }, { went += it; true }, { went += "another" }, { went += it }, { went += "background" }, { went += "font" }, { went += "pin" }, { went += "share" }, { went += "delete" })) } }
     private val words get() = compose.activity.findViewById<EntryField>(R.id.entry_field)
     private fun icon(name: String) = compose.onNodeWithContentDescription(name)
     private fun text(words: String) = compose.onNodeWithText(words)
+    private val cat = Tracker("feeling", Words.Plain("Feeling"), Words.Plain("How are you?"), "cat")
     private val written = EditorState(sunday, monday, LocalTime(21, 10), listOf("#walk"), known = listOf("#walk", "@Ana"), blank = false)
 
     @Test fun aNewEntryIsReadyForWriting() { show(EditorState(monday, monday, question = 0, fresh = true)); compose.waitUntil(5_000) { compose.runOnUiThread { words.isFocused } }; text("What made you smile today?").assertIsDisplayed(); assertThat(words.hint.toString()).isEqualTo("Write anything") }
@@ -63,6 +66,10 @@ class EditorScreenTest {
     @Test fun withoutACursorAButtonWritesAtTheEnd() { show(written, "едно\nдве"); icon("List").performClick(); compose.waitForIdle(); assertThat(went.last()).isEqualTo("едно\n- две") }
     @Test fun asMarkdownAndBack() { show(written, "# Ден"); icon("Show as Markdown").assertIsOff().performClick().assertIsOn(); compose.runOnIdle { assertThat(words.shown()).isEqualTo("# Ден") }; icon("Show as Markdown").performClick(); compose.runOnIdle { assertThat(words.shown()).isEqualTo("Ден") } }
     @Test fun theDayIsChanged() { show(written); text("Sun, Dec 13").performClick(); text("When was this?").assertIsDisplayed(); icon("Tuesday, December 8, 2026").performScrollTo().performClick(); assertThat(went).containsExactly(LocalDate(2026, 12, 8)); text("Done").performScrollTo().performClick(); compose.waitForIdle(); compose.onAllNodesWithText("When was this?").assertCountEquals(0) }
+    @Test fun aFaceIsPickedInTheRow() {
+        show(written.copy(tracker = cat)); icon("How was it?").performClick(); text("Great").performClick(); assertThat(went).containsExactly(5); compose.onAllNodesWithText("Awful").assertCountEquals(0)
+    }
+    @Test fun aPickedFaceIsSaidWithItsName() { show(written.copy(tracker = cat.copy(id = "sleep", name = Words.Plain("Sleep")), level = 4)); icon("Sleep: Sleep, good").assertIsDisplayed() }
     @Test fun tagsAreOpenedFromTheRow() { show(written); text("#walk").performClick(); text("@Ana").performClick(); assertThat(went).containsExactly("@Ana") }
     @Test fun theMenuClosesBeforeAnythingElseHappens() { show(written); for ((row, what) in listOf("Background" to "background", "Font and text size" to "font", "Keep in sight" to "pin", "Share as text" to "share", "Delete entry" to "delete")) { icon("More").performClick(); text(row).performScrollTo().performClick(); compose.waitForIdle(); compose.onAllNodesWithText("This entry").assertCountEquals(0); assertThat(went.last()).isEqualTo(what) } }
     @Test fun savingAndGoingBack() { show(written); text("Save").performClick(); icon("Back").performClick(); assertThat(went).containsExactly("save", "back").inOrder() }
@@ -71,7 +78,7 @@ class EditorScreenTest {
 
     // ----- the route with the real view model
     private val notes = FakeNotes(listOf(Note(7, sunday, LocalTime(21, 10), "# Ден\nтих", listOf("#walk"), changed = Instant.fromEpochMilliseconds(0)))); private val trash = FakeTrash(notes); private val notices = Notices()
-    private fun model(key: EditorKey) = EditorViewModel(key, "n1", notes, trash, FakeLetters(), StoredQuestions(InMemoryPreferences()), FakeClock(), CoroutineScope(Dispatchers.Main.immediate))
+    private fun model(key: EditorKey) = EditorViewModel(key, "n1", notes, trash, FakeLetters(), FakeTrackers(), StoredQuestions(InMemoryPreferences()), FakeClock(), CoroutineScope(Dispatchers.Main.immediate))
     private fun route(key: EditorKey) = model(key).also { m -> compose.setContent { Dressed { EditorRoute(key, notices, { went += "back" }, { went += "background $it" }, { went += "font $it" }, "n1", m) } } }
     private fun type(text: String) { compose.waitForIdle(); compose.runOnUiThread { words.append(text) } }
 

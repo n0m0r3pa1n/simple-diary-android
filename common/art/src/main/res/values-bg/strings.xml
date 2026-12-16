@@ -1,0 +1,7 @@
+<resources>
+    <string name="level_awful">Ужасно</string>
+    <string name="level_bad">Лошо</string>
+    <string name="level_okay">Средно</string>
+    <string name="level_good">Добре</string>
+    <string name="level_great">Чудесно</string>
+</resources>

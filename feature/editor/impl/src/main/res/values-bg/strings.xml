@@ -18,6 +18,8 @@
     <string name="editor_numbers">Номериран списък</string>
     <string name="editor_quote">Цитат</string>
 
+    <string name="editor_how">Как беше?</string>
+    <string name="editor_marked">%1$s, %2$s</string>
     <string name="editor_tags">Тагове и хора</string>
     <string name="editor_add_tag">Добави таг или човек</string>
     <string name="editor_new_tag">Нов таг или име с @</string>

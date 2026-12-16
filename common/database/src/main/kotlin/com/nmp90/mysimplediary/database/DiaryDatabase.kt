@@ -14,6 +14,7 @@ import kotlin.time.Instant
 @Database(entities = [NoteRow::class, TagRow::class, TrackerRow::class, VersionRow::class, NoteWords::class], views = [VisibleNote::class], version = 2)
 abstract class DiaryDatabase : RoomDatabase() {
     abstract fun notes(): NotesDao
+    abstract fun trackers(): TrackersDao
 
     /** Everything in [work] happens, or none of it. */
     suspend fun <T> together(work: suspend () -> T): T = useWriterConnection { c -> c.immediateTransaction { work() } }

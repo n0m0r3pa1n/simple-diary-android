@@ -1,0 +1,7 @@
+<resources>
+    <string name="level_awful">Awful</string>
+    <string name="level_bad">Bad</string>
+    <string name="level_okay">Okay</string>
+    <string name="level_good">Good</string>
+    <string name="level_great">Great</string>
+</resources>

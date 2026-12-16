@@ -15,6 +15,7 @@ import com.nmp90.mysimplediary.notes.api.domain.Track
 import com.nmp90.mysimplediary.preferences.InMemoryPreferences
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.EntryFont
+import com.nmp90.mysimplediary.tracking.api.FakeTrackers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -31,10 +32,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest {
     @get:Rule val main = MainDispatcherRule()
-    private val today = LocalDate(2026, 12, 14); private val clock = FakeClock(); private val letters = FakeLetters(); private val questions = StoredQuestions(InMemoryPreferences())
+    private val today = LocalDate(2026, 12, 14); private val clock = FakeClock(); private val letters = FakeLetters(); private val trackers = FakeTrackers(); private val questions = StoredQuestions(InMemoryPreferences())
     private val notes = FakeNotes(listOf(Note(7, LocalDate(2026, 12, 13), null, "# Ден\nс #Sport", listOf("#sport", "#walk", "@Ana"), Track("sleep", 4), "color:sage", "caveat", changed = clock.now())), clock); private val trash = FakeTrash(notes)
     private val store = ViewModelStore()
-    private fun open(key: EditorKey = EditorKey(), name: String = "n1") = EditorViewModel(key, name, notes, trash, letters, questions, clock, CoroutineScope(main.dispatcher)).also { store.put(name, it) }
+    private fun open(key: EditorKey = EditorKey(), name: String = "n1") = EditorViewModel(key, name, notes, trash, letters, trackers, questions, clock, CoroutineScope(main.dispatcher)).also { store.put(name, it) }
     private val EditorViewModel.now get() = state.value!!
     private fun entry(id: Long) = notes.all.value.single { it.id == id }
     /** The day of the screen never ends on its own, so the tests close it. */
@@ -53,7 +54,9 @@ class EditorViewModelTest {
         val before = entry(7); val m = open(EditorKey(7)); assertThat(m.text).isEqualTo("# Ден\nс #Sport"); m.now.run { assertThat(day).isEqualTo(LocalDate(2026, 12, 13)); assertThat(tags).containsExactly("#walk", "@Ana", "#sport").inOrder(); assertThat(inText).containsExactly("#sport"); assertThat(backdrop).isEqualTo(Backdrop.of("color:sage")); assertThat(font).isEqualTo(EntryFont.Handwritten); assertThat(question).isNull(); assertThat(fresh).isFalse() }
         m.type(m.text); store.clear(); runCurrent(); assertThat(entry(7)).isEqualTo(before)
     }
-    @Test fun `what was tracked stays with the entry`() = test { open(EditorKey(7)).type("друго"); advanceTimeBy(1_000); assertThat(entry(7).track).isEqualTo(Track("sleep", 4)) }
+    @Test fun `what was tracked stays with the entry`() = test { trackers.stop("sleep"); val m = open(EditorKey(7)); assertThat(m.now.run { tracker?.id to level }).isEqualTo("sleep" to 4); m.type("друго"); advanceTimeBy(1_000); assertThat(entry(7).track).isEqualTo(Track("sleep", 4)); m.feel(2); advanceTimeBy(1_000); assertThat(entry(7).track).isEqualTo(Track("sleep", 2)); m.feel(2); advanceTimeBy(1_000); assertThat(entry(7).track).isNull() }
+    @Test fun `a face alone is an entry and is asked about the feeling first`() = test { val m = open(); assertThat(m.now.run { listOf(tracker?.id, level, nothing) }).isEqualTo(listOf("feeling", null, true)); m.feel(5); assertThat(m.now.nothing).isFalse(); advanceTimeBy(1_000); assertThat(entry(8).run { text to track }).isEqualTo("" to Track("feeling", 5)); store.clear(); runCurrent(); assertThat(notes.all.value).hasSize(2) }
+    @Test fun `without the feeling it asks about the first thing, and about nothing when there is nothing`() = test { trackers.stop("feeling"); val m = open(); assertThat(m.now.tracker?.id).isEqualTo("sleep"); trackers.stop("sleep"); trackers.stop("food"); runCurrent(); assertThat(m.now.tracker).isNull(); m.feel(3); assertThat(m.now.nothing).isTrue() }
     @Test fun `a tag that leaves the text leaves the entry and the chosen ones stay`() = test { val m = open(EditorKey(7)); m.type("без"); advanceTimeBy(1_000); assertThat(entry(7).tags).containsExactly("#walk", "@Ana"); assertThat(m.now.inText).isEmpty() }
     @Test fun `tags are typed, chosen and known by one spelling`() = test { val m = open(EditorKey(7)); assertThat(m.add("12")).isFalse(); assertThat(m.add("дълга разходка")).isTrue(); m.add("@ana"); m.add("sport"); m.toggle("#walk"); runCurrent(); assertThat(m.now.tags).containsExactly("@Ana", "#дълга-разходка", "#sport").inOrder() }
     @Test fun `an entry begun from a tag or for a past day`() = test { val m = open(EditorKey(day = LocalDate(2026, 12, 1), tag = "#sport")); assertThat(m.now.run { day to tags }).isEqualTo(LocalDate(2026, 12, 1) to listOf("#sport")); assertThat(m.now.question).isNull(); m.type("x"); advanceTimeBy(1_000); assertThat(entry(8).day).isEqualTo(LocalDate(2026, 12, 1)) }

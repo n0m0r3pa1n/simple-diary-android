@@ -21,10 +21,16 @@ import com.nmp90.mysimplediary.ui.DiaryLook
 import com.nmp90.mysimplediary.ui.Palette
 
 /** The ten characters. [id] is what entries and backups keep, so it never changes. */
-enum class Character(val id: String) { Cat("cat"), SleepyDog("sleepy-dog"), Bowl("bowl"), Sun("sun"), Butterfly("butterfly"), Cloud("cloud"), Drop("drop"), FlowerPot("flower-pot"), Heart("heart"), Dog("dog") }
+enum class Character(val id: String) { Cat("cat"), SleepyDog("sleepy-dog"), Bowl("bowl"), Sun("sun"), Butterfly("butterfly"), Cloud("cloud"), Drop("drop"), FlowerPot("flower-pot"), Heart("heart"), Dog("dog");
+    companion object { fun of(id: String): Character? = entries.firstOrNull { it.id == id } }
+}
 
 /** Five faces, the same everywhere in the app. */
-enum class Level(val number: Int, internal val id: String) { Awful(1, "awful"), Bad(2, "bad"), Okay(3, "okay"), Good(4, "good"), Great(5, "great") }
+enum class Level(val number: Int, internal val id: String) { Awful(1, "awful"), Bad(2, "bad"), Okay(3, "okay"), Good(4, "good"), Great(5, "great");
+    /** The word that always stands with the face, because a face alone is not for everyone. */
+    val title: Int get() = listOf(R.string.level_awful, R.string.level_bad, R.string.level_okay, R.string.level_good, R.string.level_great)[ordinal]
+    companion object { fun of(number: Int): Level? = entries.getOrNull(number - 1) }
+}
 
 const val TINTS = 5
 

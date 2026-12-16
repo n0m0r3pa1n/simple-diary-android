@@ -54,14 +54,20 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nmp90.mysimplediary.art.Character
 import com.nmp90.mysimplediary.art.Corner
+import com.nmp90.mysimplediary.art.Face
+import com.nmp90.mysimplediary.art.FaceRow
+import com.nmp90.mysimplediary.art.Level
 import com.nmp90.mysimplediary.art.Scene
 import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
@@ -75,12 +81,14 @@ import com.nmp90.mysimplediary.richtext.BackdropImage
 import com.nmp90.mysimplediary.richtext.CALM
 import com.nmp90.mysimplediary.richtext.Inks
 import com.nmp90.mysimplediary.richtext.paperUnder
+import com.nmp90.mysimplediary.tracking.api.domain.Trackers
 import com.nmp90.mysimplediary.ui.BackButton
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryIcons
 import com.nmp90.mysimplediary.ui.SheetOver
 import com.nmp90.mysimplediary.ui.StatusBarOver
 import com.nmp90.mysimplediary.ui.shortDayText
+import com.nmp90.mysimplediary.ui.text
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.datetime.LocalDate
 import kotlin.uuid.ExperimentalUuidApi
@@ -88,7 +96,7 @@ import kotlin.uuid.Uuid
 
 /** Everything a person can do here besides writing. */
 internal class EditorActions(
-    val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {},
+    val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {}, val onFeel: (Int) -> Unit = {},
     val onBackground: () -> Unit = {}, val onFont: () -> Unit = {}, val onPin: () -> Unit = {}, val onShare: () -> Unit = {}, val onDelete: () -> Unit = {},
 )
 
@@ -102,7 +110,7 @@ internal class EditorActions(
     LaunchedEffect(missing) { if (missing) onBack() }
     BackHandler(state?.stuck == true) { model.finish(onBack) }
     val actions = remember(model, notices, context) {
-        EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
+        EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, model::feel, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
             { model.pin { kept -> if (!kept) notices.show(Notice(Words.Res(R.string.editor_three_pinned))) } }, { context.share(Markdown.readable(model.text)) },
             { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } })
     }
@@ -114,7 +122,7 @@ private fun Context.share(text: String) = startActivity(Intent.createChooser(Int
 private enum class Over { Tags, Entry, Day }
 
 @Composable internal fun EditorScreen(state: EditorState, actions: EditorActions, pen: Pen = rememberPen()) {
-    var over by rememberSaveable { mutableStateOf<Over?>(null) }; var source by rememberSaveable { mutableStateOf(false) }; val focus = LocalFocusManager.current
+    var over by rememberSaveable { mutableStateOf<Over?>(null) }; var source by rememberSaveable { mutableStateOf(false) }; var feeling by rememberSaveable { mutableStateOf(false) }; val focus = LocalFocusManager.current
     val open: (Over) -> Unit = { focus.clearFocus(); over = it }
     val backdrop = state.backdrop; val inks = Inks.on(backdrop)
     if (backdrop != null) StatusBarOver(backdrop.dark)
@@ -124,7 +132,11 @@ private enum class Over { Tags, Entry, Day }
         CompositionLocalProvider(LocalContentColor provides inks.text) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 TopBar(state, source, { source = it }, { open(Over.Day) }, { open(Over.Entry) }, actions)
-                Tags(state, inks) { open(Over.Tags) }
+                Tags(state, inks, feeling, { feeling = !feeling }) { open(Over.Tags) }
+                val tracker = state.tracker
+                if (feeling && tracker != null) Surface(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), RoundedCornerShape(22.dp), MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.colorScheme.onSurface) {
+                    FaceRow(Character.of(tracker.character) ?: Character.Cat, tracker.tint, state.level?.let(Level::of), Modifier.padding(8.dp)) { actions.onFeel(it.number); feeling = false }
+                }
                 if (state.stuck) Text(stringResource(R.string.editor_stuck), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.error).padding(horizontal = 20.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.onError, style = MaterialTheme.typography.bodyMedium)
                 Words(state, source, actions, pen, inks, Modifier.weight(1f))
                 Tools(pen)
@@ -134,7 +146,7 @@ private enum class Over { Tags, Entry, Day }
     val close = { over = null }
     if (over != null) SheetOver(close) { when (over) {
         Over.Tags -> TagsSheet(state.tags, state.inText, state.known, actions.onTag, actions.onNewTag, close)
-        Over.Entry -> EntrySheet(state.blank, state.pinned, { close(); actions.onBackground() }, { close(); actions.onFont() }, { close(); actions.onPin() }, { close(); actions.onShare() }, { close(); actions.onDelete() })
+        Over.Entry -> EntrySheet(state.nothing, state.pinned, { close(); actions.onBackground() }, { close(); actions.onFont() }, { close(); actions.onPin() }, { close(); actions.onShare() }, { close(); actions.onDelete() })
         Over.Day -> DaySheet(state.day, state.today, state.time, actions.onDay, close)
         null -> Unit
     } }
@@ -162,7 +174,14 @@ private enum class Over { Tags, Entry, Day }
     Text(shortDayText(state.day, state.today), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall); Icon(DiaryIcons.Down, null, Modifier.size(18.dp))
 }
 
-@Composable private fun Tags(state: EditorState, inks: Inks, onOpen: () -> Unit) = Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) {
+@Composable private fun Tags(state: EditorState, inks: Inks, feeling: Boolean, onFeeling: () -> Unit, onOpen: () -> Unit) = Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) {
+    val tracker = state.tracker; val level = state.level?.let(Level::of)
+    if (tracker != null) {
+        val ask = stringResource(R.string.editor_how); val name = tracker.name.text(); val said = if (level == null) ask else if (tracker.id == Trackers.FEELING) stringResource(level.title) else stringResource(R.string.editor_marked, name, stringResource(level.title).lowercase())
+        Surface(onFeeling, Modifier.padding(start = 2.dp, end = 6.dp).heightIn(min = 48.dp).semantics { contentDescription = if (level == null) ask else "$name: $said"; if (feeling) collapse { onFeeling(); true } else expand { onFeeling(); true } }, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLowest, contentColor = MaterialTheme.colorScheme.onSurface) {
+            Row(Modifier.padding(start = 6.dp, end = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { Face(Character.of(tracker.character) ?: Character.Cat, level ?: Level.Good, tint = tracker.tint, size = 34.dp); Text(said, style = MaterialTheme.typography.labelMedium) }
+        }
+    }
     for (t in state.tags) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 4.dp), Alignment.Center) {
         Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) { Text(t, Modifier.padding(horizontal = 11.dp, vertical = 7.dp), style = MaterialTheme.typography.labelMedium) }
     }
