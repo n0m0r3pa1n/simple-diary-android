@@ -80,4 +80,5 @@ private class Page(context: Context, val field: EntryField) : ScrollView(context
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); if (h < oh && field.isFocused) post { field.bringPointIntoView(field.end) } }
 }
 
+internal fun EntryField.hideKeyboard() { (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0) }
 internal fun EntryField.showKeyboard() { (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(this, 0) }

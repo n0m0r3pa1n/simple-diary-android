@@ -1,1 +1,1 @@
-<resources><string name="ui_back">Назад</string></resources>
+<resources><string name="ui_back">Назад</string><string name="ui_today">Днес</string><string name="ui_yesterday">Вчера</string></resources>

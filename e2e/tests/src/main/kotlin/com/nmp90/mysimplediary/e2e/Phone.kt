@@ -64,6 +64,7 @@ class Phone : TestWatcher() {
     fun press(text: String) { see(text).click(); device.waitForIdle() }
     /** A picture or an icon, by what it is called for those who do not see it. */
     fun pressPicture(name: String) { (device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\"")).click(); device.waitForIdle() }
+    fun seePicture(name: String): UiObject2 = device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
     fun back() { device.pressBack(); device.waitForIdle() }
 
     /** Waits, and looks further down the page when there is more. */

@@ -1,0 +1,20 @@
+<resources>
+    <string name="journal_tab">Дневник</string>
+    <string name="journal_morning">Добро утро</string>
+    <string name="journal_afternoon">Добър ден</string>
+    <string name="journal_evening">Добър вечер</string>
+    <string name="journal_night">Лека нощ</string>
+    <string name="journal_what">Какво се случи днес?</string>
+    <string name="journal_trackers">Избери какво следиш</string>
+    <string name="journal_search">Търси в записите</string>
+    <string name="journal_in_sight">Пред очите</string>
+    <string name="journal_so_far">Дотук</string>
+    <string name="journal_of">%1$d от %2$d</string>
+    <string name="journal_next">Следва: %1$s</string>
+    <string name="journal_all_done">Всичко е готово.</string>
+    <string name="journal_write">Пиши</string>
+    <string name="journal_first">Първият ти ден тук</string>
+    <string name="journal_first_words">Стига и една дума.</string>
+    <string name="journal_first_faces">Стига и една дума. Или докосни %1$s и избери изражение.</string>
+    <string name="journal_or">или</string>
+</resources>

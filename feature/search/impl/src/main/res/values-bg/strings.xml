@@ -1,0 +1,23 @@
+<resources>
+    <string name="search_hint">Дума или за какво беше</string>
+    <string name="search_clear">Изчисти</string>
+    <string name="search_forget">Забрави тези търсения</string>
+    <string name="search_felt">Дни, в които ти беше</string>
+    <string name="search_tags">Тагове и хора</string>
+    <string name="search_any_time">По всяко време</string>
+    <string name="search_week">Последните 7 дни</string>
+    <string name="search_month">Последните 30 дни</string>
+    <string name="search_year">Последната година</string>
+    <string name="search_any">всяко</string>
+    <string name="search_level">%1$s: %2$s</string>
+    <string name="search_tag">Таг</string>
+    <string name="search_photos">Със снимки</string>
+    <string name="search_nothing">Нищо не се намери.</string>
+    <string name="search_many">Най-новите %1$d записа</string>
+    <string name="search_without_filters">Търси навсякъде</string>
+    <string name="tag_nothing">Няма нищо с %1$s.</string>
+    <string name="tag_write">Пиши в %1$s</string>
+    <string name="tag_write_person">Пиши за %1$s</string>
+    <plurals name="search_found"><item quantity="one">%1$d запис</item><item quantity="other">%1$d записа</item></plurals>
+    <plurals name="tag_size"><item quantity="one">%1$d запис, през %3$s: %2$d</item><item quantity="other">%1$d записа, през %3$s: %2$d</item></plurals>
+</resources>

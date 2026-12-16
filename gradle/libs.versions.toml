@@ -74,6 +74,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 androidx-paging-common = { module = "androidx.paging:paging-common", version = "3.5.3" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version = "3.5.3" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version = "3.5.3" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "sqlite" }

@@ -47,13 +47,13 @@ internal class Line(val kind: Kind?, val at: Int, val words: AnnotatedString, va
 
 /**
  * An entry for reading. It looks as it did while it was written, line by line, and nothing of the source is lost: what this does not know is shown as typed.
- * [upTo] lines of it and [rows] rows of each are enough for a list. [onCheck] gets the place of a pressed box in the source. [photo] draws a photo by its id and the words under it.
+ * [upTo] lines of it and [rows] rows of each are enough for a list, and [compact] leaves out empty lines and photos. [onCheck] gets the place of a pressed box in the source. [photo] draws a photo by its id and the words under it.
  */
 @Composable fun EntryText(
     text: String, modifier: Modifier = Modifier, font: EntryFont = EntryFont.Friendly, size: Int = EntryFont.DEFAULT_SIZE, inks: Inks = Inks.on(null),
-    upTo: Int = Int.MAX_VALUE, rows: Int = Int.MAX_VALUE, onCheck: ((Int) -> Unit)? = null, photo: @Composable (String, String) -> Unit = { _, _ -> },
+    compact: Boolean = false, upTo: Int = Int.MAX_VALUE, rows: Int = Int.MAX_VALUE, onCheck: ((Int) -> Unit)? = null, photo: @Composable (String, String) -> Unit = { _, _ -> },
 ) {
-    val lines = remember(text, inks) { linesOf(text, inks) }; val style = font.text(size); val em = with(LocalDensity.current) { style.fontSize.toPx() }; val indent = with(LocalDensity.current) { ListSigns.indent(em).toDp() }
+    val lines = remember(text, inks, compact) { linesOf(text, inks).let { all -> if (compact) all.filter { it.photo == null && (it.words.isNotBlank() || it.number != null || it.kind in LISTS) } else all } }; val style = font.text(size); val em = with(LocalDensity.current) { style.fontSize.toPx() }; val indent = with(LocalDensity.current) { ListSigns.indent(em).toDp() }
     Column(modifier) {
         for (line in lines.take(upTo)) {
             val quiet = line.kind == Kind.CHECK_DONE || line.kind == Kind.QUOTE

@@ -18,13 +18,16 @@ class TestKeyboard : InputMethodService() {
     companion object { @Volatile internal var now: TestKeyboard? = null }
 }
 
-/** Chooses it for the time of a test and gives the phone its own back. */
+/** Chooses it for all the tests of a class, because a phone needs time to change its keyboard, and gives the phone its own back. */
 class KeyboardRule : ExternalResource() {
     private val ins = InstrumentationRegistry.getInstrumentation()
     private fun shell(command: String) = ins.uiAutomation.executeShellCommand(command).use { FileInputStream(it.fileDescriptor).readBytes().decodeToString().trim() }
     private var before = ""
-    override fun before() { before = shell("settings get secure default_input_method"); val id = "${ins.context.packageName}/${TestKeyboard::class.java.name}"; shell("ime enable $id"); shell("ime set $id") }
+    override fun before() { before = shell("settings get secure default_input_method"); val id = "${ins.context.packageName}/${TestKeyboard::class.java.name}"; shell("ime enable $id"); shell("ime set $id"); val end = SystemClock.uptimeMillis() + 10_000; while (TestKeyboard.now == null && SystemClock.uptimeMillis() < end) SystemClock.sleep(50) }
     override fun after() { if ('/' in before) shell("ime set $before") else shell("ime reset") }
+    private val open: InputConnection? get() = TestKeyboard.now?.takeIf { it.currentInputStarted }?.currentInputConnection
+    /** Asks for the keyboard again while the system is too busy to bring it. */
+    fun until(ask: () -> Unit) { repeat(8) { val end = SystemClock.uptimeMillis() + 1_500; while (SystemClock.uptimeMillis() < end) { if (open != null) return; SystemClock.sleep(30) }; ask() } }
     /** Always the connection the system gave last, as a real keyboard would use. Not for the main thread. */
-    val line: InputConnection get() { val end = SystemClock.uptimeMillis() + 5_000; while (true) { TestKeyboard.now?.takeIf { it.currentInputStarted }?.currentInputConnection?.let { return it }; check(SystemClock.uptimeMillis() < end) { "no keyboard connection" }; SystemClock.sleep(20) } }
+    val line: InputConnection get() { val end = SystemClock.uptimeMillis() + 5_000; while (true) { open?.let { return it }; check(SystemClock.uptimeMillis() < end) { "no keyboard connection" }; SystemClock.sleep(20) } }
 }

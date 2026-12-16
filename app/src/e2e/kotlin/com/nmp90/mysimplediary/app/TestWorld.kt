@@ -47,6 +47,7 @@ class TestRemote : BroadcastReceiver() {
             answer.resultData = when (tell) {
                 "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
                 "marks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().mapNotNull { h -> h.note.track?.let { "${it.tracker} ${it.level} ${h.note.text}" } }.joinToString("|")
+                "looks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.background}" }
                 "trackers" -> graph.trackers.mine.first().joinToString("|") { it.id }
                 "reminder" -> graph.reminders.daily.first().run { "$on $time" }
                 else -> graph.clock.today().toString()

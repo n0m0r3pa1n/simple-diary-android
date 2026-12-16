@@ -3,4 +3,5 @@
     <string name="richtext_not_done">Not done</string>
     <string name="richtext_photo">Photo</string>
     <string name="richtext_no_photo">This photo is not on this phone</string>
+    <string name="richtext_shown">%1$s, %2$s</string>
 </resources>

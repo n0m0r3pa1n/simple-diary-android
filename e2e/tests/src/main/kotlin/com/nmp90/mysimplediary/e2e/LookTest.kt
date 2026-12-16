@@ -11,19 +11,19 @@ class LookTest {
 
     @Test fun theFirstChoiceIsAskedOnceAndKept() {
         phone.fresh(); phone.open()
-        phone.see("Choose your look"); phone.press("Rose"); phone.press("Dark"); phone.press("Continue")
+        phone.see("Choose your look"); phone.press("Rose"); phone.press("Dark"); phone.press("Continue"); phone.press("Settings")
         phone.see("Rose, dark")
-        phone.stop(); phone.open()
+        phone.stop(); phone.open(); phone.press("Settings")
         phone.see("Rose, dark"); assertThat(phone.sees("Continue")).isFalse()
     }
 
     @Test fun theChoiceIsChangedFromSettings() {
-        phone.fresh(); phone.open(); phone.press("Continue")
+        phone.fresh(); phone.open(); phone.press("Continue"); phone.press("Settings")
         phone.press("Theme"); phone.see("Choose your look"); phone.press("Rose"); phone.back(); phone.see("Rose, light or dark with the system")
     }
 
     @Test fun theScreenIsTheSameAfterTheSystemClosesTheApp() {
-        phone.fresh(); phone.open(); phone.press("Continue"); phone.press("Theme"); phone.see("Choose your look")
+        phone.fresh(); phone.open(); phone.press("Continue"); phone.press("Settings"); phone.press("Theme"); phone.see("Choose your look")
         phone.killInBackground(); phone.open()
         phone.see("Choose your look"); phone.back(); phone.see("How it looks")
     }
@@ -31,14 +31,14 @@ class LookTest {
     @Test fun theHouseAndTheLettersAreChosenAndKept() {
         phone.fresh(); phone.open(); phone.press("Where your house is"); phone.see("Where is your house?")
         phone.pressPicture("By the sea, with Plus"); phone.press("Live here with Plus"); phone.see("A part of Diary Plus"); phone.press("All right")
-        phone.see("Where is your house?"); phone.back(); phone.press("Continue")
+        phone.see("Where is your house?"); phone.back(); phone.press("Continue"); phone.press("Settings")
         phone.see("Quiet hills"); phone.press("Font"); phone.pressPicture("Literata"); phone.pressPicture("Larger text"); phone.press("Apply"); phone.see("Literata, size 18")
-        phone.stop(); phone.open(); phone.see("Literata, size 18")
+        phone.stop(); phone.open(); phone.press("Settings"); phone.see("Literata, size 18")
     }
 
     @Test fun theAppSpeaksBulgarian() {
         assumeTrue("per-app languages came with Android 13", android.os.Build.VERSION.SDK_INT >= 33)
-        phone.fresh(); phone.language("bg-BG"); phone.open(); phone.press("Продължи"); phone.see("Как изглежда"); phone.see("Салвия, светло или тъмно със системата")
+        phone.fresh(); phone.language("bg-BG"); phone.open(); phone.press("Продължи"); phone.see("Какво се случи днес?"); phone.press("Настройки"); phone.see("Как изглежда"); phone.see("Салвия, светло или тъмно със системата")
     }
 
     @Test fun theTestsCanMoveTheClock() {

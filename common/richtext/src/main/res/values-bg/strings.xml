@@ -3,4 +3,5 @@
     <string name="richtext_not_done">Не е готово</string>
     <string name="richtext_photo">Снимка</string>
     <string name="richtext_no_photo">Тази снимка я няма на този телефон</string>
+    <string name="richtext_shown">%1$s, %2$s</string>
 </resources>

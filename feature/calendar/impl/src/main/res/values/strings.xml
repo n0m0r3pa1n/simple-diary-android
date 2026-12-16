@@ -1,0 +1,13 @@
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_search">Search entries</string>
+    <string name="calendar_earlier">Earlier month</string>
+    <string name="calendar_later">Later month</string>
+    <string name="calendar_write">Write for this day</string>
+    <string name="day_before">The day before</string>
+    <string name="day_after">The day after</string>
+    <string name="day_add">Add to this day</string>
+    <string name="day_empty">Nothing is written for this day. You can still add to it.</string>
+    <string name="day_today_empty">Nothing yet today. One word is enough.</string>
+    <plurals name="calendar_entries"><item quantity="one">%1$d entry</item><item quantity="other">%1$d entries</item></plurals>
+</resources>

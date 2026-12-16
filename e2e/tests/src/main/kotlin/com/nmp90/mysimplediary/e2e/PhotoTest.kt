@@ -26,9 +26,9 @@ class PhotoTest {
     }
 
     @Test fun aPhotoStaysAndTheSecondAsksForPlus() {
-        aPhotoOnThePhone(); phone.fresh(); phone.open(); phone.press("Continue"); phone.see("Theme"); phone.openEditor(); phone.type("walk"); phone.pressPicture("Photo"); phone.press("Choose one"); chooseTheFirst()
+        aPhotoOnThePhone(); phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?"); phone.openEditor(); phone.type("walk"); phone.pressPicture("Photo"); phone.press("Choose one"); chooseTheFirst()
         val end = System.currentTimeMillis() + 10_000; while ("](photo:" !in notes) { check(System.currentTimeMillis() < end) { "no photo in: $notes" }; Thread.sleep(150) }
-        phone.pressPicture("Photo"); phone.see("A part of Diary Plus"); phone.press("All right"); phone.press("Save"); phone.see("Theme")
+        phone.pressPicture("Photo"); phone.see("A part of Diary Plus"); phone.press("All right"); phone.press("Save"); phone.see("What happened today?")
         val before = notes; assertThat(before.lowercase()).containsMatch("walk\n\n!\\[]\\(photo:[0-9a-f]+\\)"); phone.stop(); phone.open(); phone.openEditor(1); assertThat(notes).isEqualTo(before); assertThat(phone.page().visibleBounds.height()).isGreaterThan((178 * android.content.res.Resources.getSystem().displayMetrics.density).toInt())
     }
 }

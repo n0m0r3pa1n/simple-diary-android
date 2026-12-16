@@ -1,0 +1,13 @@
+<resources>
+    <string name="calendar_title">Календар</string>
+    <string name="calendar_search">Търси в записите</string>
+    <string name="calendar_earlier">Предишен месец</string>
+    <string name="calendar_later">Следващ месец</string>
+    <string name="calendar_write">Пиши за този ден</string>
+    <string name="day_before">Предишният ден</string>
+    <string name="day_after">Следващият ден</string>
+    <string name="day_add">Добави към този ден</string>
+    <string name="day_empty">За този ден няма нищо. Още можеш да добавиш.</string>
+    <string name="day_today_empty">Днес още няма нищо. Стига и една дума.</string>
+    <plurals name="calendar_entries"><item quantity="one">%1$d запис</item><item quantity="other">%1$d записа</item></plurals>
+</resources>

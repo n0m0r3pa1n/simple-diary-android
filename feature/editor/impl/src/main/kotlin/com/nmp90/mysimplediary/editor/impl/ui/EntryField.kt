@@ -201,6 +201,9 @@ internal class EntryField(context: Context, initial: String, private var look: F
     fun write() { soon = true; post { if (requestFocus() && hasWindowFocus()) { soon = false; showKeyboard() } } }
     override fun onWindowFocusChanged(has: Boolean) { super.onWindowFocusChanged(has); if (has && soon) post { soon = false; requestFocus(); showKeyboard() } }
 
+    /** The keyboard goes with the page. Otherwise it stays over the next screen, which has nothing to write in. */
+    override fun onDetachedFromWindow() { soon = false; hideKeyboard(); super.onDetachedFromWindow() }
+
     private var dx = 0f; private var dy = 0f
     @SuppressLint("ClickableViewAccessibility") override fun onTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) { dx = e.x; dy = e.y }

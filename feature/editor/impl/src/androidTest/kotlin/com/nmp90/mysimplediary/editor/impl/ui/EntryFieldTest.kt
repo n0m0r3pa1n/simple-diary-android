@@ -13,14 +13,15 @@ import com.nmp90.mysimplediary.markdown.Markdown.Block
 import com.nmp90.mysimplediary.markdown.Markdown.Mark
 import com.nmp90.mysimplediary.uitesting.Dressed
 import kotlinx.datetime.LocalDate
+import org.junit.ClassRule
 import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
 
 /** Writing as a keyboard, a finger and the buttons do it, on a real screen. */
 class EntryFieldTest {
-    @get:Rule(order = 0) val keyboard = KeyboardRule()
-    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
+    companion object { @JvmField @ClassRule val keyboard = KeyboardRule() }
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val ins = InstrumentationRegistry.getInstrumentation()
     private val pen = Pen(); private var told = ""
     private val ed get() = pen.field!!
@@ -33,7 +34,7 @@ class EntryFieldTest {
     private fun open(text: String, at: Int = text.length, source: Boolean = false, test: () -> Unit) {
         val day = LocalDate(2026, 12, 14); told = text
         compose.setContent { Dressed { if (source) SourceOnly(text, pen) { told = it } else EditorScreen(EditorState(day, day, blank = false), EditorActions(text = { text }, onText = { told = it }), pen) } }
-        compose.waitForIdle(); step { ed.write() }; step { ed.setSelection(at) }; SystemClock.sleep(300); ic; test()
+        compose.waitForIdle(); step { ed.write() }; step { ed.setSelection(at) }; SystemClock.sleep(300); keyboard.until { ui { ed.clearFocus(); ed.write() }; settle(); ui { ed.setSelection(at) } }; ic; test()
         assertThat(told).isEqualTo(ui { ed.words }) // the screen always knows the newest words
     }
     /** One word the way Gboard sends it: the word grows as composing text and is committed with the space. */

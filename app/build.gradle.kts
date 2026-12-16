@@ -1,7 +1,4 @@
-plugins {
-    id("diary.app")
-    id("org.jetbrains.kotlin.plugin.serialization")
-}
+plugins { id("diary.app") }
 
 android {
     namespace = "com.nmp90.mysimplediary.app"
@@ -29,8 +26,7 @@ android {
 
 dependencies {
     for (m in listOf("base", "database", "ui", "navigation", "preferences")) implementation(project(":common:$m"))
-    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
-    "devImplementation"(project(":common:art")); "devImplementation"(project(":common:richtext")) // only for Trial.kt
+    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.metrox.viewmodel.compose)

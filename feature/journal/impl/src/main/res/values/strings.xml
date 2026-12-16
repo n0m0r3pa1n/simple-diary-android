@@ -1,0 +1,20 @@
+<resources>
+    <string name="journal_tab">Journal</string>
+    <string name="journal_morning">Good morning</string>
+    <string name="journal_afternoon">Good afternoon</string>
+    <string name="journal_evening">Good evening</string>
+    <string name="journal_night">Good night</string>
+    <string name="journal_what">What happened today?</string>
+    <string name="journal_trackers">Choose what you keep track of</string>
+    <string name="journal_search">Search entries</string>
+    <string name="journal_in_sight">Keep in sight</string>
+    <string name="journal_so_far">So far</string>
+    <string name="journal_of">%1$d of %2$d</string>
+    <string name="journal_next">Next: %1$s</string>
+    <string name="journal_all_done">Everything is done.</string>
+    <string name="journal_write">Write</string>
+    <string name="journal_first">Your first day here</string>
+    <string name="journal_first_words">One word is enough.</string>
+    <string name="journal_first_faces">One word is enough. Or tap %1$s and pick a face.</string>
+    <string name="journal_or">or</string>
+</resources>

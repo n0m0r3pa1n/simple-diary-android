@@ -1,0 +1,23 @@
+<resources>
+    <string name="search_hint">A word, or what it was about</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_forget">Forget these searches</string>
+    <string name="search_felt">Days you felt</string>
+    <string name="search_tags">Tags and people</string>
+    <string name="search_any_time">Any time</string>
+    <string name="search_week">Last 7 days</string>
+    <string name="search_month">Last 30 days</string>
+    <string name="search_year">Last year</string>
+    <string name="search_any">any</string>
+    <string name="search_level">%1$s: %2$s</string>
+    <string name="search_tag">Tag</string>
+    <string name="search_photos">With photos</string>
+    <string name="search_nothing">Nothing was found.</string>
+    <string name="search_many">The newest %1$d entries</string>
+    <string name="search_without_filters">Look everywhere</string>
+    <string name="tag_nothing">Nothing is written with %1$s.</string>
+    <string name="tag_write">Write in %1$s</string>
+    <string name="tag_write_person">Write about %1$s</string>
+    <plurals name="search_found"><item quantity="one">%1$d entry</item><item quantity="other">%1$d entries</item></plurals>
+    <plurals name="tag_size"><item quantity="one">%1$d entry, %2$d of them in %3$s</item><item quantity="other">%1$d entries, %2$d of them in %3$s</item></plurals>
+</resources>

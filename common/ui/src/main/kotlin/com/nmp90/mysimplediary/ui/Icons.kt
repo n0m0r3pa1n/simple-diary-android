@@ -18,6 +18,7 @@ object DiaryIcons {
     val Check by icon("M5 12.5l4.500 4.500L19 7.500")
     val Pen by icon("M5 19l1-4L16 5l3 3L9 18z")
     val Search by icon("M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16.500 16.500L21 21")
+    val Recent by icon("M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2")
     val Journal by icon("M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11")
     val Calendar by icon("M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4")
     val Insights by icon("M4 20h16M4 16l5-5 4 3 7-7")

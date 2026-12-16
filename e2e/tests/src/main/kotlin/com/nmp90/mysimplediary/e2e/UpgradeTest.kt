@@ -27,10 +27,10 @@ class UpgradeTest {
 
     @Test fun everythingIsThereAfterTheUpdate() {
         writeInTheOldApp(); remindInTheOldApp(); update(); phone.open()
-        phone.see("Choose your look"); phone.press("Continue"); phone.see("Theme")
+        phone.see("Choose your look"); phone.press("Continue"); phone.see("What happened today?")
         val notes = phone.tell("notes"); assertThat(notes).startsWith(today); assertThat(notes).endsWith("# Стар ден\nс **получер** и 🏔️"); assertThat(notes).doesNotContain("|")
         assertThat(phone.tell("reminder")).startsWith("true")
-        phone.stop(); phone.open(); phone.see("Theme"); assertThat(phone.sees("Continue")).isFalse(); assertThat(phone.tell("notes")).isEqualTo(notes)
+        phone.stop(); phone.open(); phone.see("What happened today?"); assertThat(phone.sees("Continue")).isFalse(); assertThat(phone.tell("notes")).isEqualTo(notes)
     }
 
     @Test fun anInterruptedUpdateLosesNothing() {

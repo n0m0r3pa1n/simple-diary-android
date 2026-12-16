@@ -18,9 +18,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.appearance.api.ui.LookKey
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
+import com.nmp90.mysimplediary.journal.api.ui.JournalKey
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
-import com.nmp90.mysimplediary.settings.api.ui.SettingsKey
 import com.nmp90.mysimplediary.uitesting.checkAccessible
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -41,14 +41,14 @@ class DiaryAppTest {
     private fun wait(text: String) = try { compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() } } catch (e: Throwable) { throw AssertionError("no \"$text\" in " + compose.onAllNodes(androidx.compose.ui.test.hasText("", substring = true)).fetchSemanticsNodes().map { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text) }, e) }
 
     @Test fun `the first time asks for a look and never again`() {
-        ActivityScenario.launch(DiaryActivity::class.java).use { wait("Choose your look"); compose.checkAccessible(); compose.onNodeWithText("Continue").performClick(); wait("How it looks") }
+        ActivityScenario.launch(DiaryActivity::class.java).use { wait("Choose your look"); compose.checkAccessible(); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); compose.checkAccessible() }
         app.graph.stacks.restore("")
-        ActivityScenario.launch(DiaryActivity::class.java).use { wait("How it looks"); compose.onAllNodesWithText("Continue").assertCountEquals(0) }
+        ActivityScenario.launch(DiaryActivity::class.java).use { wait("What happened today?"); compose.onAllNodesWithText("Continue").assertCountEquals(0) }
     }
 
     @Test fun `settings lead to the theme, the choice shows at once and back returns`() {
         ActivityScenario.launch(DiaryActivity::class.java).use { s ->
-            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme")
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); compose.onNodeWithText("Settings").performClick(); wait("Theme")
             compose.onNodeWithText("Sage, light or dark with the system", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Theme").performClick(); wait("Choose your look")
             compose.onNodeWithText("Dark").performScrollTo().performClick(); compose.onNodeWithText("Rose").performClick()
@@ -57,20 +57,20 @@ class DiaryAppTest {
     }
 
     @Test fun `the place is kept when the system closes the app`() {
-        ActivityScenario.launch(DiaryActivity::class.java).use { s -> wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme"); compose.onNodeWithText("Theme").performClick(); wait("Choose your look"); s.recreate(); wait("Choose your look"); assertThat(app.graph.stacks.current).isEqualTo(LookKey()) }
+        ActivityScenario.launch(DiaryActivity::class.java).use { s -> wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); compose.onNodeWithText("Settings").performClick(); wait("Theme"); compose.onNodeWithText("Theme").performClick(); wait("Choose your look"); s.recreate(); wait("Choose your look"); assertThat(app.graph.stacks.current).isEqualTo(LookKey()) }
     }
 
     @Test fun `a notification opens its screen and back leads to the first tab`() {
         val open = Intent(app, DiaryActivity::class.java).putExtra(DiaryActivity.OPEN, app.graph.stacks.write(LookKey()))
         ActivityScenario.launch<DiaryActivity>(open).use { s ->
             wait("Continue"); compose.onNodeWithText("Continue").performClick(); compose.waitUntil(5_000) { compose.runOnIdle { app.graph.stacks.gated == null } }
-            assertThat(app.graph.stacks.current).isEqualTo(LookKey()); s.onActivity { it.onBackPressedDispatcher.onBackPressed() }; wait("How it looks"); assertThat(app.graph.stacks.current).isEqualTo(SettingsKey)
+            assertThat(app.graph.stacks.current).isEqualTo(LookKey()); s.onActivity { it.onBackPressedDispatcher.onBackPressed() }; wait("What happened today?"); assertThat(app.graph.stacks.current).isEqualTo(JournalKey)
         }
     }
 
     @Test fun `an entry is dressed, deleted and brought back over the real screens`() {
         ActivityScenario.launch(DiaryActivity::class.java).use { s ->
-            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("Theme"); compose.runOnIdle { app.graph.stacks.goTo(EditorKey()) }; wait("Save")
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); compose.onNodeWithText("Settings").performClick(); wait("Theme"); compose.runOnIdle { app.graph.stacks.goTo(EditorKey()) }; wait("Save")
             fun type(text: String) = s.onActivity { a -> field(a.window.decorView)!!.append(text) }
             type("ден"); compose.onNodeWithContentDescription("More").performClick(); wait("Background"); compose.onNodeWithText("Background").performClick(); wait("Apply"); compose.onNodeWithContentDescription("Mint").performScrollTo().performClick(); compose.onNodeWithText("Apply").performClick(); wait("Save")
             type(" и още"); compose.onNodeWithText("Save").performClick(); wait("Theme"); compose.waitUntil(5_000) { found().singleOrNull()?.run { text to background } == ("ден и още" to "color:mint") }

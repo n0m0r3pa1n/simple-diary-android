@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toJavaLocalDate
@@ -21,12 +22,27 @@ import java.util.Locale
 /** "Sun, 13 Dec", and with the year when it is another one. */
 @Composable fun shortDayText(day: LocalDate, today: LocalDate): String = written(day, if (day.year == today.year) "EEEdMMM" else "EEEdMMMy")
 
+/** A day above its entries: "Yesterday", "Sunday, 13", "Saturday, 28 November", or with the year when it is another one. */
+@Composable fun pastDayText(day: LocalDate, today: LocalDate): String = when {
+    day == today -> stringResource(R.string.ui_today)
+    today.toEpochDays() - day.toEpochDays() == 1L -> stringResource(R.string.ui_yesterday)
+    day.year != today.year -> written(day, "EEEEdMMMMy")
+    day.month != today.month -> written(day, "EEEEdMMMM")
+    else -> written(day, "EEEEd")
+}
+
+/** The month in the middle of a sentence: "December", but "декември". */
+@Composable fun monthInText(day: LocalDate): String = written(day, "LLLL", first = false)
+
+/** "December", and with the year when it is another one. */
+@Composable fun monthText(day: LocalDate, today: LocalDate): String = written(day, if (day.year == today.year) "LLLL" else "LLLLy")
+
 /** "December 2026". */
 @Composable fun monthText(day: LocalDate): String = written(day, "LLLLy")
 
-@Composable private fun written(day: LocalDate, parts: String): String {
+@Composable private fun written(day: LocalDate, parts: String, first: Boolean = true): String {
     val locale = LocalConfiguration.current.locales[0]
-    return remember(day, parts, locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale).format(day.toJavaLocalDate()).replaceFirstChar { it.titlecase(locale) } }
+    return remember(day, parts, locale, first) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale).format(day.toJavaLocalDate()).let { if (first) it.replaceFirstChar { c -> c.titlecase(locale) } else it } }
 }
 
 /** "21:10" or "9:10 PM", as the phone is set. */
