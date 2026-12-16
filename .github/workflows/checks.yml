@@ -61,6 +61,8 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
+          cores: 4
+          ram-size: 4096M
           script: ./gradlew connectedDebugAndroidTest --continue && e2e/run.sh
       - uses: actions/upload-artifact@v7
         if: failure()

@@ -41,6 +41,8 @@ class BackStacksTest {
     @Test fun `an address can be written and read`() { assertThat(nav.read(nav.write(Entry(4)))).isEqualTo(Entry(4)); assertThat(nav.read("{}")).isNull(); assertThat(nav.read("""{"name":"gone","value":{}}""")).isNull() }
     @Test fun `a gate stands in front of everything`() { nav.hold(Entry(0)); assertThat(nav.current).isEqualTo(Entry(0)); assertThat(nav.canGoBack).isFalse(); nav.release(); assertThat(nav.current).isEqualTo(Home) }
 
+    @Test fun `behind a gate there is a way forward and back, but not past it`() { nav.hold(Entry(0)); nav.goTo(Pick(1)); assertThat(nav.current).isEqualTo(Pick(1)); nav.hold(Entry(0)); assertThat(nav.current).isEqualTo(Pick(1)); nav.back(); nav.back(); assertThat(nav.current).isEqualTo(Entry(0)); nav.goTo(Pick(1)); nav.release(); assertThat(nav.current).isEqualTo(Home) }
+    @Test fun `what comes from outside waits behind the gate`() { nav.hold(Entry(0)); nav.openFromOutside(Entry(7)); assertThat(nav.current).isEqualTo(Entry(0)); nav.release(); assertThat(nav.current).isEqualTo(Entry(7)) }
     @Test fun `a forgotten or doubled screen is a mistake we hear about`() {
         assertThrows(IllegalArgumentException::class.java) { nav.goTo(Nowhere) }
         assertThrows(IllegalArgumentException::class.java) { BackStacks(testTabs, testScreens + screen<Home> {}) }

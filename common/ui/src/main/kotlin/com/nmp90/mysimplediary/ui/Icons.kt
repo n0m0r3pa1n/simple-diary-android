@@ -22,6 +22,9 @@ object DiaryIcons {
     val Insights by icon("M4 20h16M4 16l5-5 4 3 7-7")
     val Settings by icon("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4")
     val Palette by icon("M12 3a9 9 0 0 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.4-2.800 1.900-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11h.01M10 7h.01M15 7h.01")
+    val Close by icon("M6 6l12 12M18 6L6 18")
+    val Lock by icon("M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3")
+    val Letter by icon("M5 19L12 5l7 14M7.5 14h9")
     val Home by icon("M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6")
 
     private fun icon(path: String, mirror: Boolean = false) = lazy {

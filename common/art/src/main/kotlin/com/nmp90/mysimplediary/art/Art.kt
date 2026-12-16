@@ -42,10 +42,13 @@ enum class Scene(internal val id: String, internal val nook: Boolean = false) {
     Artwork(remember(shelf, character, level, tint) { shelf.face(character, level, tint) }, modifier.size(size), description)
 }
 
+/** How near one stands: the whole land, the house with what is around it, or the house alone for small pictures. */
+enum class HouseView(internal val part: androidx.compose.ui.geometry.Rect?) { Wide(null), Near(androidx.compose.ui.geometry.Rect(40f, 0f, 390f, 236f)), Close(androidx.compose.ui.geometry.Rect(190f, 24f, 390f, 224f)) }
+
 /** The house where the person put it. After dark its windows are lit. */
-@Composable fun HouseAt(place: Place, modifier: Modifier = Modifier, look: DiaryLook = Diary.look, description: String? = null) {
+@Composable fun HouseAt(place: Place, modifier: Modifier = Modifier, look: DiaryLook = Diary.look, view: HouseView = HouseView.Wide, description: String? = null) {
     val shelf = ArtShelf.of(LocalContext.current)
-    Artwork(remember(shelf, place, look.palette, look.dark) { shelf.place(place, look.dark, look.palette == Palette.Rose) }, modifier, description)
+    Artwork(remember(shelf, place, look.palette, look.dark, view) { shelf.place(place, look.dark, look.palette == Palette.Rose).let { d -> view.part?.let { d.part(it.left, it.top, it.width, it.height) } ?: d } }, modifier, description)
 }
 
 /** A corner of the house behind a screen, in the colors of the look. It says nothing that the screen does not, so it has no description. */

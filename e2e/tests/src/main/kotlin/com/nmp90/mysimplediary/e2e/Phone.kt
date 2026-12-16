@@ -19,7 +19,7 @@ class Phone : TestWatcher() {
     val device: UiDevice = UiDevice.getInstance(ins)
     fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); language("en-US") }
+    override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); shell("settings put global hide_error_dialogs 1"); language("en-US") }
     override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); shell("uiautomator dump $at.xml") }
 
     /** A phone that has never had the app. */
@@ -28,7 +28,10 @@ class Phone : TestWatcher() {
     fun open() {
         val entry = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP").lines().last()
         val said = shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $entry")
-        check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said" }
+        if (device.wait(Until.hasObject(By.pkg(APP).depth(0)), 15_000)) return
+        // A slow machine may put "System UI isn't responding" in front. That is about the phone and not about the app.
+        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS"); device.findObject(By.text("Wait"))?.click(); shell("am start -n $entry")
+        check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), 30_000)) { "the app did not open: $said\nin front: ${shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it || "mFocusedApp" in it }}\non the screen: ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
     }
     /** The battery dies, or the person is impatient. */
     fun openAndStopAfter(millis: Long) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity"); android.os.SystemClock.sleep(millis); stop() }
@@ -46,6 +49,8 @@ class Phone : TestWatcher() {
     fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
     fun sees(text: String): Boolean = device.hasObject(By.text(text))
     fun press(text: String) { see(text).click(); device.waitForIdle() }
+    /** A picture or an icon, by what it is called for those who do not see it. */
+    fun pressPicture(name: String) { (device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\"")).click(); device.waitForIdle() }
     fun back() { device.pressBack(); device.waitForIdle() }
 
     /** Waits, and looks further down the page when there is more. */

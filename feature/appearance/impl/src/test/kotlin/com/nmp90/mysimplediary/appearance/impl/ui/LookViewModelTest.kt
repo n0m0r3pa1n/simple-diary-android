@@ -3,6 +3,7 @@ package com.nmp90.mysimplediary.appearance.impl.ui
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.appearance.api.FakeAppearance
+import com.nmp90.mysimplediary.appearance.api.FakeHouse
 import com.nmp90.mysimplediary.appearance.api.domain.Look
 import com.nmp90.mysimplediary.appearance.api.domain.LookMode
 import com.nmp90.mysimplediary.appearance.api.domain.LookPalette
@@ -17,7 +18,7 @@ import org.junit.Test
 class LookViewModelTest {
     @get:Rule val main = MainDispatcherRule()
     private val appearance = FakeAppearance(chosen = false)
-    private val model by lazy { LookViewModel(appearance) }
+    private val model by lazy { LookViewModel(appearance, FakeHouse()) }
 
     @Test fun `each choice changes only its own part`() = runTest {
         model.look.test {

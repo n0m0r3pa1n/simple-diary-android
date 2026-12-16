@@ -1,0 +1,8 @@
+<resources>
+    <string name="plus_title">Част от Diary Plus</string>
+    <string name="plus_place">Тихите хълмове са безплатни. Другите места ще дойдат с Plus.</string>
+    <string name="plus_background">Всички цветове и шест картинки са безплатни. Другите картинки ще дойдат с Plus.</string>
+    <string name="plus_font">Nunito, Literata и Caveat са безплатни. Другите шрифтове ще дойдат с Plus.</string>
+    <string name="plus_soon">Plus още не е отворен. Писането, четенето и търсенето в дневника остават безплатни завинаги.</string>
+    <string name="plus_close">Добре</string>
+</resources>

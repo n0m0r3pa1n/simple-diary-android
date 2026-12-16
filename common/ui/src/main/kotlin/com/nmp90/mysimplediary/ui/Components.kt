@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -65,17 +66,19 @@ import com.nmp90.mysimplediary.base.Words
     }
 }
 
-/** A few words of which one is chosen. Stacks when the letters are large. */
-@Composable fun <T> ChoiceBar(options: List<T>, chosen: T, onChoose: (T) -> Unit, modifier: Modifier = Modifier, label: @Composable (T) -> String) =
+/** A few words of which one is chosen. With large letters many of them stand in two rows, so that no word is cut. */
+@Composable fun <T> ChoiceBar(options: List<T>, chosen: T, onChoose: (T) -> Unit, modifier: Modifier = Modifier, label: @Composable (T) -> String) {
+    val perRow = if (LocalDensity.current.fontScale > 1.3f && options.size > 3) 2 else options.size
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(26.dp), MaterialTheme.colorScheme.surfaceContainerLowest) {
-        Row(Modifier.padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
-            for (o in options) {
-                val on = o == chosen
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent).selectable(on, role = Role.RadioButton) { onChoose(o) }.heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 10.dp), Alignment.Center) {
-                    Text(label(o), color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-                }
-            }
+        Column(Modifier.padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
+            for (row in options.chunked(perRow)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) { for (o in row) Choice(o == chosen, label(o), { onChoose(o) }, Modifier.weight(1f)) }
         }
+    }
+}
+
+@Composable private fun Choice(on: Boolean, label: String, onPick: () -> Unit, modifier: Modifier) =
+    Box(modifier.clip(RoundedCornerShape(22.dp)).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent).selectable(on, role = Role.RadioButton, onClick = onPick).heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 10.dp), Alignment.Center) {
+        Text(label, color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
     }
 
 /** The dot before a choice. The whole choice is pressed, not the dot. */

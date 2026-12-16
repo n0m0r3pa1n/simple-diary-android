@@ -21,6 +21,7 @@ import org.xmlpull.v1.XmlPullParser
 
 internal class Drawing(val left: Float, val top: Float, val width: Float, val height: Float, private val parts: List<Part>) {
     fun draw(on: DrawScope) = parts.forEach { it.draw(on) }
+    fun part(left: Float, top: Float, width: Float, height: Float) = Drawing(left, top, width, height, parts)
 }
 
 internal sealed interface Part { fun draw(on: DrawScope) }

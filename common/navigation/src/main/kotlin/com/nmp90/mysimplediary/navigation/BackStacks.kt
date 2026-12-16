@@ -24,7 +24,7 @@ class BackStacks(tabs: Collection<Tab>, screens: Collection<Screen<*>>) : Naviga
     var tab: NavKey by mutableStateOf(first); private set
 
     /** True while the person must finish something first, such as choosing a look the first time. */
-    private var gate: NavKey? by mutableStateOf(null)
+    private val gate = mutableStateListOf<NavKey>()
 
     init {
         val twice = screens.groupBy(Screen<*>::key).filterValues { it.size > 1 }.keys
@@ -36,27 +36,30 @@ class BackStacks(tabs: Collection<Tab>, screens: Collection<Screen<*>>) : Naviga
 
     /** The tabs whose entries are on screen or under it, the first one lowest. */
     val inUse: List<NavKey> get() = if (tab == first) listOf(first) else listOf(first, tab)
-    val current: NavKey get() = gate ?: stacks.getValue(tab).last()
-    val gated: NavKey? get() = gate
-    val canGoBack: Boolean get() = gate == null && (tab != first || stacks.getValue(tab).size > 1)
+    val current: NavKey get() = gate.lastOrNull() ?: stacks.getValue(tab).last()
+    /** The first screen of the gate, or null when the way is open. */
+    val gated: NavKey? get() = gate.firstOrNull()
+    val gateStack: List<NavKey> get() = gate
+    val canGoBack: Boolean get() = if (gate.isEmpty()) tab != first || stacks.getValue(tab).size > 1 else gate.size > 1
 
     override fun goTo(key: NavKey) {
-        if (key in stacks) return openTab(key)
+        if (gate.isEmpty() && key in stacks) return openTab(key)
         require(key::class in screens) { "no screen for $key" }
+        if (gate.isNotEmpty()) { if (gate.last() != key) gate.add(key); return }
         // A second tap on the same button must not open the screen twice.
         if (stacks.getValue(tab).last() != key) stacks.getValue(tab).add(key)
     }
 
-    override fun back() { val stack = stacks.getValue(tab); if (stack.size > 1) stack.removeAt(stack.lastIndex) else tab = first }
+    override fun back() { if (gate.isNotEmpty()) { if (gate.size > 1) gate.removeAt(gate.lastIndex); return }; val stack = stacks.getValue(tab); if (stack.size > 1) stack.removeAt(stack.lastIndex) else tab = first }
 
     /** Opens the tab where it was left. Pressing the open tab again goes to its beginning. */
     override fun openTab(key: NavKey) { require(key in stacks); if (key == tab) stacks.getValue(key).let { while (it.size > 1) it.removeAt(it.lastIndex) } else tab = key }
 
     /** From a notification or the widget: back leads to the first tab and not out of the app. */
-    fun openFromOutside(key: NavKey) { tab = first; stacks.getValue(first).let { while (it.size > 1) it.removeAt(it.lastIndex) }; goTo(key) }
+    fun openFromOutside(key: NavKey) { tab = first; val stack = stacks.getValue(first); while (stack.size > 1) stack.removeAt(stack.lastIndex); if (key in stacks) tab = key else { require(key::class in screens) { "no screen for $key" }; stack.add(key) } }
 
-    fun hold(key: NavKey) { require(key::class in screens); gate = key }
-    fun release() { gate = null }
+    fun hold(key: NavKey) { require(key::class in screens); if (gate.firstOrNull() != key) { gate.clear(); gate.add(key) } }
+    fun release() { gate.clear() }
 
     fun save(): String = Json.encodeToString(Saved.serializer(), Saved(tabs.indexOfFirst { it.key == tab }, tabs.map { t -> stacks.getValue(t.key).drop(1).map { Saved.Key(name(it), encode(it)) } }))
 

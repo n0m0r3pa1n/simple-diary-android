@@ -45,10 +45,9 @@ import com.nmp90.mysimplediary.ui.text
     val provider = { key: NavKey -> entryOf(stacks.screens.getValue(key::class), key) }
     Column(modifier) {
         Box(Modifier.weight(1f)) {
-            val gate = stacks.gated
             // Every tab keeps its entries while it is out of sight, so its scroll and its view models are still there on return.
             val byTab = stacks.tabs.associate { it.key to rememberDecoratedNavEntries(stacks.stackOf(it.key), listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()), provider) }
-            if (gate != null) NavDisplay(listOf(gate), entryProvider = provider, onBack = {})
+            if (stacks.gated != null) NavDisplay(stacks.gateStack, entryProvider = provider, sceneStrategies = listOf(SheetStrategy()), onBack = stacks::back)
             else NavDisplay(stacks.inUse.flatMap(byTab::getValue), sceneStrategies = listOf(SheetStrategy()), onBack = stacks::back)
         }
         if (stacks.gated == null && stacks.tabs.size > 1 && stacks.tabs.any { it.key == stacks.current }) TabBar(stacks.tabs, stacks.tab, stacks::openTab)

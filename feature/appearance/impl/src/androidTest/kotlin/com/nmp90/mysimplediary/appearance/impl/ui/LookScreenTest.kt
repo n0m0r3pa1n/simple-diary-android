@@ -17,9 +17,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.appearance.api.FakeAppearance
+import com.nmp90.mysimplediary.appearance.api.FakeHouse
 import com.nmp90.mysimplediary.appearance.api.domain.Look
 import com.nmp90.mysimplediary.appearance.api.domain.LookMode
 import com.nmp90.mysimplediary.appearance.api.domain.LookPalette
+import com.nmp90.mysimplediary.art.Place
 import com.nmp90.mysimplediary.ui.DiaryLook
 import com.nmp90.mysimplediary.uitesting.Dressed
 import com.nmp90.mysimplediary.uitesting.View
@@ -33,7 +35,7 @@ class LookScreenTest {
     private var went = ArrayList<String>()
 
     private fun show(first: Boolean = true, wallpaper: Boolean = true, view: View = View("sage")) = compose.setContent {
-        Dressed(view) { LookScreen(look, first, wallpaper, LookActions({ look = look.copy(palette = it, wallpaper = false) }, { look = look.copy(mode = it) }, { look = look.copy(wallpaper = it) }, { went += "continue" }, { went += "back" })) }
+        Dressed(view) { LookScreen(look, Place.Hills, first, wallpaper, LookActions({ look = look.copy(palette = it, wallpaper = false) }, { look = look.copy(mode = it) }, { look = look.copy(wallpaper = it) }, { went += "continue" }, { went += "back" }, { went += "place" })) }
     }
     private fun press(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
 
@@ -46,9 +48,10 @@ class LookScreenTest {
     @Test fun canBeReadAndPressedByEveryone() { show(view = View("bg", DiaryLook(dark = true), "bg", 2f)); compose.checkAccessible(); compose.onNodeWithText("Продължи").performClick(); assertThat(went).containsExactly("continue"); press("Роза").assertIsSelected() }
 
     @Test fun theRealViewModelKeepsTheChoice() {
-        val appearance = FakeAppearance(); val model = LookViewModel(appearance)
-        compose.setContent { Dressed { LookRoute(true, { went += "back" }, model) } }
+        val appearance = FakeAppearance(); val model = LookViewModel(appearance, FakeHouse())
+        compose.setContent { Dressed { LookRoute(true, { went += "back" }, { went += "place" }, model) } }
         press("Rose").assertIsSelected(); press("Dark").assertIsSelected(); compose.onNodeWithText("Continue").performClick()
         compose.runOnIdle { assertThat(appearance.look.value).isEqualTo(Look(LookPalette.Rose, LookMode.Dark)); assertThat(appearance.chosen.value).isTrue() }
     }
+    @Test fun theHouseCanBeMovedFromHere() { show(); press("Where your house is"); assertThat(went).containsExactly("place") }
 }
