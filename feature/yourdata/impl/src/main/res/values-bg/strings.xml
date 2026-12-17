@@ -72,4 +72,6 @@
     <string name="privacy_take_more">Твоите данни, Експорт: като обикновени файлове, безплатно, винаги.</string>
     <string name="privacy_delete">Изтрий всичко</string>
     <string name="privacy_delete_more">Изтритите записи изчезват завинаги след 30 дни. Ако махнеш приложението, целият дневник се маха от телефона. Копията в Drive се изтриват от страницата на копието.</string>
+    <string name="privacy_ai">Изтеглянето на AI за телефона</string>
+    <string name="privacy_ai_more">Само ако го включиш. Изтегля се от huggingface.co, който вижда интернет адреса ти, както всеки сайт. След това AI чете записите ти на телефона и не изпраща нищо.</string>
 </resources>

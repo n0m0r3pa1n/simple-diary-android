@@ -12,6 +12,8 @@ android {
     // Both languages are always on the phone, because the person may choose one that is not the system's.
     bundle.language.enableSplit = false
     signingConfigs.create("e2e") { storeFile = rootProject.file("e2e/fixtures/e2e-tests-only.keystore"); storePassword = "e2e-tests-only"; keyAlias = "e2e"; keyPassword = "e2e-tests-only" }
+    // The models do not run on phones with 32 bits, so their library only takes room there.
+    packaging.jniLibs.excludes += listOf("lib/armeabi-v7a/libLiteRt*.so", "lib/armeabi-v7a/liblitert*.so")
     flavorDimensions += "world"
     productFlavors {
         create("play") { dimension = "world" }

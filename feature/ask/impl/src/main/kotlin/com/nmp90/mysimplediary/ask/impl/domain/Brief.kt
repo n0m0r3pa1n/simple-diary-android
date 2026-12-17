@@ -6,12 +6,8 @@ import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.tracking.api.domain.Trackers
 import kotlinx.datetime.LocalDate
 
-/** What the model is given to read. In English, like the model itself; the words were tried in docs/REDESIGN.md, part 14. */
+/** What the model is given to read. In English, like the model itself; the words were tried in docs/REDESIGN.md, part 14. The rules it keeps to stand beside the model, in the feature ai. */
 object Brief {
-    const val RULES = "You help a person remember what they wrote in their private diary. You speak warmly and simply, to \"you\".\nRules:\n" +
-        "- Use only the entries and numbers you are given. Never add events, people, reasons or feelings that are not in them.\n- If the answer is not in the entries, say it plainly: \"I can't find this in your entries.\"\n" +
-        "- The entries were written by the person you answer. \"I\" in an entry is \"you\" in your answer.\n- Give no advice and no diagnosis.\n- No lists, no titles, no emoji. At most 4 sentences."
-
     fun numbers(r: Review): String = "${r.entries} entries with ${r.words} words" + if (r.marked > 0) ", ${r.good} of the ${r.marked} days with a mood were good or great." else "."
 
     private val FEELING = listOf("awful", "bad", "okay", "good", "great")

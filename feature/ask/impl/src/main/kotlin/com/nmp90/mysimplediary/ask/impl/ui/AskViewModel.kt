@@ -65,7 +65,7 @@ class AskViewModel(@Assisted private val key: AskKey, private val asking: Asking
             // Without entries the model is not asked, because it would make something up. The last time of a feeling is known from the numbers alone.
             if (entries.isEmpty() || answer.kind == Kind.LastTime || !teller.ready.first()) return@launch
             change(answer.copy(step = Step.Writing)); var whole = false
-            teller.tell(Brief.RULES, Brief.facts(ground.entries, ground.review?.let(Brief::numbers), text)).collect { whole = it.whole; change(answer.copy(step = if (it.whole) Step.Done else Step.Writing, said = it.text)) }
+            teller.tell(Brief.facts(ground.entries, ground.review?.let(Brief::numbers), text)).collect { whole = it.whole; change(answer.copy(step = if (it.whole) Step.Done else Step.Writing, said = it.text)) }
             if (!whole) _state.value.answer?.let { change(it.copy(step = Step.Interrupted)) }
         }
     }

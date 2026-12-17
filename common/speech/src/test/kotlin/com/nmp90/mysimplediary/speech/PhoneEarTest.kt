@@ -46,5 +46,8 @@ class PhoneEarTest {
         s.triggerOnPartialResults(say("слязох")); s.triggerOnRmsChanged(4f); s.triggerOnPartialResults(say(" ")); s.triggerOnResults(say("слязох пеша")); idle(); assertThat(heard).containsExactly(Heard.Maybe("слязох"), Heard.Loud(.5f), Heard.Surely("слязох пеша"), Heard.Ended(Why.Silence)).inOrder(); assertThat(job.isCompleted).isTrue()
     }
     @Test fun `an error ends it with its reason`() { withService(); val heard = ArrayList<Heard>(); CoroutineScope(Dispatchers.Main).launch { ear.listen("bg-BG").collect { heard += it } }; idle(); shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnError(SpeechRecognizer.ERROR_NETWORK); idle(); assertThat(heard).containsExactly(Heard.Ended(Why.NoConnection)) }
+    @Test fun `a service that never answers is not talked to for long`() { withService(); val heard = ArrayList<Heard>(); fun listen() = CoroutineScope(Dispatchers.Main).launch { ear.listen("bg-BG").collect { heard += it } }
+        listen(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9)); assertThat(heard).containsExactly(Heard.Ended(Why.Broken)); heard.clear()
+        listen(); idle(); shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnReadyForSpeech(Bundle()); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30)); assertThat(heard).isEmpty() }
     @Test fun `errors and languages`() { assertThat(listOf(7, 6, 1, 2, 4, 9, 3, 8).map(PhoneEar::why)).containsExactly(Why.Silence, Why.Silence, Why.NoConnection, Why.NoConnection, Why.NoConnection, Why.NotAllowed, Why.Broken, Why.Broken).inOrder(); assertThat(PhoneEar.same("bg", "bg-BG")).isTrue(); assertThat(PhoneEar.same("en-GB", "en-US")).isFalse(); assertThat(PhoneEar.same("ru-RU", "bg-BG")).isFalse() }
 }

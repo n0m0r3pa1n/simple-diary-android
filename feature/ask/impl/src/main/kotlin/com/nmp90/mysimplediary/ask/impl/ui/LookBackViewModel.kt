@@ -56,7 +56,7 @@ class LookBackViewModel(private val reviews: Reviews, private val notes: NotesRe
     /** The numbers are there at once, and the model writes over them when it is ready. Going to other days stops it. */
     val state: StateFlow<LookBackState?> = combine(counted, teller.ready) { c, ready -> c to ready }.transformLatest { (c, ready) ->
         val (plain, entries) = c; emit(plain); val r = plain.review; if (!ready || r == null || entries.isEmpty()) return@transformLatest
-        var whole = false; teller.tell(Brief.RULES, Brief.facts(entries, Brief.numbers(r), story(plain.period.span))).collect { whole = it.whole; emit(plain.copy(said = it.text, writing = !it.whole)) }
+        var whole = false; teller.tell(Brief.facts(entries, Brief.numbers(r), story(plain.period.span))).collect { whole = it.whole; emit(plain.copy(said = it.text, writing = !it.whole)) }
         // What was cut in the middle is worse than the numbers.
         if (!whole) emit(plain)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

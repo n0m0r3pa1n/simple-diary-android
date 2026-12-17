@@ -12,10 +12,12 @@ import android.speech.SpeechRecognizer
 import android.annotation.TargetApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -43,15 +45,17 @@ class PhoneEar(private val context: Context) : Ear {
     override fun listen(language: String): Flow<Heard> = callbackFlow {
         val where = hears(language); if (where == Hearing.Nowhere) { trySend(Heard.Ended(Heard.Why.Broken)); close(); return@callbackFlow }
         val recognizer = if (where == Hearing.OnPhone && Build.VERSION.SDK_INT >= 31) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)
+        // Some services never answer at all, and nobody should go on talking to them.
+        val late = launch { delay(ANSWERS_IN); trySend(Heard.Ended(Heard.Why.Broken)); close() }
         fun first(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
         recognizer.setRecognitionListener(object : RecognitionListener {
-            override fun onPartialResults(results: Bundle?) { first(results).let { if (it.isNotEmpty()) trySend(Heard.Maybe(it)) } }
+            override fun onPartialResults(results: Bundle?) { late.cancel(); first(results).let { if (it.isNotEmpty()) trySend(Heard.Maybe(it)) } }
             override fun onResults(results: Bundle?) { first(results).let { if (it.isNotEmpty()) trySend(Heard.Surely(it)) }; trySend(Heard.Ended(Heard.Why.Silence)); close() }
             override fun onError(error: Int) { trySend(Heard.Ended(why(error))); close() }
             // Services give decibels, usually from -2 for a quiet room to 10 for a voice nearby.
             override fun onRmsChanged(db: Float) { trySend(Heard.Loud(((db + 2) / 12).coerceIn(0f, 1f))) }
-            override fun onReadyForSpeech(params: Bundle?) = Unit
-            override fun onBeginningOfSpeech() = Unit
+            override fun onReadyForSpeech(params: Bundle?) = late.cancel()
+            override fun onBeginningOfSpeech() = late.cancel()
             override fun onBufferReceived(buffer: ByteArray?) = Unit
             override fun onEndOfSpeech() = Unit
             override fun onEvent(type: Int, params: Bundle?) = Unit
@@ -66,7 +70,7 @@ class PhoneEar(private val context: Context) : Ear {
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> Heard.Why.NotAllowed
             else -> Heard.Why.Broken
         }
-        private const val SERVER_GONE = 11
+        private const val SERVER_GONE = 11; private const val ANSWERS_IN = 8_000L
         /** "bg" and "bg-BG" are the same here. */
         fun same(a: String, b: String): Boolean { val x = Locale.forLanguageTag(a); val y = Locale.forLanguageTag(b); return x.language == y.language && (x.country.isEmpty() || y.country.isEmpty() || x.country == y.country) }
     }

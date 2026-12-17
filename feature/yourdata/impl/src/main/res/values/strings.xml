@@ -72,4 +72,6 @@
     <string name="privacy_take_more">Your data, Export: as plain files, free, always.</string>
     <string name="privacy_delete">Delete everything</string>
     <string name="privacy_delete_more">Deleted entries go for good after 30 days. Removing the app removes the whole diary from the phone. The copies in Drive are deleted from the page of the backup.</string>
+    <string name="privacy_ai">Downloading AI for your phone</string>
+    <string name="privacy_ai_more">Only if you turn it on. It is downloaded from huggingface.co, which sees your internet address, as any site does. After that AI reads your entries on the phone and sends nothing.</string>
 </resources>

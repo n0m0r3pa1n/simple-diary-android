@@ -40,9 +40,9 @@ import kotlin.time.Duration.Companion.seconds
 class ModelMeaning(private val helpers: Helpers, shelf: Shelf, catalogue: Catalogue, engines: Engines, private val diary: WholeDiary, private val read: ReadEntries, private val sight: InSight, private val phone: PhoneFacts, private val on: DiaryDispatchers, scope: CoroutineScope) : Meaning, StillToRead, StartTask {
     private val reader = Awake(scope) { engines.reader(shelf.file(catalogue.of(Helper.Meaning))) }
     override val ready: Flow<Boolean> = helpers.state(Helper.Meaning).map { it == HelperState.On }.distinctUntilChanged()
-    override val left = MutableStateFlow(0)
+    override val left = MutableStateFlow(0); override val caughtUp = MutableStateFlow(0)
 
-    override suspend fun run() = combine(helpers.state(Helper.Meaning), sight.screens.map { it > 0 }) { s, seen -> s to seen }.distinctUntilChanged().collectLatest { (state, seen) -> when {
+    override suspend fun run() = combine(helpers.state(Helper.Meaning), sight.seen) { s, seen -> s to seen }.distinctUntilChanged().collectLatest { (state, seen) -> when {
         state == HelperState.On && seen -> diary.all.collectLatest { keepUp(it) }
         // Its numbers are of no use without it.
         state is HelperState.Off -> { reader.sleep(); left.value = 0; if (read.stamps().isNotEmpty()) read.clear() }
@@ -51,7 +51,7 @@ class ModelMeaning(private val helpers: Helpers, shelf: Shelf, catalogue: Catalo
 
     internal suspend fun keepUp(notes: List<Note>) = withContext(on.work) {
         val known = read.stamps(); val stamps = notes.associate { it.id to Closeness.stamp(it.text) }; (known.keys - stamps.keys).let { if (it.isNotEmpty()) read.remove(it) }
-        val new = notes.filter { known[it.id] != stamps[it.id] }.sortedByDescending { it.day }; left.value = new.size; if (new.isEmpty()) return@withContext
+        val new = notes.filter { known[it.id] != stamps[it.id] }.sortedByDescending { it.day }; left.value = new.size; if (new.isEmpty()) { caughtUp.value++; return@withContext }
         // While somebody writes, the entry changes with each letter.
         delay(2.seconds)
         for (n in new) {
@@ -59,6 +59,7 @@ class ModelMeaning(private val helpers: Helpers, shelf: Shelf, catalogue: Catalo
             val texts = Closeness.texts(n); val vectors = if (texts.isEmpty()) emptyList() else reader.use { r -> texts.map { Closeness.small(r.read(it)) } } ?: return@withContext
             read.put(n.id, Read(stamps.getValue(n.id), vectors)); left.value--
         }
+        caughtUp.value++
     }
 
     override suspend fun near(question: String, among: Set<Long>?, most: Int): List<Near> {

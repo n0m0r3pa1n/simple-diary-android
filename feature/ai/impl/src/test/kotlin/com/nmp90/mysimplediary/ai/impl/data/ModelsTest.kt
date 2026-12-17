@@ -1,6 +1,5 @@
 package com.nmp90.mysimplediary.ai.impl.data
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -37,6 +36,7 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
@@ -53,7 +53,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -93,27 +92,27 @@ class ModelsTest {
     @Test fun `it is stopped`() = runBlocking<Unit> { helpers.bring(Helper.Meaning); helpers.stop(Helper.Meaning); assertThat(now()).isEqualTo(HelperState.Off()); assertThat(work()!!.state).isEqualTo(WorkInfo.State.CANCELLED) }
     @Test fun `nothing is brought to a phone that cannot use it`() = runBlocking<Unit> { val small = StoredHelpers(shelf, catalogue, preferences, FakePhone(memory = 2_000_000_000), courier); small.bring(Helper.Meaning); assertThat(work()).isNull(); assertThat(small.state(Helper.Meaning).first()).isEqualTo(HelperState.Unfit(HelperState.Why.Phone)); assertThat(StoredHelpers(shelf, catalogue, preferences, FakePhone(language = "bg"), courier).state(Helper.Answers).first()).isEqualTo(HelperState.Unfit(HelperState.Why.Language)) }
 
-    private val seen = FakeHelpers(HelperState.On, HelperState.On); private val notes = FakeNotes(); private val models = TestModels(mapOf("телефона" to .9f, "супа" to .75f, "снощи" to .3f))
+    private val all = FakeHelpers(HelperState.On, HelperState.On); private val notes = FakeNotes(); private val seen = MutableStateFlow(false); private val models = TestModels(mapOf("телефона" to .9f, "супа" to .75f, "снощи" to .3f))
     private fun model(test: suspend TestScope.(ModelMeaning, FileOfReadEntries, InSight) -> Unit) { val d = StandardTestDispatcher(); runTest(d) {
-        val on = DiaryDispatchers(d, d); val read = FileOfReadEntries(context, on); val sight = InSight(context); val m = ModelMeaning(seen, shelf, catalogue, models, FakeWholeDiary(notes), read, sight, phone, on, backgroundScope); backgroundScope.launch { m.run() }; runCurrent(); test(m, read, sight)
+        val on = DiaryDispatchers(d, d); val read = FileOfReadEntries(context, on); val sight = InSight(seen); val m = ModelMeaning(all, shelf, catalogue, models, FakeWholeDiary(notes), read, sight, phone, on, backgroundScope); backgroundScope.launch { m.run() }; runCurrent(); test(m, read, sight)
     } }
     private suspend fun write(text: String, id: Long? = null) = notes.save(NoteDraft(id, text = text))!!
 
     @Test fun `entries are read while the diary is open, once, and found by meaning`() = model { m, read, _ ->
-        val a = write("пак гледах телефона"); val b = write("супа с Ана"); val c = write("снощи"); advanceTimeBy(10_000); assertThat(models.read).isEmpty(); val screen = Robolectric.buildActivity(Activity::class.java).setup(); advanceTimeBy(10_000); assertThat(m.left.value).isEqualTo(0); assertThat(models.read).hasSize(3); assertThat(read.stamps().keys).containsExactly(a, b, c)
+        val a = write("пак гледах телефона"); val b = write("супа с Ана"); val c = write("снощи"); advanceTimeBy(10_000); assertThat(models.read).isEmpty(); seen.value = true; advanceTimeBy(10_000); assertThat(m.left.value).isEqualTo(0); assertThat(m.caughtUp.value).isEqualTo(1); assertThat(models.read).hasSize(3); assertThat(read.stamps().keys).containsExactly(a, b, c)
         assertThat(m.near("притеснения").map { it.note }).containsExactly(a); assertThat(m.near("притеснения", setOf(b)).map { it.note }).containsExactly(b); assertThat(m.near("  ")).isEmpty()
         write("супа с Ана и Иван", b); advanceTimeBy(10_000); assertThat(models.read.count { "Иван" in it }).isEqualTo(1); notes.all.value = notes.all.value.filter { it.id != a }; runCurrent(); assertThat(m.near("притеснения").map { it.note }).containsExactly(b)
         // Nobody needs it any more, so it gives its memory back, and what was read stays.
-        screen.pause().stop(); runCurrent(); assertThat(models.closed).isEqualTo(models.started); assertThat(read.stamps()).hasSize(2)
+        seen.value = false; runCurrent(); assertThat(models.closed).isEqualTo(models.started); assertThat(read.stamps()).hasSize(2)
     }
-    @Test fun `without it nothing is found and nothing is kept`() = model { m, read, _ -> read.put(1, Read(5, listOf(byteArrayOf(1, 2), byteArrayOf(3, 4)))); read.put(2, Read(6, emptyList())); FileOfReadEntries(context, DiaryDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined)).all().let { assertThat(it.getValue(1).vectors.map { v -> v.toList() }).containsExactly(listOf<Byte>(1, 2), listOf<Byte>(3, 4)).inOrder(); assertThat(it.getValue(2).vectors).isEmpty() }; seen.states.getValue(Helper.Meaning).value = HelperState.Off(); runCurrent(); assertThat(read.stamps()).isEmpty(); assertThat(m.near("а")).isEmpty() }
-    @Test fun `a hot phone rests and one that cannot start it goes on without`() = model { m, _, _ -> Robolectric.buildActivity(Activity::class.java).setup(); phone.hot = true; write("супа"); advanceTimeBy(20_000); assertThat(models.read).isEmpty(); phone.hot = false; advanceTimeBy(40_000); assertThat(models.read).hasSize(1); advanceTimeBy(60_000); models.works = false; write("телефона"); advanceTimeBy(10_000); assertThat(m.left.value).isEqualTo(1); assertThat(m.near("а")).isEmpty() }
+    @Test fun `without it nothing is found and nothing is kept`() = model { m, read, _ -> read.put(1, Read(5, listOf(byteArrayOf(1, 2), byteArrayOf(3, 4)))); read.put(2, Read(6, emptyList())); FileOfReadEntries(context, DiaryDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined)).all().let { assertThat(it.getValue(1).vectors.map { v -> v.toList() }).containsExactly(listOf<Byte>(1, 2), listOf<Byte>(3, 4)).inOrder(); assertThat(it.getValue(2).vectors).isEmpty() }; all.states.getValue(Helper.Meaning).value = HelperState.Off(); runCurrent(); assertThat(read.stamps()).isEmpty(); assertThat(m.near("а")).isEmpty() }
+    @Test fun `a hot phone rests and one that cannot start it goes on without`() = model { m, _, _ -> seen.value = true; phone.hot = true; write("супа"); advanceTimeBy(20_000); assertThat(models.read).isEmpty(); phone.hot = false; advanceTimeBy(40_000); assertThat(models.read).hasSize(1); advanceTimeBy(60_000); models.works = false; write("телефона"); advanceTimeBy(10_000); assertThat(m.left.value).isEqualTo(1); assertThat(m.near("а")).isEmpty() }
 
     @Test fun `it writes while it is seen and closes when nobody needs it`() = runTest {
-        val sight = InSight(context); val plus = FakePlus(true); val t = ModelTeller(seen, plus, shelf, catalogue, models, sight, phone, backgroundScope); backgroundScope.launch { t.run() }; val screen = Robolectric.buildActivity(Activity::class.java).setup(); runCurrent()
-        assertThat(t.tell("r", "facts").toList()).containsExactly(Told("Едно", false), Told("Едно две", false), Told("Едно две три.", false), Told("Едно две три.", true)).inOrder(); assertThat(models.given).containsExactly("facts"); assertThat(models.closed).isEqualTo(0); advanceTimeBy(50_000); assertThat(models.closed).isEqualTo(1)
-        models.between = { if (it == 2) screen.pause().stop() }; assertThat(t.tell("r", "f").toList().last()).isEqualTo(Told("Едно две", false)); runCurrent(); assertThat(models.closed).isEqualTo(2); models.between = {}
-        phone.hot = true; assertThat(t.tell("r", "f").toList()).isEmpty(); phone.hot = false; models.works = false; assertThat(t.tell("r", "f").toList()).isEmpty(); plus.active.value = false; assertThat(t.ready.first()).isFalse()
+        val sight = InSight(seen); val plus = FakePlus(true); val t = ModelTeller(all, plus, shelf, catalogue, models, sight, phone, backgroundScope); backgroundScope.launch { t.run() }; seen.value = true; runCurrent()
+        assertThat(t.tell("facts").toList()).containsExactly(Told("Едно", false), Told("Едно две", false), Told("Едно две три.", false), Told("Едно две три.", true)).inOrder(); assertThat(models.given).containsExactly("facts"); assertThat(models.closed).isEqualTo(0); advanceTimeBy(50_000); assertThat(models.closed).isEqualTo(1)
+        models.between = { if (it == 2) seen.value = false }; assertThat(t.tell("f").toList().last()).isEqualTo(Told("Едно две", false)); runCurrent(); assertThat(models.closed).isEqualTo(2); models.between = {}
+        phone.hot = true; assertThat(t.tell("f").toList()).isEmpty(); phone.hot = false; models.works = false; assertThat(t.tell("f").toList()).isEmpty(); plus.active.value = false; assertThat(t.ready.first()).isFalse()
     }
     @Test fun `this phone`() { ThisPhone(context).run { assertThat(language).isEqualTo("en"); assertThat(hot).isFalse(); assertThat(memory).isAtLeast(0); known } }
 }

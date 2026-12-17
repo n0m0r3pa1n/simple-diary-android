@@ -63,6 +63,8 @@ class SearchViewModelsTest {
         m.change { it.copy(words = "притесних") }; advanceTimeBy(1_000); assertThat(m.state.value.near).isEmpty(); assertThat(meaning.asked).isEmpty()
         meaning.ready.value = true; m.change { it.copy(words = "пр") }; advanceTimeBy(1_000); assertThat(meaning.asked).isEmpty(); m.change { it.copy(words = "притесни") }; advanceTimeBy(200); m.change { it.copy(words = "притесних") }; advanceTimeBy(1_000); assertThat(meaning.asked).containsExactly("притесних")
         m.state.value.run { assertThat(hits!!.map { it.id }).containsExactly(said); assertThat(near.map { listOf(it.id, it.title, it.snippet) }).containsExactly(listOf(meant, "Късно", "пак гледах телефона в леглото")) }
+        // While the search is open another entry was read, or one was deleted.
+        val late = write("не спах"); meaning.close += Near(late, .78); meaning.caughtUp.value++; runCurrent(); assertThat(m.state.value.near.map { it.id }).containsExactly(meant); advanceTimeBy(1_000); assertThat(m.state.value.near.map { it.id }).containsExactly(meant, late).inOrder()
         m.change { it.copy(tags = setOf("#other")) }; advanceTimeBy(1_000); assertThat(m.state.value.near).isEmpty(); m.change { Wanted() }; runCurrent(); assertThat(m.state.value.near).isEmpty()
     }
     @Test fun `without the feeling the faces are about the first thing`() = test { trackers.stop("feeling"); assertThat(model().state.value.asked?.id).isEqualTo("sleep") }

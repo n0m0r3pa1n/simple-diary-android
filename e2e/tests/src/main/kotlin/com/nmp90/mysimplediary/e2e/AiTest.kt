@@ -39,7 +39,7 @@ class AiTest {
         phone.shop("owned"); write("The release slipped #work"); write("My secret #private"); write("Soup with @Ana"); phone.press("Settings"); phone.press("Restore purchase"); phone.see("It is yours. Thank you."); phone.press("Back to my diary"); phone.press("Settings"); phone.press("AI on your phone"); bring("Answers and look-backs"); phone.press("Ask your diary")
         phone.press("Your whole diary"); phone.press("#work"); phone.back(); phone.write("How did I feel this week?"); phone.pressPicture("Ask"); phone.see("You wrote 1 entry."); phone.see("From your entries, written by AI on this phone. It can be wrong."); assertThat(given).contains("The release slipped"); assertThat(given).doesNotContain("secret"); assertThat(given).doesNotContain("Soup")
         // Kept, it is an entry like any other.
-        phone.press("Keep in my diary"); phone.page(); assertThat(phone.written).startsWith("# How did I feel this week?\nYou wrote 1 entry."); phone.press("Save"); phone.see("You wrote 1 entry."); phone.back(); phone.back(); phone.back(); phone.press("Journal"); phone.see("How did I feel this week?")
+        phone.press("Keep in my diary"); phone.see("Save"); assertThat(phone.written).startsWith("# How did I feel this week?\nYou wrote 1 entry."); phone.press("Save"); phone.see("You wrote 1 entry."); phone.back(); phone.back(); phone.back(); phone.press("Journal"); phone.see("How did I feel this week?")
     }
 
     @Test fun withoutAModelAndWithoutEntriesNothingIsMadeUp() {

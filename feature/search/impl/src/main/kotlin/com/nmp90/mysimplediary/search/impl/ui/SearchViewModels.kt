@@ -72,13 +72,14 @@ class SearchViewModel(private val search: NotesSearch, private val notes: NotesR
         emitAll(search.search(query(w, a)).map { found -> found.map { Hit(it.note.id, it.note.day, it.title, it.titleMarks, it.snippet, it.marks, shown(it.note, who)) } })
     } }
     /** The words for which they were found are kept beside them, so that those for the letter before are never shown. */
-    private val near: Flow<Pair<Wanted, List<Hit>>> = combine(wanted, asked, trackers.all, meaning.ready) { w, a, who, on -> Asked(w, a, who, on) }.distinctUntilChanged().transformLatest { (w, a, who, on) ->
-        emit(w to emptyList()); if (!on || w.words.trim().length < 3) return@transformLatest
+    private val near: Flow<Pair<Wanted, List<Hit>>> = combine(wanted, asked, trackers.all, meaning.ready, meaning.caughtUp, ::Asked).distinctUntilChanged().transformLatest { (w, a, who, on) ->
+        if (!on || w != shownFor) emit(w to emptyList()); shownFor = w; if (!on || w.words.trim().length < 3) return@transformLatest
         // The model is asked when the typing stops, and looks only where the filters allow.
         delay(450); val filters = query(w, a).copy(words = ""); val among = if (filters.isEmpty) null else search.search(filters).first().map { it.note.id }.toSet()
         emit(w to meaning.near(w.words, among, NEAR).mapNotNull { notes.note(it.note).first() }.map { n -> Hit(n.id, n.day, Markdown.title(n.text), emptyList(), Markdown.plain(Markdown.body(n.text)).replace('\n', ' ').let { t -> if (t.length > 160) t.take(160).substringBeforeLast(' ') + "…" else t }, emptyList(), shown(n, who)) })
     }
-    private data class Asked(val wanted: Wanted, val about: Tracker?, val who: List<Tracker>, val on: Boolean)
+    private data class Asked(val wanted: Wanted, val about: Tracker?, val who: List<Tracker>, val on: Boolean, val round: Int)
+    private var shownFor: Wanted? = null
     private fun query(w: Wanted, a: Tracker?) = SearchQuery(w.words, w.tags, if (w.level != null) a?.id else null, setOfNotNull(w.level), w.photos, w.since.from(clock.today()))
 
     val state: StateFlow<SearchState> = combine(wanted, recent.words, notes.tags().map { l -> l.map { it.tag } }, asked, combine(hits, near, ::Pair)) { w, r, t, a, (h, n) -> SearchState(w, r, t, a, if (w.nothing) null else h, if (w.nothing || h == null || n.first != w) emptyList() else n.second.filter { x -> h.none { it.id == x.id } }) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchState(Wanted()))
