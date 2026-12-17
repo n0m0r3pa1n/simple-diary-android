@@ -86,12 +86,13 @@ import java.time.DayOfWeek
     }
 
 /** What is done rarely. An entry with nothing in it can only be dressed. */
-@Composable internal fun EntrySheet(blank: Boolean, pinned: Boolean, onBackground: () -> Unit, onFont: () -> Unit, onPin: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) = SheetPage(stringResource(R.string.editor_this_entry)) {
+@Composable internal fun EntrySheet(blank: Boolean, pinned: Boolean, onBackground: () -> Unit, onFont: () -> Unit, onPin: () -> Unit, onVersions: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) = SheetPage(stringResource(R.string.editor_this_entry)) {
     Column {
         DiaryRow(stringResource(R.string.editor_background), detail = stringResource(R.string.editor_background_detail), icon = DiaryIcons.Picture, onClick = onBackground)
         DiaryRow(stringResource(R.string.editor_font), icon = DiaryIcons.Letter, divided = true, onClick = onFont)
         if (!blank) {
             DiaryRow(stringResource(if (pinned) R.string.editor_unpin else R.string.editor_pin), detail = if (pinned) null else stringResource(R.string.editor_pin_detail), icon = DiaryIcons.Pin, divided = true, onClick = onPin, arrow = false)
+            DiaryRow(stringResource(R.string.versions_title), detail = stringResource(R.string.versions_detail), icon = DiaryIcons.Recent, divided = true, onClick = onVersions)
             DiaryRow(stringResource(R.string.editor_share), icon = DiaryIcons.Share, divided = true, onClick = onShare, arrow = false)
             DiaryRow(stringResource(R.string.editor_delete), detail = stringResource(R.string.editor_delete_detail, TrashRepository.DAYS), icon = DiaryIcons.Delete, divided = true, onClick = onDelete, arrow = false, color = MaterialTheme.colorScheme.error)
         }

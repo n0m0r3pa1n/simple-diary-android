@@ -69,4 +69,13 @@
         <item>Ако днешният ден имаше име, какво щеше да е?</item>
         <item>Какво ще кажеш на приятел, който е имал твоя ден?</item>
     </string-array>
+    <string name="versions_title">Предишни версии</string>
+    <string name="versions_detail">Върни се към по-стар текст</string>
+    <string name="versions_none">Още няма. Когато се върнеш към този запис и го промениш, старият текст остава тук.</string>
+    <string name="versions_current">Сегашна</string>
+    <string name="versions_shorter">По-кратка</string>
+    <string name="versions_other">Други думи</string>
+    <string name="versions_about">Оцветеното го няма в сегашния запис.</string>
+    <string name="versions_restore">Върни тази версия</string>
+    <plurals name="versions_more"><item quantity="one">с %1$d дума повече</item><item quantity="other">с %1$d думи повече</item></plurals>
 </resources>

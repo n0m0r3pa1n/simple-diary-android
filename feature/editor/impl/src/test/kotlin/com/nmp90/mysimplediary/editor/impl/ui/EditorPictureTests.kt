@@ -46,8 +46,14 @@ class EditorScreenPictureTest : PictureTest() {
 
 class TagsSheetPictureTest : PictureTest() { @Test fun tags() = picture("tags") { Sheet { TagsSheet(listOf("#walk", "#friends"), setOf("#friends"), listOf("#family", "#walk", "#work", "@Ana", "#sport", "@Peter", "#reading"), {}, { true }, {}) } } }
 class EntrySheetPictureTest : PictureTest() {
-    @Test fun menu() = picture("menu") { Sheet { EntrySheet(false, false, {}, {}, {}, {}, {}) } }
-    @Test fun `menu of an empty page`() = picture("menu-empty", Views.take(1)) { Sheet { EntrySheet(true, false, {}, {}, {}, {}, {}) } }
+    @Test fun menu() = picture("menu") { Sheet { EntrySheet(false, false, {}, {}, {}, {}, {}, {}) } }
+    @Test fun `menu of an empty page`() = picture("menu-empty", Views.take(1)) { Sheet { EntrySheet(true, false, {}, {}, {}, {}, {}, {}) } }
+}
+class VersionsScreenPictureTest : PictureTest() {
+    private fun at(h: Int, m: Int) = kotlinx.datetime.LocalDateTime(2026, 12, 13, h, m)
+    private val state = VersionsState(monday, "# Calm Sunday\nSlept in and went for a long walk in the park. The city felt quiet for once.", at(21, 42), listOf(Version(1, at(21, 10), "# Calm Sunday\nSlept in and went for a long walk in the park. The city felt quiet for once. Coffee with Ana, and she told me about the new job in Plovdiv.", 13), Version(2, at(20, 55), "Slept in.", -14)))
+    @Test fun versions() = picture("versions") { VersionsScreen(state, {}) {} }
+    @Test fun none() = picture("versions-none", Views.take(1)) { VersionsScreen(state.copy(versions = emptyList()), {}) {} }
 }
 class PhotoSheetPictureTest : PictureTest() { @Test fun photo() = picture("photo") { Sheet { PhotoSheet("The path behind the park", {}, {}) } } }
 class DaySheetPictureTest : PictureTest() { @Test fun day() = picture("day") { Sheet { DaySheet(sunday, monday, LocalTime(21, 10), {}, {}) } } }

@@ -18,6 +18,8 @@ public data class Note(
     val font: String? = null,
     val pinned: Boolean = false,
     val changed: Instant,
+    /** The same on every phone and in every copy. */
+    val uuid: String = "",
 )
 
 /** How something the person keeps track of was: 1 is awful, 5 is great. */

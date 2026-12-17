@@ -12,7 +12,7 @@ internal const val FIRST_DAY = "0000-00-00"
 internal const val LAST_DAY = "9999-99-99"
 
 internal fun TaggedNote.toNote(): Note = note.run {
-    Note(id!!, LocalDate.parse(day), minute?.let { LocalTime(it / 60, it % 60) }, text, tags.sortedWith(compareBy({ it.startsWith("@") }, { it.lowercase() })), track(), background, font, pinnedAt != null, Instant.fromEpochMilliseconds(updatedAt))
+    Note(id!!, LocalDate.parse(day), minute?.let { LocalTime(it / 60, it % 60) }, text, tags.sortedWith(compareBy({ it.startsWith("@") }, { it.lowercase() })), track(), background, font, pinnedAt != null, Instant.fromEpochMilliseconds(updatedAt), uuid)
 }
 
 internal fun NoteRow.track(): Track? { val t = trackerId; val l = level; return if (t != null && l != null && l in Track.LEVELS) Track(t, l) else null }

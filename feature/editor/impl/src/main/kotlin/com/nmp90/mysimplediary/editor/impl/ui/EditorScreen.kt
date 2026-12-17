@@ -102,12 +102,12 @@ import kotlin.uuid.Uuid
 internal class EditorActions(
     val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {}, val onFeel: (Int) -> Unit = {},
     val onBackground: () -> Unit = {}, val onFont: () -> Unit = {}, val onPin: () -> Unit = {}, val onShare: () -> Unit = {}, val onDelete: () -> Unit = {},
-    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(),
+    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {},
 )
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable internal fun EditorRoute(
-    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
+    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, onVersions: (Long) -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
     model: EditorViewModel = assistedMetroViewModel<EditorViewModel, EditorViewModel.Factory> { create(key, name) },
 ) {
     val state by model.state.collectAsStateWithLifecycle(); val missing by model.missing.collectAsStateWithLifecycle(); val context = LocalContext.current
@@ -117,7 +117,7 @@ internal class EditorActions(
     val actions = remember(model, notices, context) {
         EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, model::feel, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
             { model.pin { kept -> if (!kept) notices.show(Notice(Words.Res(R.string.editor_three_pinned))) } }, { context.share(Markdown.readable(model.text)) },
-            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen)
+            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) })
     }
     Box(Modifier.fillMaxSize().background(Diary.colors.room)) { state?.let { EditorScreen(it, actions) } }
 }
@@ -153,7 +153,7 @@ private enum class Over { Tags, Entry, Day, Photo }
     val close = { over = null }
     if (over != null) SheetOver(close) { when (over) {
         Over.Tags -> TagsSheet(state.tags, state.inText, state.known, actions.onTag, actions.onNewTag, close)
-        Over.Entry -> EntrySheet(state.nothing, state.pinned, { close(); actions.onBackground() }, { close(); actions.onFont() }, { close(); actions.onPin() }, { close(); actions.onShare() }, { close(); actions.onDelete() })
+        Over.Entry -> EntrySheet(state.nothing, state.pinned, { close(); actions.onBackground() }, { close(); actions.onFont() }, { close(); actions.onPin() }, { close(); actions.onVersions() }, { close(); actions.onShare() }, { close(); actions.onDelete() })
         Over.Day -> DaySheet(state.day, state.today, state.time, actions.onDay, close)
         Over.Photo -> PhotoSheet(pen.caption(pressed).orEmpty(), { pen.caption(pressed, it); close() }, { pen.withoutPhoto(pressed); close() })
         null -> Unit

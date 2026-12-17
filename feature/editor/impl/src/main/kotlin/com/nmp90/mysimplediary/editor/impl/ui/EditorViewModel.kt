@@ -118,6 +118,8 @@ class EditorViewModel(
             if (key.note != null && n == null) { missing.value = true; return@launch }
             if (n != null) { text = n.text; val inText = Tags.inText(n.text); mine.value = Mine(true, id = n.id, tags = n.tags.filterNot { t -> inText.any { it.equals(t, ignoreCase = true) } }, inText = inText, font = n.font, track = n.track, blank = n.text.isBlank()) }
             else mine.value = Mine(true, day = key.day?.takeIf { it < clock.today() }, tags = listOfNotNull(key.tag), font = letters.forNewEntries.first())
+            // An older version was brought back on another screen: the page follows, unless there are newer words here.
+            launch { note.collect { if (it != null && !changed && it.text != text && !writing.isLocked) { text = it.text; mine.update { m -> m.copy(blank = it.text.isBlank(), inText = Tags.inText(it.text)) } } } }
             for (t in typed) { delay(PAUSE); if (!write()) { delay(AGAIN); typed.trySend(Unit) } }
         }
     }

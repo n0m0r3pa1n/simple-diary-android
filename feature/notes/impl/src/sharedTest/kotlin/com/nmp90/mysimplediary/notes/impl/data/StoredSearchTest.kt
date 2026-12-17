@@ -24,6 +24,7 @@ class StoredSearchTest {
         val inUse = StoredPhotosInUse(diary.db); val id = diary.notes.save(NoteDraft(text = "а\n\n![x](photo:1)\n\n![](photo:2)"))!!; diary.clock.advance(kotlin.time.Duration.parse("1h")); diary.notes.save(NoteDraft(id, text = "а\n\n![](photo:2)")); assertThat(inUse.ids()).containsExactly("1", "2")
         diary.trash.delete(id); assertThat(inUse.ids()).containsExactly("1", "2"); diary.trash.erase(id); assertThat(inUse.ids()).isEmpty()
     }
+    @Test fun theWholeDiaryIsReadFromTheOldest() = runBlocking<Unit> { val whole = StoredWholeDiary(diary.db); diary.notes.save(NoteDraft(text = "б")); diary.notes.save(NoteDraft(day = LocalDate(2026, 12, 1), text = "а")); diary.notes.begin(NoteDraft(uuid = "n")); diary.trash.delete(diary.notes.save(NoteDraft(text = "изтрит"))!!); assertThat(whole.entries().map { it.text }).containsExactly("а", "б").inOrder(); assertThat(whole.entries().map { it.uuid }.toSet()).hasSize(2); assertThat(whole.size.first()).isEqualTo(2) }
     @get:Rule val diary = DiaryRule()
     private val search by lazy { StoredSearch(diary.db) }
     private suspend fun write(text: String, day: LocalDate? = null, vararg tags: String, track: Track? = null) = diary.notes.save(NoteDraft(day = day, text = text, tags = tags.toList(), track = track))!!

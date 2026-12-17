@@ -70,4 +70,13 @@
         <item>If today had a name, what would it be?</item>
         <item>What would you say to a friend who had your day?</item>
     </string-array>
+    <string name="versions_title">Previous versions</string>
+    <string name="versions_detail">Go back to an earlier text</string>
+    <string name="versions_none">There are none yet. When you come back to this entry and change it, the old text stays here.</string>
+    <string name="versions_current">Current</string>
+    <string name="versions_shorter">Shorter</string>
+    <string name="versions_other">Other words</string>
+    <string name="versions_about">Highlighted text is missing from the current entry.</string>
+    <string name="versions_restore">Restore this version</string>
+    <plurals name="versions_more"><item quantity="one">%1$d more word</item><item quantity="other">%1$d more words</item></plurals>
 </resources>

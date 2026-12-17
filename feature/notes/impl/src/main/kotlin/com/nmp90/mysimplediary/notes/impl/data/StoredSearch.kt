@@ -5,9 +5,11 @@ import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.notes.api.domain.DayFact
 import com.nmp90.mysimplediary.notes.api.domain.DayFacts
 import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
+import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.PhotosInUse
 import com.nmp90.mysimplediary.notes.api.domain.SearchHit
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
+import com.nmp90.mysimplediary.notes.api.domain.WholeDiary
 import com.nmp90.mysimplediary.notes.impl.domain.Finding
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -44,4 +46,10 @@ class StoredDayFacts(db: DiaryDatabase) : DayFacts {
 @Inject @ContributesBinding(AppScope::class)
 class StoredPhotosInUse(private val db: DiaryDatabase) : PhotosInUse {
     override suspend fun ids(): Set<String> = db.notes().withPhotos().flatMap { it.lineSequence().mapNotNull { line -> Markdown.photo(line)?.first } }.toSet()
+}
+
+@Inject @ContributesBinding(AppScope::class)
+class StoredWholeDiary(private val db: DiaryDatabase) : WholeDiary {
+    override suspend fun entries(): List<Note> = db.notes().everything().map { it.toNote() }
+    override val size: Flow<Int> = db.notes().count(null, FIRST_DAY, LAST_DAY).distinctUntilChanged()
 }

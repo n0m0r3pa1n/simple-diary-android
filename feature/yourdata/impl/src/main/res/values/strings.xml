@@ -9,4 +9,21 @@
     <string name="deleted_sure_detail">It cannot be brought back, and neither can its older versions.</string>
     <string name="deleted_untitled">Without words</string>
     <plurals name="deleted_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>
+    <string name="data_title">Your data</string>
+    <string name="data_detail">Export, recently deleted</string>
+    <string name="data_none">Nothing is written yet</string>
+    <string name="data_no_account">No account and no ads. Take everything with you whenever you like.</string>
+    <string name="export_title">Export</string>
+    <string name="export_free">Always free</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_json">JSON</string>
+    <string name="export_markdown_detail">One text file for each day and a folder with your photos, in one .zip. Opens in any editor.</string>
+    <string name="export_json_detail">One file with everything in it and a folder with your photos, in one .zip. For other programs.</string>
+    <string name="export_working">Writing…</string>
+    <string name="export_done">Your diary is in the file you chose.</string>
+    <string name="export_no_space">There is not enough room there. Choose another place or make some.</string>
+    <string name="export_not_allowed">The file could not be written there. Choose another place.</string>
+    <plurals name="data_entries"><item quantity="one">%1$d entry, and it is all yours</item><item quantity="other">%1$d entries, and they are all yours</item></plurals>
+    <plurals name="export_button"><item quantity="one">Export %1$d entry</item><item quantity="other">Export %1$d entries</item></plurals>
+    <plurals name="deleted_count"><item quantity="one">%1$d entry, kept for %2$d days</item><item quantity="other">%1$d entries, kept for %2$d days</item></plurals>
 </resources>

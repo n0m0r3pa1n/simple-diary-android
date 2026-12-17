@@ -38,7 +38,7 @@ class StoredNotesTest {
     // ----- writing
     @Test fun anEntryIsKeptAsWritten() = runBlocking<Unit> {
         val id = write("# Ден\nбеше **тих** 🏔️", track = Track("sleep", 4)); val n = read(id)!!
-        assertThat(n.copy(id = 0, changed = clock.now())).isEqualTo(Note(0, today, LocalTime(18, 45), "# Ден\nбеше **тих** 🏔️", track = Track("sleep", 4), changed = clock.now()))
+        assertThat(n.copy(id = 0, changed = clock.now(), uuid = "")).isEqualTo(Note(0, today, LocalTime(18, 45), "# Ден\nбеше **тих** 🏔️", track = Track("sleep", 4), changed = clock.now()))
     }
     @Test fun nothingIsMadeForAnEmptyPage() = runBlocking<Unit> { assertThat(notes.save(NoteDraft(text = " \n"))).isNull(); assertThat(notes.save(NoteDraft(tags = listOf("#walk")))).isNull(); assertThat(diary.db.notes().rows()).isEqualTo(0) }
     @Test fun aFaceAloneIsAnEntry() = runBlocking<Unit> { val id = write("", track = Track("feeling", 5)); notes.leave(id); assertThat(notes.ofDay(today).first().single().track).isEqualTo(Track("feeling", 5)) }

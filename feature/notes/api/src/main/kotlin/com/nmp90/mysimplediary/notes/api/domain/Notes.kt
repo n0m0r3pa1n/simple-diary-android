@@ -50,6 +50,9 @@ public interface TrashRepository {
     public companion object { public const val DAYS: Int = 30 }
 }
 
+/** The whole diary at once, the oldest first, for taking it out. Nothing deleted and nothing empty. */
+public interface WholeDiary { public suspend fun entries(): List<Note>; public val size: Flow<Int> }
+
 /** The photos that some entry still shows: one that is there, one that waits among the deleted, or an older version of either. */
 public interface PhotosInUse { public suspend fun ids(): Set<String> }
 

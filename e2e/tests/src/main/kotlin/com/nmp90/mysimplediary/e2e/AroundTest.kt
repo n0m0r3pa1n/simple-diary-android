@@ -50,7 +50,7 @@ class AroundTest {
 
     @Test fun deletedEntriesWaitThirtyDays() {
         write("първа"); phone.press("първа"); phone.pressPicture("More"); phone.press("Delete entry"); phone.see("Entry deleted"); write("втора"); phone.press("втора"); phone.pressPicture("More"); phone.press("Delete entry"); phone.see("Entry deleted")
-        phone.press("Settings"); phone.press("Recently deleted"); phone.see("30 days left"); phone.press("Restore"); phone.back(); phone.press("Journal"); phone.see("втора"); assertThat(phone.sees("първа")).isFalse()
-        phone.moveClock(30 * 24 * 60); phone.stop(); phone.open(); phone.press("Settings"); phone.press("Recently deleted"); phone.see("Nothing is deleted."); assertThat(phone.tell("notes")).endsWith("втора")
+        phone.press("Settings"); phone.press("Export, recently deleted"); phone.press("Recently deleted"); phone.see("30 days left"); phone.press("Restore"); phone.back(); phone.back(); phone.press("Journal"); phone.see("втора"); assertThat(phone.sees("първа")).isFalse()
+        phone.moveClock(30 * 24 * 60); phone.stop(); phone.open(); phone.press("Settings"); phone.press("Export, recently deleted"); phone.press("Recently deleted"); phone.see("Nothing is deleted."); assertThat(phone.tell("notes")).endsWith("втора")
     }
 }

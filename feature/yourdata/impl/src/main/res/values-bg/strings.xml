@@ -9,4 +9,21 @@
     <string name="deleted_sure_detail">Няма да може да се върне, нито старите му версии.</string>
     <string name="deleted_untitled">Без думи</string>
     <plurals name="deleted_left"><item quantity="one">Остава %1$d ден</item><item quantity="other">Остават %1$d дни</item></plurals>
+    <string name="data_title">Твоите данни</string>
+    <string name="data_detail">Експорт, изтрити</string>
+    <string name="data_none">Още няма нищо написано</string>
+    <string name="data_no_account">Без акаунт и без реклами. Вземи всичко със себе си, когато пожелаеш.</string>
+    <string name="export_title">Експорт</string>
+    <string name="export_free">Винаги безплатно</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_json">JSON</string>
+    <string name="export_markdown_detail">По един текстов файл за всеки ден и папка със снимките, в един .zip. Отваря се с всеки редактор.</string>
+    <string name="export_json_detail">Един файл с всичко в него и папка със снимките, в един .zip. За други програми.</string>
+    <string name="export_working">Записвам…</string>
+    <string name="export_done">Дневникът ти е във файла, който избра.</string>
+    <string name="export_no_space">Там няма достатъчно място. Избери друго или освободи малко.</string>
+    <string name="export_not_allowed">Файлът не може да се запише там. Избери друго място.</string>
+    <plurals name="data_entries"><item quantity="one">%1$d запис, и е изцяло твой</item><item quantity="other">%1$d записа, и са изцяло твои</item></plurals>
+    <plurals name="export_button"><item quantity="one">Експортирай %1$d запис</item><item quantity="other">Експортирай %1$d записа</item></plurals>
+    <plurals name="deleted_count"><item quantity="one">%1$d запис, пази се %2$d дни</item><item quantity="other">%1$d записа, пазят се %2$d дни</item></plurals>
 </resources>

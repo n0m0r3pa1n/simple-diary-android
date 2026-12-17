@@ -21,6 +21,8 @@ private const val NEWEST = "ORDER BY day DESC, date DESC, id DESC"
     @Transaction @Query("SELECT * FROM visible_notes WHERE id IN (SELECT noteId FROM note_tags WHERE tag = :tag) $NEWEST") fun withTag(tag: String): PagingSource<Int, TaggedNote>
     @Query("SELECT COUNT(*) FROM visible_notes WHERE (:tag IS NULL OR id IN (SELECT noteId FROM note_tags WHERE tag = :tag)) AND day BETWEEN :from AND :to") fun count(tag: String?, from: String, to: String): Flow<Int>
 
+    @Transaction @Query("SELECT * FROM visible_notes ORDER BY day, date, id") suspend fun everything(): List<TaggedNote>
+
     // ----- pinned
     @Transaction @Query("SELECT * FROM visible_notes WHERE pinnedAt IS NOT NULL ORDER BY pinnedAt, id") fun pinned(): Flow<List<TaggedNote>>
     @Query("SELECT COUNT(*) FROM visible_notes WHERE pinnedAt IS NOT NULL AND id != :except") suspend fun pinnedBeside(except: Long): Int

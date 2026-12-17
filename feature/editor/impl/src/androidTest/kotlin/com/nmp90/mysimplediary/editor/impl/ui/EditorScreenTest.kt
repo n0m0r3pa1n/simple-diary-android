@@ -81,7 +81,7 @@ class EditorScreenTest {
     // ----- the route with the real view model
     private val notes = FakeNotes(listOf(Note(7, sunday, LocalTime(21, 10), "# Ден\nтих", listOf("#walk"), changed = Instant.fromEpochMilliseconds(0)))); private val trash = FakeTrash(notes); private val notices = Notices(); private val photos = FakePhotos()
     private fun model(key: EditorKey) = EditorViewModel(key, "n1", notes, trash, FakeLetters(), FakeTrackers(), StoredQuestions(InMemoryPreferences()), photos, FakePlus(), FakeClock(), CoroutineScope(Dispatchers.Main.immediate))
-    private fun route(key: EditorKey) = model(key).also { m -> compose.setContent { Dressed { EditorRoute(key, notices, { went += "back" }, { went += "background $it" }, { went += "font $it" }, { went += "photo $it"; photos.hand(it, "p1") }, { went += "more photos" }, "n1", m) } } }
+    private fun route(key: EditorKey) = model(key).also { m -> compose.setContent { Dressed { EditorRoute(key, notices, { went += "back" }, { went += "background $it" }, { went += "font $it" }, { went += "photo $it"; photos.hand(it, "p1") }, { went += "more photos" }, { went += "versions $it" }, "n1", m) } } }
     private fun type(text: String) { compose.waitForIdle(); compose.runOnUiThread { words.append(text) } }
 
     @Test fun whatIsTypedIsSaved() { route(EditorKey()); type("здравей"); text("Save").performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(notes.all.value.last().text).isEqualTo("здравей"); assertThat(went).containsExactly("back") }
@@ -94,8 +94,19 @@ class EditorScreenTest {
         route(EditorKey(7)); compose.waitForIdle(); compose.runOnUiThread { words.requestFocus(); words.setSelection(5) }; icon("Photo").performClick(); compose.waitUntil(5_000) { compose.runOnUiThread { "photo:p1" in words.words } }; compose.runOnUiThread { assertThat(words.words).isEqualTo("# Ден\n\n![](photo:p1)\n\nтих") }
         icon("Photo").performClick(); compose.waitUntil(5_000) { went.size == 2 }; assertThat(went).containsExactly("photo n1", "more photos").inOrder()
     }
+    @Test fun anOlderVersionThatWasBroughtBackIsOnThePage() { route(EditorKey(7)); compose.waitForIdle(); compose.runOnUiThread { notes.all.value = notes.all.value.map { it.copy(text = "старо") } }; compose.waitForIdle(); icon("More").performClick(); text("Previous versions").performScrollTo().performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(went).containsExactly("versions 7"); assertThat(notes.all.value.single().text).isEqualTo("старо") }
     @Test fun anEntryThatIsGoneClosesTheScreen() { route(EditorKey(99)); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(went).containsExactly("back") }
     @Test fun aFullPhoneKeepsTheScreenOpen() { route(EditorKey(7)); notes.full = true; type("!"); text("Save").performClick(); compose.waitUntil(5_000) { compose.onAllNodesWithText("Your last words", substring = true).fetchSemanticsNodes().isNotEmpty() }; compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }; compose.waitForIdle(); assertThat(went).isEmpty(); notes.full = false; text("Save").performClick(); compose.waitUntil(5_000) { went.isNotEmpty() }; assertThat(notes.all.value.single().text).endsWith("тих!") }
+}
+
+class VersionsScreenTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val notes = FakeNotes(listOf(Note(7, sunday, null, "сега", changed = Instant.fromEpochMilliseconds(1_797_000_000_000)))); private var back = 0
+    private fun version(id: Long, text: String) = com.nmp90.mysimplediary.notes.api.domain.NoteVersion(id, text, Instant.fromEpochMilliseconds(1_797_000_000_000 - id * 3_600_000))
+    private fun show(vararg versions: com.nmp90.mysimplediary.notes.api.domain.NoteVersion, view: View = View("sage")) { val key = com.nmp90.mysimplediary.editor.api.ui.VersionsKey(7); val m = VersionsViewModel(key, notes, com.nmp90.mysimplediary.notes.api.FakeVersions(notes, versions.toList()), FakeClock()); compose.setContent { Dressed(view) { VersionsRoute(key, { back++ }, m) } } }
+    @Test fun anOlderTextIsReadAndBroughtBack() { show(version(1, "едно две три"), version(2, "")); compose.onNodeWithText("едно две три").assertIsDisplayed(); compose.onNodeWithText("2 more words", substring = true, useUnmergedTree = true).assertExists(); compose.onNodeWithText("Current", substring = true).performClick(); compose.onNodeWithText("сега").assertIsDisplayed(); compose.onAllNodesWithText("Restore this version").assertCountEquals(0); compose.onNodeWithText("2 more words", substring = true).performClick(); compose.onNodeWithText("Restore this version").performClick(); compose.waitUntil(5_000) { back == 1 }; assertThat(notes.all.value.single().text).isEqualTo("едно две три") }
+    @Test fun withoutVersionsItSaysWhenTheyCome() { show(); compose.onNodeWithText("There are none yet.", substring = true).assertIsDisplayed() }
+    @Test fun canBeUsedByEveryone() { show(version(1, "едно две"), view = large); compose.checkAccessible(); compose.onNodeWithText("Върни тази версия").performClick(); compose.waitUntil(5_000) { back == 1 } }
 }
 
 class PhotoSheetTest {
@@ -122,9 +133,9 @@ class TagsSheetTest {
 class EntrySheetTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val went = ArrayList<String>()
-    private fun show(blank: Boolean = false, pinned: Boolean = false, view: View = View("sage")) = compose.setContent { Dressed(view) { EntrySheet(blank, pinned, { went += "background" }, { went += "font" }, { went += "pin" }, { went += "share" }, { went += "delete" }) } }
+    private fun show(blank: Boolean = false, pinned: Boolean = false, view: View = View("sage")) = compose.setContent { Dressed(view) { EntrySheet(blank, pinned, { went += "background" }, { went += "font" }, { went += "pin" }, { went += "versions" }, { went += "share" }, { went += "delete" }) } }
 
-    @Test fun everyRowDoesItsThing() { show(); for (r in listOf("Background", "Font and text size", "Keep in sight", "Share as text", "Delete entry")) compose.onNodeWithText(r).performScrollTo().performClick(); assertThat(went).containsExactly("background", "font", "pin", "share", "delete").inOrder() }
+    @Test fun everyRowDoesItsThing() { show(); for (r in listOf("Background", "Font and text size", "Keep in sight", "Previous versions", "Share as text", "Delete entry")) compose.onNodeWithText(r).performScrollTo().performClick(); assertThat(went).containsExactly("background", "font", "pin", "versions", "share", "delete").inOrder() }
     @Test fun anEmptyPageCanOnlyBeDressed() { show(blank = true); compose.onNodeWithText("Background").assertIsDisplayed(); for (r in listOf("Keep in sight", "Share as text", "Delete entry")) compose.onAllNodesWithText(r).assertCountEquals(0) }
     @Test fun aPinnedOneIsLetGo() { show(pinned = true); compose.onAllNodesWithText("Keep in sight").assertCountEquals(0); compose.onNodeWithText("No longer keep in sight").performClick(); assertThat(went).containsExactly("pin") }
     @Test fun canBeUsedByEveryone() { show(view = large); compose.checkAccessible(); compose.onNodeWithText("Изтрий записа").performScrollTo().assertIsDisplayed() }
