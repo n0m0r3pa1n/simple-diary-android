@@ -105,7 +105,7 @@ import kotlin.uuid.Uuid
 internal class EditorActions(
     val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {}, val onFeel: (Int) -> Unit = {},
     val onBackground: () -> Unit = {}, val onFont: () -> Unit = {}, val onPin: () -> Unit = {}, val onShare: () -> Unit = {}, val onDelete: () -> Unit = {},
-    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {}, val onPlusTemplates: () -> Unit = {}, val onTell: () -> Unit = {},
+    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {}, val onPlusTemplates: () -> Unit = {}, val onTell: () -> Unit = {}, val outside: Flow<String> = emptyFlow(),
 )
 
 @OptIn(ExperimentalUuidApi::class)
@@ -120,7 +120,7 @@ internal class EditorActions(
     val actions = remember(model, notices, context) {
         EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, model::feel, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
             { model.pin { kept -> if (!kept) notices.show(Notice(Words.Res(R.string.editor_three_pinned))) } }, { context.share(Markdown.readable(model.text)) },
-            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) }, onPlusTemplates, { model.withEntry(onTell) })
+            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) }, onPlusTemplates, { model.withEntry(onTell) }, model.outside)
     }
     Box(Modifier.fillMaxSize().background(Diary.colors.room)) { state?.let { EditorScreen(it, actions) } }
 }
@@ -133,6 +133,7 @@ private enum class Over { Tags, Entry, Day, Photo, Templates }
     var over by rememberSaveable { mutableStateOf<Over?>(null) }; var source by rememberSaveable { mutableStateOf(false) }; var feeling by rememberSaveable { mutableStateOf(false) }; val focus = LocalFocusManager.current
     val open: (Over) -> Unit = { focus.clearFocus(); over = it }
     var pressed by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(actions, pen) { actions.outside.collect(pen::follow) }
     LaunchedEffect(actions, pen) { actions.chosen.collect { id -> while (pen.field == null) withFrameNanos {}; pen.photo(id) } }
     val backdrop = state.backdrop; val inks = Inks.on(backdrop)
     if (backdrop != null) StatusBarOver(backdrop.dark)

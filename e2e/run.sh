@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 adb=${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb
 device=${1:-$("$adb" devices | awk 'NR>1 && $2=="device" {print $1; exit}')}
 on() { "$adb" -s "$device" "$@"; }
-./gradlew -q :app:assembleE2eRelease :e2e:tests:assembleE2eRelease
+# With DIARY_BUILT=1 it takes what is built already, so that several devices can go at once.
+[ -n "${DIARY_BUILT:-}" ] || ./gradlew -q :app:assembleE2eRelease :e2e:tests:assembleE2eRelease
 app=$(ls app/build/outputs/apk/e2e/release/*.apk); tests=$(ls e2e/tests/build/outputs/apk/e2e/release/*.apk)
 on shell rm -f "/sdcard/Download/e2e-*" || true
 on uninstall com.nmp90.mysimplediary.e2e >/dev/null 2>&1 || true

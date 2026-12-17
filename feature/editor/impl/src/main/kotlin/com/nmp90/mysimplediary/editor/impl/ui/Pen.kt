@@ -50,6 +50,9 @@ import kotlinx.coroutines.withContext
     fun caption(at: Int, words: String) { val f = field ?: return; Markdown.caption(f.words, at, words)?.let { f.apply(Markdown.Edit(it, f.start.coerceAtMost(it.length), f.end.coerceAtMost(it.length))) } }
     fun withoutPhoto(at: Int) { val f = field ?: return; Markdown.withoutPhoto(f.words, at)?.let(f::apply) }
 
+    /** The page was changed elsewhere; the cursor goes to the end. */
+    fun follow(text: String) { field?.let { if (it.words != text) it.apply(Markdown.Edit(text, text.length)) } }
+
     private fun change(how: (EntryField) -> Markdown.Edit) { val f = field ?: return; if (!f.isFocused) { f.setSelection(f.length()); f.write() }; f.apply(how(f)) }
 
     fun takes(new: EntryField, fresh: Boolean) {

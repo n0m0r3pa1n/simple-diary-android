@@ -9,5 +9,8 @@ import kotlinx.serialization.Serializable
 /** "Make a book". */
 @Serializable public data object BookKey : NavKey
 
+/** "Privacy in plain words". */
+@Serializable public data object PrivacyKey : NavKey
+
 /** "Recently deleted". */
 @Serializable public data object DeletedKey : NavKey

@@ -7,8 +7,10 @@ import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.billing.Shop
 import com.nmp90.mysimplediary.drive.Drive
 import com.nmp90.mysimplediary.speech.Ear
+import com.nmp90.mysimplediary.notes.api.domain.ArchivedNote
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
+import com.nmp90.mysimplediary.notes.api.domain.NotesArchive
 import com.nmp90.mysimplediary.notes.api.domain.Track
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.base.SystemDiaryClock
@@ -36,6 +38,9 @@ object TestWorld {
     @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = TestShop(context)
 }
 
+/** What only the tests take from the app. */
+@ContributesTo(AppScope::class) interface TestPart { val archive: NotesArchive }
+
 class MovableClock(private val context: Context) : DiaryClock {
     private val real = SystemDiaryClock()
     override fun now() = real.now() + ahead(context)
@@ -60,7 +65,8 @@ class TestRemote : BroadcastReceiver() {
             if (intent.getLongExtra("minutes", 0) != 0L) graph.ringing.set()
             val fill = intent.getIntExtra("fill", 0)
             // Years of writing, for the tests of speed.
-            if (fill > 0) { val today = graph.clock.today(); for (i in 1..fill) graph.notes.save(NoteDraft(day = LocalDate.fromEpochDays(today.toEpochDays() - i / 3), text = "# Ден $i\nСпах до късно и отидох на **дълга разходка** в парка, а после *кафе с Ана*.\n- [x] хляб\n- [ ] мляко #разходка", track = if (i % 3 == 0) Track("feeling", i % 5 + 1) else null)) }
+            if (fill > 0) { val today = graph.clock.today(); val now = graph.clock.now().toEpochMilliseconds(); (graph as TestPart).archive.merge(List(fill) { n -> val i = n + 1; val at = now - i * 8 * 3_600_000L
+                ArchivedNote("fill-$i", "# Ден $i\nСпах до късно и отидох на **дълга разходка** в парка, а после *кафе с Ана*.\n- [x] хляб\n- [ ] мляко #разходка", at, LocalDate.fromEpochDays(today.toEpochDays() - i / 3).toString(), writtenAt = at, updatedAt = at, tracker = if (i % 3 == 0) "feeling" else null, level = if (i % 3 == 0) i % 5 + 1 else null, tags = listOf("#разходка")) }) }
             // Two months of somebody who runs every third day, sleeps badly every fifth night and does not like Mondays; and one entry from a year ago.
             if (intent.getBooleanExtra("sixty", false)) { val today = graph.clock.today(); for (ago in 1..60) {
                 val day = LocalDate.fromEpochDays(today.toEpochDays() - ago); val run = ago % 3 == 0; val bad = ago % 5 == 0; val level = (4 + (if (run) 1 else 0) - (if (bad) 2 else 0) - (if (day.dayOfWeek == DayOfWeek.MONDAY) 2 else 0)).coerceIn(1, 5)

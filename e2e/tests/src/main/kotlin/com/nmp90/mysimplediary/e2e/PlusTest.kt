@@ -10,7 +10,7 @@ class PlusTest {
     @get:Rule val phone = Phone()
     private val notes get() = phone.tell("notes")
     @Before fun begin() { phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?") }
-    private fun photos(n: Int) { val end = System.currentTimeMillis() + 10_000; while (Regex("]\\(photo:").findAll(notes).count() != n) { check(System.currentTimeMillis() < end) { "not $n photos in: $notes" }; Thread.sleep(150) } }
+    private fun photos(n: Int) { val end = System.currentTimeMillis() + PATIENCE; while (Regex("]\\(photo:").findAll(notes).count() != n) { check(System.currentTimeMillis() < end) { "not $n photos in: $notes" }; Thread.sleep(150) } }
     private fun addPhoto() { phone.pressPicture("Photo"); phone.press("Choose one"); phone.chooseAPhoto() }
 
     @Test fun fromTheSecondPhotoToPlusAndBack() {
@@ -34,7 +34,7 @@ class PlusTest {
         phone.press("Journal"); phone.openEditor(); phone.type("snow"); phone.pressPicture("More"); phone.press("Background"); phone.press("Your own photo"); phone.press("Choose one"); phone.chooseAPhoto(); phone.see("Made a little calmer where you write, so that the words are easy to read"); phone.press("Apply"); phone.see("Save"); phone.press("Save"); phone.see("What happened today?")
         assertThat(phone.tell("looks")).containsMatch("photo:[0-9a-f]+:(dark|light):[0-9a-f]{6}:\\d+")
         // The new icon is the one that opens the diary, and everything is there after a restart.
-        phone.device.pressHome(); val end = System.currentTimeMillis() + 8_000; while (!phone.launcher().endsWith("icon.Cat")) { check(System.currentTimeMillis() < end) { "the icon is ${phone.launcher()}" }; Thread.sleep(200) }; phone.stop(); phone.open(); phone.press("Settings"); phone.see("Cat"); phone.see("Winter"); phone.see("Letters, size 17")
+        phone.device.pressHome(); val end = System.currentTimeMillis() + PATIENCE; while (!phone.launcher().endsWith("icon.Cat")) { check(System.currentTimeMillis() < end) { "the icon is ${phone.launcher()}" }; Thread.sleep(200) }; phone.stop(); phone.open(); phone.press("Settings"); phone.see("Cat"); phone.see("Winter"); phone.see("Letters, size 17")
     }
 
     @Test fun habitsOfTheirOwn() {

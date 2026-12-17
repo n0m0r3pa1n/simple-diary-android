@@ -18,7 +18,7 @@ class OwnTest {
     }
 
     @Test fun anOlderVersionIsBroughtBackAndTakenBack() {
-        write("първи текст"); phone.moveClock(60); phone.press("първи текст"); phone.write("втори текст"); phone.press("Save"); phone.see("втори текст"); phone.press("втори текст"); phone.pressPicture("More"); phone.press("Previous versions"); phone.see("първи текст"); phone.press("Restore this version"); assertThat(phone.written).isEqualTo("първи текст")
-        phone.pressPicture("More"); phone.press("Previous versions"); phone.see("втори текст"); phone.press("Restore this version"); assertThat(phone.written).isEqualTo("втори текст"); phone.press("Save"); phone.see("втори текст")
+        write("първи текст"); phone.moveClock(60); phone.press("първи текст"); phone.write("втори текст"); phone.press("Save"); phone.see("втори текст"); phone.press("втори текст"); phone.pressPicture("More"); phone.press("Previous versions"); phone.see("първи текст"); phone.press("Restore this version"); phone.reads("първи текст")
+        phone.pressPicture("More"); phone.press("Previous versions"); phone.see("втори текст"); phone.press("Restore this version"); phone.reads("втори текст"); phone.press("Save"); phone.see("втори текст")
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -45,4 +46,10 @@ class BookScreenTest {
 class BookDaysSheetTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     @Test fun everyChoiceIsThere() { var chosen: Which? = null; compose.setContent { Dressed(View("bg", language = "bg", letters = 2f)) { BookDaysSheet(BookState(listOf(Which(2026), Which()), Which(2026))) { chosen = it } } }; compose.checkAccessible(); compose.onNodeWithText("Целият дневник").performClick(); assertThat(chosen).isEqualTo(Which()) }
+}
+
+class PrivacyScreenTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @Test fun itSaysWhatLeavesThePhone() { compose.setContent { Dressed(View("sage")) { PrivacyScreen {} } }; for (t in listOf("The backup in Google Drive", "Your voice, when you tell instead of write", "Buying Diary Plus", "Android's own backup")) compose.onNodeWithText(t).performScrollTo().assertIsDisplayed() }
+    @Test fun canBeUsedByEveryone() { var back = 0; compose.setContent { Dressed(View("bg", language = "bg", letters = 2f)) { PrivacyScreen { back++ } } }; compose.checkAccessible(); compose.onNodeWithText("Изтрий всичко").performScrollTo().assertIsDisplayed(); compose.onNodeWithContentDescription("Назад").performClick(); assertThat(back).isEqualTo(1) }
 }

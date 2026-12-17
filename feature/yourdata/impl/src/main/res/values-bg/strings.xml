@@ -47,4 +47,29 @@
     <string name="book_done">Книгата ти е във файла, който избра.</string>
     <plurals name="book_pages"><item quantity="one">Твоята книга, %1$d страница</item><item quantity="other">Твоята книга, %1$d страници</item></plurals>
     <plurals name="book_photos_count"><item quantity="one">%1$d снимка</item><item quantity="other">%1$d снимки</item></plurals>
+    <string name="privacy_title">Поверителност с прости думи</string>
+    <string name="privacy_detail">Какво остава на телефона: почти всичко</string>
+    <string name="privacy_stays">Остава на телефона</string>
+    <string name="privacy_entries">Каквото пишеш</string>
+    <string name="privacy_entries_more">Записите, таговете и избраните изражения са във файл на това приложение. Другите приложения не могат да го отворят. Нямаме сървър и никога не виждаме нищо от тях.</string>
+    <string name="privacy_photos">Снимките ти</string>
+    <string name="privacy_photos_more">Дневникът пази свое по-малко копие, без мястото, където е снимано. Оригиналът не се променя.</string>
+    <string name="privacy_insights">Изводите и търсенето</string>
+    <string name="privacy_insights_more">Всичко се смята тук, на телефона.</string>
+    <string name="privacy_nobody">Без акаунт, без реклами, без следене</string>
+    <string name="privacy_nobody_more">Дневникът не пита кой си и не гледа как го ползваш.</string>
+    <string name="privacy_leaves">Какво може да го напусне и кога</string>
+    <string name="privacy_backup">Копието в Google Drive</string>
+    <string name="privacy_backup_more">Само ако го включиш. Телефонът първо го заключва с твоята парола. Google вижда кога са правени копията, колко са големи и колко записа имат, но не и какво пише в тях.</string>
+    <string name="privacy_voice">Гласът ти, когато разказваш, вместо да пишеш</string>
+    <string name="privacy_voice_more">На някои езици, например български, услугата за реч на телефона го превръща в текст през интернет. Дневникът пази само текста.</string>
+    <string name="privacy_shop">Купуването на Diary Plus</string>
+    <string name="privacy_shop_more">Google Play взима плащането, а дневникът го пита дали имаш Plus. Не научава нищо за записите ти, а ние не получаваме нито карта, нито име.</string>
+    <string name="privacy_android">Копието на самия Android</string>
+    <string name="privacy_android_more">Ако е включено в настройките на телефона, Android може да пази текста и настройките ти, без снимките, в твоя Google акаунт.</string>
+    <string name="privacy_yours">Твое е, вземи го или го изтрий</string>
+    <string name="privacy_take">Вземи всичко със себе си</string>
+    <string name="privacy_take_more">Твоите данни, Експорт: като обикновени файлове, безплатно, винаги.</string>
+    <string name="privacy_delete">Изтрий всичко</string>
+    <string name="privacy_delete_more">Изтритите записи изчезват завинаги след 30 дни. Ако махнеш приложението, целият дневник се маха от телефона. Копията в Drive се изтриват от страницата на копието.</string>
 </resources>

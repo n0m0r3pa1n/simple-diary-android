@@ -61,3 +61,5 @@ class BookViewModelTest {
     @Test fun `it says how it went`() { val m = model("2026-02-09"); m.now(); m.save("a", "2026"); assertThat(m.now().export).isEqualTo(ExportState.Done); assertThat(asked.last().title).isEqualTo("2026"); said = com.nmp90.mysimplediary.base.Outcome.Failed(com.nmp90.mysimplediary.base.Outcome.Reason.NoSpace); m.save("b", "x"); assertThat(m.now().export).isEqualTo(ExportState.Failed(com.nmp90.mysimplediary.base.Outcome.Reason.NoSpace)); m.photos(false); assertThat(m.now().export).isEqualTo(ExportState.Waiting) }
     @Test fun `an empty diary makes no book`() { val m = model(); m.now().run { assertThat(choices).isEmpty(); assertThat(pages).isNull() } }
 }
+
+class PrivacyScreenPictureTest : PictureTest() { @Test fun privacy() = picture("privacy") { PrivacyScreen {} } }

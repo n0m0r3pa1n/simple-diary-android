@@ -21,7 +21,7 @@ class BackupTest {
     private fun bring(secret: String, byWords: Boolean = false) { if (byWords) phone.press("Use the eight words instead"); phone.fill(secret); phone.press("Bring it back") }
 
     @Test fun theDiaryIsTheSameOnAnotherPhone() {
-        phone.hasAPhoto(); write("# Супа\nс @Ана #храна"); phone.openEditor(); phone.type("walk"); phone.pressPicture("Photo"); phone.press("Choose one"); phone.chooseAPhoto(); val end = System.currentTimeMillis() + 10_000; while ("](photo:" !in notes) { check(System.currentTimeMillis() < end) { "no photo in: $notes" }; Thread.sleep(150) }; phone.press("Save"); phone.see("What happened today?")
+        phone.hasAPhoto(); write("# Супа\nс @Ана #храна"); phone.openEditor(); phone.type("walk"); phone.pressPicture("Photo"); phone.press("Choose one"); phone.chooseAPhoto(); val end = System.currentTimeMillis() + PATIENCE; while ("](photo:" !in notes) { check(System.currentTimeMillis() < end) { "no photo in: $notes" }; Thread.sleep(150) }; phone.press("Save"); phone.see("What happened today?")
         turnOn(); assertThat(phone.words().any { "2 entries and 1 photo" in it }).isTrue(); val before = notes
         phone.another(); start(); assertThat(notes).isEmpty(); phone.press("I already have a diary in Google Drive"); phone.press("Look in Google Drive"); phone.see("We found your diary in Google Drive")
         bring("not the password"); phone.see("This password does not open it. Check for capital letters and the language of the keyboard."); assertThat(notes).isEmpty(); bring(password); phone.see("Your diary is here"); phone.press("Open my diary"); assertThat(notes).isEqualTo(before); phone.see("Супа")

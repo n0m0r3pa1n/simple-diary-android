@@ -47,4 +47,29 @@
     <string name="book_done">Your book is in the file you chose.</string>
     <plurals name="book_pages"><item quantity="one">Your book, %1$d page</item><item quantity="other">Your book, %1$d pages</item></plurals>
     <plurals name="book_photos_count"><item quantity="one">%1$d photo</item><item quantity="other">%1$d photos</item></plurals>
+    <string name="privacy_title">Privacy in plain words</string>
+    <string name="privacy_detail">What stays on your phone: almost everything</string>
+    <string name="privacy_stays">Stays on your phone</string>
+    <string name="privacy_entries">What you write</string>
+    <string name="privacy_entries_more">Entries, tags and faces are in a file of this app. Other apps cannot open it. We have no server and never see any of it.</string>
+    <string name="privacy_photos">Your photos</string>
+    <string name="privacy_photos_more">The diary keeps its own smaller copy, without the place where it was taken. The original is not changed.</string>
+    <string name="privacy_insights">Insights and search</string>
+    <string name="privacy_insights_more">Everything is counted here, on the phone.</string>
+    <string name="privacy_nobody">No account, no ads, no tracking</string>
+    <string name="privacy_nobody_more">The diary does not ask who you are and does not watch how you use it.</string>
+    <string name="privacy_leaves">What may leave it, and when</string>
+    <string name="privacy_backup">The backup in Google Drive</string>
+    <string name="privacy_backup_more">Only if you turn it on. The phone locks it with your password first. Google sees when the copies were made, how big they are and how many entries they hold, but not what is in them.</string>
+    <string name="privacy_voice">Your voice, when you tell instead of write</string>
+    <string name="privacy_voice_more">In some languages, such as Bulgarian, the speech service of your phone turns it into text over the internet. The diary keeps only the text.</string>
+    <string name="privacy_shop">Buying Diary Plus</string>
+    <string name="privacy_shop_more">Google Play takes the payment, and the diary asks it whether you have Plus. It learns nothing about your entries, and we get no card and no name.</string>
+    <string name="privacy_android">Android\'s own backup</string>
+    <string name="privacy_android_more">If it is on in the settings of the phone, Android may keep your text and settings, without the photos, in your Google account.</string>
+    <string name="privacy_yours">Yours to take or delete</string>
+    <string name="privacy_take">Take everything with you</string>
+    <string name="privacy_take_more">Your data, Export: as plain files, free, always.</string>
+    <string name="privacy_delete">Delete everything</string>
+    <string name="privacy_delete_more">Deleted entries go for good after 30 days. Removing the app removes the whole diary from the phone. The copies in Drive are deleted from the page of the backup.</string>
 </resources>

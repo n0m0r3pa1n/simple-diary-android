@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.IntentFilter
 import android.os.Bundle
 import android.os.Looper
+import android.speech.RecognitionSupport
 import android.speech.SpeechRecognizer
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -12,23 +13,33 @@ import com.nmp90.mysimplediary.speech.Heard.Why
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.flow.toList
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSpeechRecognizer
+import java.time.Duration
 
-@RunWith(RobolectricTestRunner::class) @Config(sdk = [30])
+@RunWith(RobolectricTestRunner::class) @Config(sdk = [35])
 class PhoneEarTest {
     private val context: Context = ApplicationProvider.getApplicationContext(); private val ear = PhoneEar(context)
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
     /** The phone says that it has a service for speech. */
     private fun withService() { val name = ComponentName("com.example", "Speech"); shadowOf(context.packageManager).run { addServiceIfNotPresent(name); addIntentFilterForService(name, IntentFilter("android.speech.RecognitionService")) } }
 
-    @Test fun `where there is no service nothing is heard`() = runBlocking<Unit> { assertThat(ear.hears("bg-BG")).isEqualTo(Hearing.Nowhere); assertThat(ear.listen("bg-BG").toList()).containsExactly(Heard.Ended(Why.Broken)) }
+    @Before fun onlyOverTheInternet() = ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(false)
+    private fun hears(language: String, meanwhile: () -> Unit = {}): Hearing? { var said: Hearing? = null; CoroutineScope(Dispatchers.Main).launch { said = ear.hears(language) }; idle(); meanwhile(); idle(); return said }
+
+    @Test fun `where there is no service nothing is heard`() { assertThat(hears("bg-BG")).isEqualTo(Hearing.Nowhere); val heard = ArrayList<Heard>(); CoroutineScope(Dispatchers.Main).launch { ear.listen("bg-BG").collect { heard += it } }; idle(); assertThat(heard).containsExactly(Heard.Ended(Why.Broken)) }
+    @Test fun `a language the phone has stays on the phone and another one does not`() {
+        withService(); ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true)
+        fun has(vararg languages: String): () -> Unit = { shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerSupportResult(RecognitionSupport.Builder().setInstalledOnDeviceLanguages(languages.toList()).build()) }
+        assertThat(hears("en-US", has("en-US", "de-DE"))).isEqualTo(Hearing.OnPhone); assertThat(hears("bg-BG", has("en-US"))).isEqualTo(Hearing.Online)
+        assertThat(hears("en-US") { shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerSupportError(SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT) }).isEqualTo(Hearing.Online)
+        assertThat(hears("en-US") { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3)) }).isEqualTo(Hearing.Online) // a phone that never answers
+    }
     @Test fun `what the service says is passed on until it ends`() {
         withService(); val heard = ArrayList<Heard>(); val job = CoroutineScope(Dispatchers.Main).launch { assertThat(ear.hears("bg-BG")).isEqualTo(Hearing.Online); ear.listen("bg-BG").collect { heard += it } }; idle()
         val s = shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()); fun say(t: String) = Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf(t)) }

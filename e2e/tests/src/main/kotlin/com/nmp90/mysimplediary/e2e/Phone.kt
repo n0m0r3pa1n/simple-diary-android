@@ -13,6 +13,9 @@ import org.junit.runner.Description
 import java.util.regex.Pattern
 
 const val APP = "com.nmp90.mysimplediary.e2e"
+/** How long something may take to come. A machine without a graphics card is many times slower than a phone; what comes sooner is not waited for. */
+const val PATIENCE = 25_000L
+private const val UNREADABLE = "This photo could not be opened. Try another one."
 
 /** The phone in a person's hand. It knows only what is on the screen. A failed test leaves a picture and the screen's text. */
 class Phone : TestWatcher() {
@@ -24,7 +27,11 @@ class Phone : TestWatcher() {
     override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); runCatching { java.io.ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString().chunked(3_500).forEach { android.util.Log.i("Seen", it) } } }
 
     /** A phone that has never had the app. */
-    fun fresh() { shell("pm clear $APP") }
+    fun fresh() {
+        shell("pm clear $APP")
+        // Android keeps the icon a test before this one has chosen. The app puts its own back when it is left, which closes it, so that happens here and not in the middle of the test.
+        if (!launcher().endsWith("MainActivity")) { open(); device.pressHome(); until("the icon did not come back") { launcher().endsWith("MainActivity") }; shell("pm clear $APP") }
+    }
     /** What the icon on the home screen leads to. */
     fun launcher(): String = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP").lines().last()
     /** Opened by the shell, as the launcher would: a test has no window of its own, and newer Androids stop such a process from opening apps. */
@@ -42,9 +49,9 @@ class Phone : TestWatcher() {
     fun openAt(key: String, value: String) { shell("am start -n $APP/com.nmp90.mysimplediary.app.DiaryActivity --es diary.open {\"name\":\"com.nmp90.mysimplediary.$key\",\"value\":{$value}}") }
     /** A person waits for the keyboard to come up before pressing the buttons above it. */
     private fun keyboard() { until("no keyboard") { "mInputShown=true" in shell("dumpsys input_method") }; device.waitForIdle(); android.os.SystemClock.sleep(600) }
-    private fun until(why: String, true_: () -> Boolean) { val end = android.os.SystemClock.uptimeMillis() + 8_000; while (!true_()) { check(android.os.SystemClock.uptimeMillis() < end) { "$why; the screen says ${words()}" }; android.os.SystemClock.sleep(80) } }
+    private fun until(why: String, true_: () -> Boolean) { val end = android.os.SystemClock.uptimeMillis() + PATIENCE; while (!true_()) { check(android.os.SystemClock.uptimeMillis() < end) { "$why; the screen says ${words()}" }; android.os.SystemClock.sleep(80) } }
     /** Where the entry is written. */
-    fun page(): UiObject2 = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 10_000) ?: error("no page to write on; the screen says ${words()}")
+    fun page(): UiObject2 = device.wait(Until.findObject(By.clazz("android.widget.EditText")), PATIENCE) ?: error("no page to write on; the screen says ${words()}")
     /** With keys, as the person's keyboard does it, until the words are seen on the page. Only Latin letters; the keyboard may make the first one large. */
     fun type(text: String) { page(); device.wait(Until.hasObject(By.clazz("android.widget.EditText").focused(true)), 5_000); shell("input text ${text.replace(" ", "%s")}"); until("\"$text\" did not reach the page") { written.contains(text, ignoreCase = true) } }
     fun enter() { device.pressEnter() }
@@ -87,7 +94,7 @@ class Phone : TestWatcher() {
     /** The picker is a part of the system and looks different on each Android. */
     fun chooseAPhoto() {
         // The picker may still show a picture that is already gone from the phone. Then the app says so, and the person takes another.
-        repeat(3) { pickAPhoto(); if (device.wait(Until.hasObject(By.text("This photo could not be opened. Try another one.")), 2_000) != true) return; press("Choose one") }; pickAPhoto()
+        repeat(4) { pickAPhoto(); until("the photo did not come") { sees("Add a photo").not() || sees(UNREADABLE) }; if (!sees(UNREADABLE)) return; press("Choose one") }; error("no photo could be opened")
     }
     private fun pickAPhoto() {
         val photo = By.desc(Pattern.compile("(?is)(photo|image|media item).*(taken|selected|on ).*")); val file = By.desc(Pattern.compile("diary-test.*")); val end = android.os.SystemClock.uptimeMillis() + 15_000
@@ -103,7 +110,7 @@ class Phone : TestWatcher() {
     /** What the app knows about something that has no screen yet. */
     fun tell(what: String): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es tell $what").substringAfter("data=\"").substringBeforeLast('"')
     /** A part of the old app, by its name in the old code. */
-    fun old(id: String): UiObject2 = device.wait(Until.findObject(By.res(APP, id)), 8_000) ?: error("the old app has no $id on the screen")
+    fun old(id: String): UiObject2 = device.wait(Until.findObject(By.res(APP, id)), PATIENCE) ?: error("the old app has no $id on the screen")
 
     fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
     fun seePart(text: String) = until("nothing with \"$text\"") { device.hasObject(By.textContains(text)) }
@@ -112,7 +119,9 @@ class Phone : TestWatcher() {
     /** The screen may be drawn anew between finding something and touching it. Then one looks again, as the eye does. */
     fun <T> steady(act: () -> T): T { repeat(4) { try { return act() } catch (_: StaleObjectException) { android.os.SystemClock.sleep(150) } }; return act() }
     /** A picture or an icon, by what it is called for those who do not see it. */
-    fun pressPicture(name: String) { steady { (device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\"")).click() }; device.waitForIdle() }
+    fun pressPicture(name: String) { steady { (device.wait(Until.findObject(By.desc(name)), PATIENCE) ?: error("no picture \"$name\"")).click() }; device.waitForIdle() }
+    /** Waits until the page says exactly this. */
+    fun reads(text: String) = until("the page does not say \"$text\"") { written == text }
     /** What is written on the page now. */
     val written: String get() = steady { page().text.orEmpty() }
     fun write(text: String) = steady { page().text = text }
@@ -124,14 +133,14 @@ class Phone : TestWatcher() {
         check(device.wait(window, 10_000)) { "the phone does not ask; the screen says ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
         android.os.SystemClock.sleep(800); if (code != null) { shell("input text $code"); device.pressEnter(); android.os.SystemClock.sleep(1_500) }
     }
-    fun seePicture(name: String): UiObject2 = device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
+    fun seePicture(name: String): UiObject2 = device.wait(Until.findObject(By.desc(name)), PATIENCE) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
     fun back() { device.pressBack(); device.waitForIdle() }
 
     /** Waits, and looks further down the page when there is more. */
     private fun find(text: String): UiObject2? {
         device.wait(Until.findObject(By.text(text)), 8_000)?.let { return it }
         device.findObject(By.pkg(APP).scrollable(true))?.let { it.setGestureMargin(it.visibleBounds.height() / 6); it.scrollUntil(Direction.DOWN, Until.hasObject(By.text(text))) }
-        return device.findObject(By.text(text))
+        return device.wait(Until.findObject(By.text(text)), PATIENCE - 8_000)
     }
     fun words(): List<String> = device.findObjects(By.pkg(APP).text(Pattern.compile("(?s).+"))).mapNotNull { runCatching { it.text }.getOrNull() }
 
@@ -143,7 +152,7 @@ class Phone : TestWatcher() {
     /** Finds it in the phone's own list of files, which looks different on each Android. */
     fun chooseFile(name: String) {
         val file = By.text(name); if (device.wait(Until.hasObject(file), 6_000) != true) { device.wait(Until.findObject(By.desc(Pattern.compile("(?i)show roots"))), 4_000)?.click(); device.wait(Until.findObject(By.text(Pattern.compile("(?i)downloads?"))), 4_000)?.click() }
-        steady { (device.wait(Until.findObject(file), 8_000) ?: error("no $name among ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}")).click() }; device.waitForIdle()
+        steady { (device.wait(Until.findObject(file), PATIENCE) ?: error("no $name among ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}")).click() }; device.waitForIdle()
     }
 
     /** Installs a package that the tests carry with them. */

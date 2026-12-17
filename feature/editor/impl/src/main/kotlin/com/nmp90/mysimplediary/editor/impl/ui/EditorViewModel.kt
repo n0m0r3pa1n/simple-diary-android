@@ -31,9 +31,11 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -114,6 +116,9 @@ class EditorViewModel(
         EditorState(day, today, n?.time, (m.tags + inText).distinctBy(String::lowercase), inText.toSet(), known, Backdrop.of(n?.background), EntryFont.of(if (n == null) m.font else n.font), size.coerceIn(EntryFont.SIZES), n?.pinned == true, m.blank, tracker, m.track?.level,
             if (ask && m.blank && day == today) Asked(day, m.another, own) else null, templates, has, m.stuck, key.note == null)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val followed = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    /** The whole text, when it was changed by another screen while the page is open. */
+    val outside: Flow<String> = followed
     /** True when there is nothing to show, because the entry was deleted elsewhere. */
     val missing = MutableStateFlow(false)
 
@@ -124,7 +129,7 @@ class EditorViewModel(
             if (n != null) { text = n.text; val inText = Tags.inText(n.text); mine.value = Mine(true, id = n.id, tags = n.tags.filterNot { t -> inText.any { it.equals(t, ignoreCase = true) } }, inText = inText, font = n.font, track = n.track, blank = n.text.isBlank()) }
             else mine.value = Mine(true, day = key.day?.takeIf { it < clock.today() }, tags = listOfNotNull(key.tag), font = letters.forNewEntries.first())
             // An older version was brought back on another screen: the page follows, unless there are newer words here.
-            launch { note.collect { if (it != null && !changed && it.text != text && !writing.isLocked) { text = it.text; mine.update { m -> m.copy(blank = it.text.isBlank(), inText = Tags.inText(it.text)) } } } }
+            launch { note.collect { if (it != null && !changed && it.text != text && !writing.isLocked) { text = it.text; followed.tryEmit(it.text); mine.update { m -> m.copy(blank = it.text.isBlank(), inText = Tags.inText(it.text)) } } } }
             for (t in typed) { delay(PAUSE); if (!write()) { delay(AGAIN); typed.trySend(Unit) } }
         }
     }
