@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.base.GraphOwner
+import com.nmp90.mysimplediary.dictation.api.ui.DictateKey
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.navigation.FrontDoor
 import com.nmp90.mysimplediary.reminders.impl.R
@@ -49,7 +50,7 @@ class PhoneNudge(private val context: Context, private val door: FrontDoor) : Nu
         fun go(request: Int, intent: Intent) = PendingIntent.getActivity(context, request, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val write = go(1, door.intent(EditorKey()))
         shown.notify(ID, NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.reminders_small).setColor(context.getColor(R.color.reminders_accent)).setContentTitle(context.getString(R.string.reminders_says)).setContentText(context.getString(R.string.reminders_says_more))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(write).addAction(0, context.getString(R.string.reminders_write), write).build())
+            .setCategory(NotificationCompat.CATEGORY_REMINDER).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(write).addAction(0, context.getString(R.string.reminders_write), write).addAction(0, context.getString(R.string.reminders_say), go(2, door.intent(DictateKey()))).build())
     }
     override fun hide() = shown.cancel(ID)
     private companion object { const val CHANNEL = "reminder"; const val ID = 1 }

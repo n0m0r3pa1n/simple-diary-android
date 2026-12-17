@@ -3,4 +3,5 @@
     <string name="widget_detail">Five faces. One press is an entry.</string>
     <string name="widget_write">Write</string>
     <string name="widget_chosen">%1$s, chosen today</string>
+    <string name="widget_tell">Tell it instead of writing</string>
 </resources>

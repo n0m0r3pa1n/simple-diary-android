@@ -33,7 +33,7 @@ class FacesPictureTest : PictureTest() {
         compose.runOnUiThread { val frame = FrameLayout(compose.activity); frame.addView(views.apply(compose.activity, frame)); compose.activity.setContentView(frame, ViewGroup.LayoutParams((size.width.value * d).toInt(), (size.height.value * d).toInt())) }; compose.waitForIdle()
         fun look(v: View) { v.contentDescription?.let { said += it.toString() }; if (v is ViewGroup) for (i in 0 until v.childCount) look(v.getChildAt(i)) }; val frame = compose.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0); look(frame); frame.captureRoboImage("src/test/pictures/$name.png"); return said
     }
-    @Test fun `five faces, each with its word`() { assertThat(shown("widget", FacesWidget.TALL, Asked(feeling, 4, Look()))).containsExactly("Awful", "Bad", "Okay", "Good, chosen today", "Great").inOrder() }
+    @Test fun `five faces, each with its word`() { assertThat(shown("widget", FacesWidget.TALL, Asked(feeling, 4, Look()))).containsExactly("Tell it instead of writing", "Awful", "Bad", "Okay", "Good, chosen today", "Great").inOrder() }
     @Test fun `small and in another look`() { assertThat(shown("widget-small", FacesWidget.SMALL, Asked(feeling, null, Look()), DiaryLook(Palette.Rose, true))).hasSize(5) }
-    @Test fun `with nothing to follow one can still write`() { assertThat(shown("widget-write", FacesWidget.TALL, Asked(null, null, Look()))).isEmpty() }
+    @Test fun `with nothing to follow one can still write`() { assertThat(shown("widget-write", FacesWidget.TALL, Asked(null, null, Look()))).containsExactly("Tell it instead of writing") }
 }

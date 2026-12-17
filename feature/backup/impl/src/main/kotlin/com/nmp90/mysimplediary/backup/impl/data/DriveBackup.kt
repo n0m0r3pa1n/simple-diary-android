@@ -143,6 +143,6 @@ class DriveBackup(
         var ROUNDS = 600_000
         private val NAME = Regex("copy-(\\d+)-(\\d+)-(\\d+)"); private val LENIENT = Json { ignoreUnknownKeys = true }
         /** What belongs to this phone and not to the diary. */
-        private val PRIVATE = listOf("plus.", "lock.", "backup.")
+        private val PRIVATE = listOf("plus.", "lock.", "backup.", "voice.")
     }
 }

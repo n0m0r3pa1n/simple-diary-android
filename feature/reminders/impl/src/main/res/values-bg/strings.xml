@@ -22,4 +22,5 @@
     <string name="reminders_add">Добави още едно</string>
     <string name="reminders_remove">Махни това</string>
     <string name="reminders_plus">PLUS</string>
+    <string name="reminders_say">Кажи го</string>
 </resources>

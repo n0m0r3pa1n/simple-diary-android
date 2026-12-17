@@ -3,4 +3,5 @@
     <string name="widget_detail">Пет изражения. Едно докосване е запис.</string>
     <string name="widget_write">Пиши</string>
     <string name="widget_chosen">%1$s, избрано днес</string>
+    <string name="widget_tell">Разкажи, вместо да пишеш</string>
 </resources>

@@ -103,4 +103,5 @@
         <item>"# This evening\n**What stays with me from today**\n\n**What I let go of**\n\n**Tomorrow**\n- [ ] "</item>
         <item>"# My goal\n**Why it matters to me**\n\n**The next small steps**\n- [ ] \n- [ ] \n- [ ] "</item>
     </string-array>
+    <string name="editor_tell">Tell it</string>
 </resources>

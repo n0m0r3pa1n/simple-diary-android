@@ -6,6 +6,7 @@ import android.content.Intent
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.billing.Shop
 import com.nmp90.mysimplediary.drive.Drive
+import com.nmp90.mysimplediary.speech.Ear
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.Track
@@ -31,6 +32,7 @@ import kotlin.time.Duration.Companion.minutes
 object TestWorld {
     @Provides @SingleIn(AppScope::class) fun clock(context: Context): DiaryClock = MovableClock(context)
     @Provides @SingleIn(AppScope::class) fun drive(context: Context): Drive = TestDrive(context)
+    @Provides @SingleIn(AppScope::class) fun ear(): Ear = TestEar()
     @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = TestShop(context)
 }
 
@@ -51,7 +53,7 @@ class MovableClock(private val context: Context) : DiaryClock {
  */
 class TestRemote : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MovableClock.move(context, intent.getLongExtra("minutes", 0)); intent.getStringExtra("shop")?.let { TestShop.tell(context, it) }; intent.getStringExtra("drive")?.let { TestDrive.tell(context, it, intent.getIntExtra("left", 4)) }; val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
+        MovableClock.move(context, intent.getLongExtra("minutes", 0)); intent.getStringExtra("say")?.let(TestEar::say); intent.getStringExtra("shop")?.let { TestShop.tell(context, it) }; intent.getStringExtra("drive")?.let { TestDrive.tell(context, it, intent.getIntExtra("left", 4)) }; val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             graph.opening.state.first { it != DiaryOpening.State.Opening }
             // As the system says when the person changes the hour.
@@ -66,6 +68,8 @@ class TestRemote : BroadcastReceiver() {
             }; graph.notes.save(NoteDraft(day = LocalDate(today.year - 1, today.month, minOf(today.day, 28)), text = "преди година")) }
             answer.resultData = when (tell) {
                 "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
+                // Every file that the app has made, by its name.
+                "files" -> listOfNotNull(context.dataDir, context.getExternalFilesDir(null), context.externalCacheDir).flatMap { it.walkTopDown().filter { f -> f.isFile } }.joinToString("|") { it.name }
                 "now" -> graph.clock.now().toLocalDateTime(graph.clock.zone()).time.toString()
                 "count" -> graph.facts.between(LocalDate(1, 1, 1), LocalDate(9999, 1, 1)).first().values.sumOf { it.notes }.toString()
                 "marks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().mapNotNull { h -> h.note.track?.let { "${it.tracker} ${it.level} ${h.note.text}" } }.joinToString("|")

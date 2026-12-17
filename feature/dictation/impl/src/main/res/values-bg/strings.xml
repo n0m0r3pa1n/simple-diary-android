@@ -1,0 +1,32 @@
+<resources>
+    <string name="dictate_close">Затвори</string>
+    <string name="dictate_intro">Разкажи как мина денят ти</string>
+    <string name="dictate_text_only">Пази се само текстът</string>
+    <string name="dictate_text_only_detail">Дневникът никога не записва звука.</string>
+    <string name="dictate_online">Услугата на телефона превръща речта в текст</string>
+    <string name="dictate_online_detail">На този език гласът ти минава през интернет до услугата за реч на телефона, обикновено на Google.</string>
+    <string name="dictate_on_phone">Гласът ти остава на телефона</string>
+    <string name="dictate_on_phone_detail">Този език се разпознава тук, без интернет.</string>
+    <string name="dictate_edit">Поправя се като всеки запис</string>
+    <string name="dictate_edit_detail">Оправи думи, добави изражение, тагове или фон.</string>
+    <string name="dictate_speak">Говоря на</string>
+    <string name="dictate_allow">Разреши микрофона</string>
+    <string name="dictate_rather_type">Предпочитам да пиша</string>
+    <string name="dictate_listening">Слушам</string>
+    <string name="dictate_listening_detail">Спри за миг, за да завършиш изречение</string>
+    <string name="dictate_paused">Не слушам</string>
+    <string name="dictate_paused_detail">Казаното дотук е запазено.</string>
+    <string name="dictate_quiet">От известно време не се чува нищо, затова микрофонът е спрян.</string>
+    <string name="dictate_offline">Няма интернет в момента</string>
+    <string name="dictate_offline_detail">За този език трябва връзка, за да стане речта текст. Казаното дотук е запазено.</string>
+    <string name="dictate_no_microphone">Микрофонът не е разрешен</string>
+    <string name="dictate_no_microphone_detail">Разреши го от настройките на телефона или пиши.</string>
+    <string name="dictate_broken">Телефонът не може да превърне речта в текст сега</string>
+    <string name="dictate_broken_detail">Може друго приложение да ползва микрофона или телефонът да няма услуга за реч. Казаното дотук е запазено.</string>
+    <string name="dictate_pause">Пауза</string>
+    <string name="dictate_done">Готово</string>
+    <string name="dictate_go_on">Продължи</string>
+    <string name="dictate_again">Опитай пак</string>
+    <string name="dictate_keep_typing">Продължи с писане</string>
+    <string name="dictate_settings">Към настройките</string>
+</resources>

@@ -9,6 +9,8 @@ import com.nmp90.mysimplediary.billing.Shop
 import com.nmp90.mysimplediary.drive.Drive
 import com.nmp90.mysimplediary.drive.GoogleDrive
 import com.nmp90.mysimplediary.drive.GoogleKeys
+import com.nmp90.mysimplediary.speech.Ear
+import com.nmp90.mysimplediary.speech.PhoneEar
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -19,6 +21,7 @@ import dev.zacsweers.metro.SingleIn
 object RealWorld {
     @Provides fun clock(): DiaryClock = SystemDiaryClock()
     @Provides @SingleIn(AppScope::class) fun drive(context: Context): Drive = GoogleDrive(GoogleKeys(context))
+    @Provides @SingleIn(AppScope::class) fun ear(context: Context): Ear = PhoneEar(context)
     /** The same names are in Play Console. They cannot be changed there once they are for sale. */
     @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = PlayShop(context, Goods("diary_plus", "monthly", "yearly", "diary_plus_lifetime"))
 }

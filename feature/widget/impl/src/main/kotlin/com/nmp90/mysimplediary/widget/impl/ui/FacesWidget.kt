@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -49,6 +50,7 @@ import com.nmp90.mysimplediary.art.Level
 import com.nmp90.mysimplediary.art.faceBitmap
 import com.nmp90.mysimplediary.base.GraphOwner
 import com.nmp90.mysimplediary.base.StartTask
+import com.nmp90.mysimplediary.dictation.api.ui.DictateKey
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.navigation.FrontDoor
 import com.nmp90.mysimplediary.ui.DiaryLook
@@ -83,7 +85,8 @@ private fun colorsOf(look: Look) = (if (look.palette == LookPalette.Rose) Palett
 @Composable internal fun Faces(asked: Asked, door: FrontDoor) {
     val context = LocalContext.current; val tall = LocalSize.current.height >= FacesWidget.TALL.height; val t = asked.tracker; val ink = GlanceTheme.colors.onSurface
     Column(GlanceModifier.fillMaxSize().background(GlanceTheme.colors.surface).cornerRadius(26.dp).padding(horizontal = 4.dp, vertical = if (tall) 8.dp else 0.dp), Alignment.CenterVertically, Alignment.CenterHorizontally) {
-        if (tall || t == null) Text(t?.question?.text(context) ?: context.getString(R.string.widget_write), GlanceModifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).clickable(actionStartActivity(door.intent(EditorKey()))), TextStyle(ink, 17.sp, FontWeight.Medium))
+        if (tall || t == null) Row(GlanceModifier.fillMaxWidth(), Alignment.Start, Alignment.CenterVertically) { Text(t?.question?.text(context) ?: context.getString(R.string.widget_write), GlanceModifier.defaultWeight().padding(horizontal = 14.dp, vertical = 8.dp).clickable(actionStartActivity(door.intent(EditorKey()))), TextStyle(ink, 17.sp, FontWeight.Medium))
+            Box(GlanceModifier.size(48.dp).clickable(actionStartActivity(door.intent(DictateKey()))).semantics { contentDescription = context.getString(R.string.widget_tell) }, Alignment.Center) { Box(GlanceModifier.size(40.dp).cornerRadius(20.dp).background(GlanceTheme.colors.primary), Alignment.Center) { Image(ImageProvider(R.drawable.widget_microphone), null, GlanceModifier.size(20.dp), colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary)) } } }
         if (t != null) Row(GlanceModifier.fillMaxWidth(), Alignment.CenterHorizontally, Alignment.CenterVertically) { for (l in Level.entries) {
             val on = l.number == asked.level; val name = context.getString(l.title)
             Box(GlanceModifier.defaultWeight(), Alignment.Center) { Box(GlanceModifier.size(48.dp).cornerRadius(24.dp).run { if (on) background(GlanceTheme.colors.primaryContainer) else this }.clickable(actionRunCallback<MarkFace>(actionParametersOf(FacesWidget.LEVEL to l.number))).semantics { contentDescription = if (on) context.getString(R.string.widget_chosen, name) else name }, Alignment.Center) {

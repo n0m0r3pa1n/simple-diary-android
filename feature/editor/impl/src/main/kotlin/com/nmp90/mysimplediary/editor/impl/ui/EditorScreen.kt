@@ -105,12 +105,12 @@ import kotlin.uuid.Uuid
 internal class EditorActions(
     val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {}, val onFeel: (Int) -> Unit = {},
     val onBackground: () -> Unit = {}, val onFont: () -> Unit = {}, val onPin: () -> Unit = {}, val onShare: () -> Unit = {}, val onDelete: () -> Unit = {},
-    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {}, val onPlusTemplates: () -> Unit = {},
+    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {}, val onPlusTemplates: () -> Unit = {}, val onTell: () -> Unit = {},
 )
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable internal fun EditorRoute(
-    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, onVersions: (Long) -> Unit, onPlusTemplates: () -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
+    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, onVersions: (Long) -> Unit, onPlusTemplates: () -> Unit, onTell: (Long) -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
     model: EditorViewModel = assistedMetroViewModel<EditorViewModel, EditorViewModel.Factory> { create(key, name) },
 ) {
     val state by model.state.collectAsStateWithLifecycle(); val missing by model.missing.collectAsStateWithLifecycle(); val context = LocalContext.current
@@ -120,7 +120,7 @@ internal class EditorActions(
     val actions = remember(model, notices, context) {
         EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, model::feel, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
             { model.pin { kept -> if (!kept) notices.show(Notice(Words.Res(R.string.editor_three_pinned))) } }, { context.share(Markdown.readable(model.text)) },
-            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) }, onPlusTemplates)
+            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) }, onPlusTemplates, { model.withEntry(onTell) })
     }
     Box(Modifier.fillMaxSize().background(Diary.colors.room)) { state?.let { EditorScreen(it, actions) } }
 }
@@ -149,7 +149,7 @@ private enum class Over { Tags, Entry, Day, Photo, Templates }
                 }
                 if (state.stuck) Text(stringResource(R.string.editor_stuck), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.error).padding(horizontal = 20.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.onError, style = MaterialTheme.typography.bodyMedium)
                 Words(state, source, actions, pen, inks, Modifier.weight(1f), { open(Over.Templates) }) { pressed = it; open(Over.Photo) }
-                Tools(pen, actions.onAddPhoto)
+                Tools(pen, actions.onAddPhoto, actions.onTell)
             }
         }
     }
@@ -231,11 +231,12 @@ private enum class Over { Tags, Entry, Day, Photo, Templates }
     }
 }
 
-@Composable private fun Tools(pen: Pen, onPhoto: () -> Unit) = Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
+@Composable private fun Tools(pen: Pen, onPhoto: () -> Unit, onTell: () -> Unit) = Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
     Row(Modifier.navigationBarsPadding().imePadding().heightIn(min = 60.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) {
         @Composable fun block(icon: ImageVector, name: Int, block: Block) = Tool(icon, stringResource(name), pen.shape.block == block) { pen.block(block) }
         @Composable fun mark(icon: ImageVector, name: Int, mark: Mark) = Tool(icon, stringResource(name), mark in pen.shape.marks) { pen.mark(mark) }
         IconButton(onPhoto, Modifier.size(48.dp)) { Icon(DiaryIcons.Picture, stringResource(R.string.editor_photo), Modifier.size(23.dp)) }
+        IconButton(onTell, Modifier.size(48.dp)) { Icon(DiaryIcons.Microphone, stringResource(R.string.editor_tell), Modifier.size(23.dp)) }
         block(DiaryIcons.Bullets, R.string.editor_bullets, Block.Bullet); block(DiaryIcons.Checks, R.string.editor_checks, Block.Check); block(DiaryIcons.Heading, R.string.editor_heading, Block.Heading)
         mark(DiaryIcons.Bold, R.string.editor_bold, Mark.Bold); mark(DiaryIcons.Italic, R.string.editor_italic, Mark.Italic)
         block(DiaryIcons.Numbers, R.string.editor_numbers, Block.Number); block(DiaryIcons.Quote, R.string.editor_quote, Block.Quote)

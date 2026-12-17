@@ -70,6 +70,11 @@ class Phone : TestWatcher() {
     /** How the shop of the test build behaves from now on; see TestShop. */
     fun shop(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es shop $what"); device.waitForIdle() }
 
+    /** A voice beside the phone; see TestEar. "silence", "offline" and "broken" are not words but what happens. */
+    fun say(words: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es say ${words.replace(' ', '_')}"); device.waitForIdle() }
+    /** The system asks whether the app may use something, in the words of each Android. */
+    fun allow(yes: Boolean) { val answer = By.text(Pattern.compile(if (yes) "(?i)while using the app|allow" else "(?i)don.t allow|deny")).clickable(true); until("the phone does not ask") { device.findObject(answer) != null }; steady { device.findObject(answer).click() }; device.waitForIdle() }
+
     /** What happens with Google Drive from now on; see TestDrive. */
     fun drive(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es drive $what"); device.waitForIdle() }
     /** Another phone with the same Google account: the app is as new, and only what is in Drive is still there. */

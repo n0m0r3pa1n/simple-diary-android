@@ -1,0 +1,32 @@
+<resources>
+    <string name="dictate_close">Close</string>
+    <string name="dictate_intro">Tell it how your day went</string>
+    <string name="dictate_text_only">Only the text is kept</string>
+    <string name="dictate_text_only_detail">The diary never saves the sound.</string>
+    <string name="dictate_online">Your phone\'s service turns speech into text</string>
+    <string name="dictate_online_detail">In this language your voice goes over the internet to the speech service of your phone, usually Google\'s.</string>
+    <string name="dictate_on_phone">Your voice stays on this phone</string>
+    <string name="dictate_on_phone_detail">This language is recognised here, without the internet.</string>
+    <string name="dictate_edit">Edit it like any entry</string>
+    <string name="dictate_edit_detail">Fix words, add a face, tags or a background.</string>
+    <string name="dictate_speak">I speak in</string>
+    <string name="dictate_allow">Allow the microphone</string>
+    <string name="dictate_rather_type">I\'d rather type</string>
+    <string name="dictate_listening">Listening</string>
+    <string name="dictate_listening_detail">Pause for a moment to end a sentence</string>
+    <string name="dictate_paused">Not listening</string>
+    <string name="dictate_paused_detail">What you said so far is saved.</string>
+    <string name="dictate_quiet">Nothing was heard for a while, so the microphone was turned off.</string>
+    <string name="dictate_offline">No internet right now</string>
+    <string name="dictate_offline_detail">This language needs a connection to turn speech into text. What you said so far is saved.</string>
+    <string name="dictate_no_microphone">The microphone is not allowed</string>
+    <string name="dictate_no_microphone_detail">You can allow it in the settings of the phone, or type instead.</string>
+    <string name="dictate_broken">Your phone cannot turn this into text now</string>
+    <string name="dictate_broken_detail">Another app may be using the microphone, or the phone has no speech service. What you said so far is saved.</string>
+    <string name="dictate_pause">Pause</string>
+    <string name="dictate_done">Done</string>
+    <string name="dictate_go_on">Go on</string>
+    <string name="dictate_again">Try again</string>
+    <string name="dictate_keep_typing">Keep typing</string>
+    <string name="dictate_settings">Open settings</string>
+</resources>

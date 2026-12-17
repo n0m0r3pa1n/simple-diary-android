@@ -74,7 +74,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.LocalDate
 
 /** Where a touch on the journal leads. */
-internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTrack: (String) -> Unit = {}, val onTrackers: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onSearch: () -> Unit = {}, val onBringBack: () -> Unit = {})
+internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTrack: (String) -> Unit = {}, val onTrackers: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onSearch: () -> Unit = {}, val onBringBack: () -> Unit = {}, val onTell: () -> Unit = {})
 
 @Composable internal fun JournalRoute(ways: JournalWays, model: JournalViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle(); val earlier = model.earlier.collectAsLazyPagingItems()
@@ -124,7 +124,8 @@ internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> U
         }
         Surface(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), RoundedCornerShape(26.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 4.dp) {
             Column(Modifier.padding(bottom = 12.dp)) {
-                Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = ways.onWrite).heightIn(min = 68.dp).padding(horizontal = 18.dp), Alignment.CenterStart) { Text(stringResource(R.string.journal_what), color = MaterialTheme.colorScheme.onSurfaceVariant, style = EntryFont.Friendly.text(20)) }
+                Row(Modifier.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f).clickable(role = Role.Button, onClick = ways.onWrite).heightIn(min = 68.dp).padding(horizontal = 18.dp), Alignment.CenterStart) { Text(stringResource(R.string.journal_what), color = MaterialTheme.colorScheme.onSurfaceVariant, style = EntryFont.Friendly.text(20)) }
+                    Surface(ways.onTell, shape = CircleShape, color = MaterialTheme.colorScheme.primary) { Box(Modifier.size(50.dp), Alignment.Center) { Icon(DiaryIcons.Microphone, stringResource(R.string.journal_tell), Modifier.size(22.dp)) } } }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                     for (t in state.trackers) Surface({ ways.onTrack(t.id) }, shape = CircleShape, color = Diary.colors.soft, contentColor = MaterialTheme.colorScheme.onSurface) { Row(Modifier.heightIn(min = 48.dp).padding(start = 5.dp, end = 12.dp), Arrangement.spacedBy(3.dp), Alignment.CenterVertically) { Face(Character.of(t.character) ?: Character.Cat, Level.Good, tint = t.tint, size = 31.dp); Text(t.name.text(), style = MaterialTheme.typography.labelMedium) } }
                     val choose = stringResource(R.string.journal_trackers)

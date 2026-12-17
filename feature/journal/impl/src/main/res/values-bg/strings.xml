@@ -18,4 +18,5 @@
     <string name="journal_first_words">Стига и една дума.</string>
     <string name="journal_first_faces">Стига и една дума. Или докосни %1$s и избери изражение.</string>
     <string name="journal_or">или</string>
+    <string name="journal_tell">Разкажи, вместо да пишеш</string>
 </resources>

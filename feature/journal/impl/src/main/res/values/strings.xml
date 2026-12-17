@@ -18,4 +18,5 @@
     <string name="journal_first_words">One word is enough.</string>
     <string name="journal_first_faces">One word is enough. Or tap %1$s and pick a face.</string>
     <string name="journal_or">or</string>
+    <string name="journal_tell">Tell it instead of writing</string>
 </resources>
