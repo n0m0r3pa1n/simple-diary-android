@@ -78,7 +78,7 @@ private const val SMALL = 15
 @Composable fun EntryCard(entry: EntryBrief, onOpen: () -> Unit, onTag: ((String) -> Unit)?, modifier: Modifier = Modifier) {
     val b = entry.backdrop
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(24.dp), b?.paper ?: MaterialTheme.colorScheme.surfaceContainerLowest, if (b == null) MaterialTheme.colorScheme.onSurface else Color.Unspecified, shadowElevation = 1.dp) {
-        Column { if (b is Backdrop.Picture) BackdropImage(b, Modifier.fillMaxWidth().height(112.dp), tiny = true); EntryLine(entry, onOpen, onTag, Modifier.padding(horizontal = 18.dp)) }
+        Column { if (b != null && b !is Backdrop.Plain) BackdropImage(b, Modifier.fillMaxWidth().height(112.dp), tiny = true); EntryLine(entry, onOpen, onTag, Modifier.padding(horizontal = 18.dp)) }
     }
 }
 

@@ -63,6 +63,7 @@ import com.nmp90.mysimplediary.art.Scene
 import com.nmp90.mysimplediary.reminders.api.domain.Reminder
 import com.nmp90.mysimplediary.reminders.impl.R
 import com.nmp90.mysimplediary.ui.BackButton
+import com.nmp90.mysimplediary.ui.Badge
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryCard
 import com.nmp90.mysimplediary.ui.DiaryIcons
@@ -77,41 +78,48 @@ import kotlinx.datetime.LocalTime
 
 private const val NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 
-@Composable internal fun RemindersRoute(onBack: () -> Unit, model: RemindersViewModel = metroViewModel()) {
+@Composable internal fun RemindersRoute(onBack: () -> Unit, onPlus: () -> Unit, model: RemindersViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle(); val context = LocalContext.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.look() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.look() }
-    state?.let { s -> RemindersScreen(s, onBack, { context.openNotificationSettings() }) { how -> val was = s.reminder.on; model.change(how); if (!was && how(s.reminder).on && !s.allowed && Build.VERSION.SDK_INT >= 33) ask.launch(NOTIFICATIONS) } }
+    state?.let { s -> fun askIfNeeded() { if (!s.allowed && Build.VERSION.SDK_INT >= 33) ask.launch(NOTIFICATIONS) }
+        RemindersScreen(s, onBack, { context.openNotificationSettings() }, { if (s.plus) { model.add(); askIfNeeded() } else onPlus() }, model::remove) { r, how -> model.change(r.id, how); if (!r.on && how(r).on) askIfNeeded() }
+    }
 }
 
 private fun Context.openNotificationSettings() = startActivity((if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName) else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
-@Composable internal fun RemindersScreen(state: RemindersState, onBack: () -> Unit, onSettings: () -> Unit, onChange: ((Reminder) -> Reminder) -> Unit) {
-    val r = state.reminder; var picking by rememberSaveable { mutableStateOf(false) }
+@Composable internal fun RemindersScreen(state: RemindersState, onBack: () -> Unit, onSettings: () -> Unit, onAdd: () -> Unit = {}, onRemove: (Int) -> Unit = {}, onChange: (Reminder, (Reminder) -> Reminder) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf<Int?>(null) }
     Box(Modifier.fillMaxSize().background(Diary.colors.room)) {
-        if (LocalDensity.current.fontScale <= 1.3f) Corner(Scene.Evening, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter)
+        if (LocalDensity.current.fontScale <= 1.3f && state.all.size == 1) Corner(Scene.Evening, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter)
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 20.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) { BackButton(onBack); Text(stringResource(R.string.reminders_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall) }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
-                DiaryCard {
-                    DiaryRow(stringResource(r.part), checked = r.on, onChecked = { on -> onChange { it.copy(on = on) } })
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-                        Round(DiaryIcons.Minus, stringResource(R.string.reminders_earlier)) { onChange { it.copy(time = it.time.plus(-STEP)) } }
-                        val said = stringResource(R.string.reminders_time, timeText(r.time)); Text(timeText(r.time), Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { picking = true }.semantics { contentDescription = said }.padding(horizontal = 8.dp), style = MaterialTheme.typography.displayMedium, maxLines = 1)
-                        Round(DiaryIcons.Plus, stringResource(R.string.reminders_later)) { onChange { it.copy(time = it.time.plus(STEP)) } }
-                    }
-                    Days(r) { d -> onChange { it.copy(days = if (d in it.days) it.days - d else it.days + d) } }
-                    DiaryRow(stringResource(R.string.reminders_skip), detail = stringResource(R.string.reminders_skip_detail), icon = DiaryIcons.Check, divided = true, checked = r.skipWritten, onChecked = { on -> onChange { it.copy(skipWritten = on) } })
-                }
-                if (r.on && !state.allowed) Surface(Modifier.fillMaxWidth(), RoundedCornerShape(22.dp), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer) { Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp)) { Text(stringResource(R.string.reminders_not_allowed), style = MaterialTheme.typography.bodyMedium); TextButton(onSettings, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.reminders_allow)) } } }
+                for (r in state.all) One(r, { picking = r.id }, { onRemove(r.id) }) { how -> onChange(r, how) }
+                if (state.all.any { it.on } && !state.allowed) Surface(Modifier.fillMaxWidth(), RoundedCornerShape(22.dp), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer) { Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp)) { Text(stringResource(R.string.reminders_not_allowed), style = MaterialTheme.typography.bodyMedium); TextButton(onSettings, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.reminders_allow)) } } }
+                if (state.all.size < Reminder.MOST) DiaryCard { DiaryRow(stringResource(R.string.reminders_add), icon = DiaryIcons.Plus, arrow = false, onClick = onAdd) { if (!state.plus) Badge(stringResource(R.string.reminders_plus)) } }
                 SectionTitle(stringResource(R.string.reminders_what))
                 DiaryCard { Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Face(Character.Cat, Level.Good, size = 46.dp); Column { Text(stringResource(R.string.reminders_says), style = MaterialTheme.typography.titleSmall); Text(stringResource(R.string.reminders_says_more), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) } } }
                 Box(Modifier.size(170.dp))
             }
         }
     }
-    if (picking) PickTime(r.time, { picking = false }) { t -> picking = false; onChange { it.copy(time = t) } }
+    state.all.firstOrNull { it.id == picking }?.let { r -> PickTime(r.time, { picking = null }) { t -> picking = null; onChange(r) { it.copy(time = t) } } }
 }
+
+@Composable private fun One(r: Reminder, onPick: () -> Unit, onRemove: () -> Unit, onChange: ((Reminder) -> Reminder) -> Unit) =
+    DiaryCard {
+        DiaryRow(stringResource(r.part), checked = r.on, onChecked = { on -> onChange { it.copy(on = on) } })
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+            Round(DiaryIcons.Minus, stringResource(R.string.reminders_earlier)) { onChange { it.copy(time = it.time.plus(-STEP)) } }
+            val said = stringResource(R.string.reminders_time, timeText(r.time)); Text(timeText(r.time), Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onPick() }.semantics { contentDescription = said }.padding(horizontal = 8.dp), style = MaterialTheme.typography.displayMedium, maxLines = 1)
+            Round(DiaryIcons.Plus, stringResource(R.string.reminders_later)) { onChange { it.copy(time = it.time.plus(STEP)) } }
+        }
+        Days(r) { d -> onChange { it.copy(days = if (d in it.days) it.days - d else it.days + d) } }
+        DiaryRow(stringResource(R.string.reminders_skip), detail = stringResource(R.string.reminders_skip_detail), icon = DiaryIcons.Check, divided = true, checked = r.skipWritten, onChecked = { on -> onChange { it.copy(skipWritten = on) } })
+        if (r.id != Reminder.FIRST) DiaryRow(stringResource(R.string.reminders_remove), icon = DiaryIcons.Delete, divided = true, arrow = false, color = MaterialTheme.colorScheme.error, onClick = onRemove)
+    }
 
 private const val STEP = 15
 private fun LocalTime.plus(minutes: Int) = ((hour * 60 + minute + minutes + 24 * 60) % (24 * 60)).let { LocalTime(it / 60, it % 60) }

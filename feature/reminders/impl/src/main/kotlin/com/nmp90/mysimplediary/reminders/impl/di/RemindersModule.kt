@@ -11,6 +11,7 @@ import com.nmp90.mysimplediary.reminders.impl.ui.RemindersRoute
 import com.nmp90.mysimplediary.reminders.impl.ui.part
 import com.nmp90.mysimplediary.settings.api.domain.SettingsEntry
 import com.nmp90.mysimplediary.settings.api.domain.SettingsGroup
+import com.nmp90.mysimplediary.plus.api.ui.PlusKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.map
 
 @ContributesTo(AppScope::class) @BindingContainer
 object RemindersModule {
-    @Provides @IntoSet fun reminders(navigator: () -> Navigator): Screen<*> = screen<RemindersKey> { RemindersRoute({ navigator().back() }) }
+    @Provides @IntoSet fun reminders(navigator: () -> Navigator): Screen<*> = screen<RemindersKey> { RemindersRoute({ navigator().back() }, { navigator().goTo(PlusKey(PlusKey.Wanted.Reminders)) }) }
     @Provides @IntoSet fun setting(reminders: Reminders): SettingsEntry = SettingsEntry("reminders", SettingsGroup.YourDay, 2, SettingsEntry.Icon.Bell, Words.Res(R.string.reminders_title),
-        reminders.daily.map { r -> if (r.on) Words.Res(R.string.reminders_now, listOf(Words.Res(r.part), Words.Time(r.time))) else Words.Res(R.string.reminders_off) }, SettingsEntry.Action.Open(RemindersKey))
+        reminders.all.map { all -> all.filter { it.on }.sortedBy { it.time }.let { on -> if (on.isEmpty()) Words.Res(R.string.reminders_off) else if (on.size == 1) on.single().let { Words.Res(R.string.reminders_now, listOf(Words.Res(it.part), Words.Time(it.time))) } else Words.Together(on.map { Words.Time(it.time) }) } }, SettingsEntry.Action.Open(RemindersKey))
 }

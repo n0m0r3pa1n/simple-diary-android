@@ -7,7 +7,7 @@ import com.nmp90.mysimplediary.base.FakeClock
 import com.nmp90.mysimplediary.base.MainDispatcherRule
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.editor.impl.data.StoredQuestions
-import com.nmp90.mysimplediary.editor.impl.domain.Questions
+import com.nmp90.mysimplediary.editor.impl.domain.Asked
 import com.nmp90.mysimplediary.notes.api.FakeNotes
 import com.nmp90.mysimplediary.notes.api.FakeTrash
 import com.nmp90.mysimplediary.notes.api.domain.Note
@@ -70,8 +70,11 @@ class EditorViewModelTest {
     @Test fun `the background is chosen before the first word and seen at once`() = test { val m = open(); var id = 0L; m.withEntry { id = it }; runCurrent(); notes.setBackground(id, "color:mint"); runCurrent(); assertThat(m.now.backdrop?.id).isEqualTo("color:mint"); m.type("x"); advanceTimeBy(1_000); assertThat(entry(id).run { text to background }).isEqualTo("x" to "color:mint") }
 
     @Test fun `the question is for an empty page of today, changes and can be turned off`() = test {
-        val m = open(); val first = m.now.question!!; m.anotherQuestion(); assertThat(m.now.question).isEqualTo(first + 1); m.type("x"); assertThat(m.now.question).isNull(); m.type(""); assertThat(m.now.question).isNotNull(); questions.set(false); runCurrent(); assertThat(m.now.question).isNull(); assertThat(questions.on.first()).isFalse()
-        assertThat(Questions.of(today, 0)).isNotEqualTo(Questions.of(LocalDate(2026, 12, 15), 0)); assertThat(Questions.of(LocalDate(1950, 1, 1), 0)).isAtLeast(0)
+        val m = open(); val first = m.now.question!!; m.anotherQuestion(); assertThat(m.now.question).isEqualTo(first.copy(another = 1)); m.type("x"); assertThat(m.now.question).isNull(); m.type(""); assertThat(m.now.question).isNotNull(); questions.set(false); runCurrent(); assertThat(m.now.question).isNull(); assertThat(questions.on.first()).isFalse()
+val diary = listOf("а", "б", "в"); fun of(day: LocalDate, another: Int = 0, own: List<String> = emptyList()) = Asked(day, another, own).of(diary)
+        assertThat(of(today)).isNotEqualTo(of(LocalDate(2026, 12, 15))); assertThat((0..2).map { of(today, it) }).containsExactlyElementsIn(diary); assertThat(diary).contains(of(LocalDate(1950, 1, 1)))
+        // Their own come first, one for each day, and then those of the diary.
+        assertThat(of(today, own = listOf("мой"))).isEqualTo("мой"); assertThat((0..3).map { of(today, it, listOf("мой")) }).containsExactly("мой", "а", "б", "в").inOrder()
     }
 
     @Test fun `the first photo is free, the second asks for plus, and those that are there stay`() = test {
@@ -88,4 +91,9 @@ class EditorViewModelTest {
     }
     @Test fun `kept in sight and let go`() = test { val m = open(EditorKey(7)); val said = ArrayList<Boolean>(); m.pin { said += it }; runCurrent(); assertThat(m.now.pinned).isTrue(); m.pin { said += it }; runCurrent(); assertThat(m.now.pinned).isFalse(); assertThat(said).containsExactly(true); for (i in 1..3) notes.save(com.nmp90.mysimplediary.notes.api.domain.NoteDraft(text = "$i"))!!.let { notes.pin(it) }; m.pin { said += it }; runCurrent(); assertThat(said).containsExactly(true, false) }
     @Test fun `an entry that is not there any more says so`() = test { val m = open(EditorKey(99)); runCurrent(); assertThat(m.missing.value).isTrue(); assertThat(m.state.value).isNull(); m.type("x"); m.flush(); runCurrent(); assertThat(notes.all.value).hasSize(1) }
+    @Test fun `templates and questions of the person are there`() = test { questions.setQuestions(listOf("мой?")); questions.setTemplates(listOf("# т")); val m = open(); assertThat(m.now.question!!.own).containsExactly("мой?"); assertThat(m.now.templates).containsExactly("# т"); assertThat(m.now.plus).isFalse(); plus.active.value = true; runCurrent(); assertThat(m.now.plus).isTrue() }
+    @Test fun `own starters are added, changed and removed`() = test {
+        val s = StartersViewModel(questions, plus); s.question(null, " Как спа?\nДобре ли? "); s.question(null, "  "); s.question(null, "б"); s.question(0, "а"); runCurrent(); assertThat(questions.questions.first()).containsExactly("а", "б").inOrder(); s.question(0, ""); s.question(7, ""); s.template(null, "\n# Т\n- [ ] \n"); s.set(false); runCurrent()
+        assertThat(questions.questions.first()).containsExactly("б"); assertThat(questions.templates.first()).containsExactly("# Т\n- [ ] "); assertThat(questions.on.first()).isFalse()
+    }
 }

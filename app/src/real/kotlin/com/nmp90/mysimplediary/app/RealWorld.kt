@@ -1,11 +1,20 @@
 package com.nmp90.mysimplediary.app
 
+import android.content.Context
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.base.SystemDiaryClock
+import com.nmp90.mysimplediary.billing.Goods
+import com.nmp90.mysimplediary.billing.PlayShop
+import com.nmp90.mysimplediary.billing.Shop
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 
 @ContributesTo(AppScope::class) @BindingContainer
-object RealWorld { @Provides fun clock(): DiaryClock = SystemDiaryClock() }
+object RealWorld {
+    @Provides fun clock(): DiaryClock = SystemDiaryClock()
+    /** The same names are in Play Console. They cannot be changed there once they are for sale. */
+    @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = PlayShop(context, Goods("diary_plus", "monthly", "yearly", "diary_plus_lifetime"))
+}

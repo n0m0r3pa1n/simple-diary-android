@@ -26,7 +26,7 @@ class LongTest {
 
     /** The bounds are wide, because machines differ; the numbers are in the log under "Speed". */
     @Test fun fiveThousandEntriesAreNotFelt() {
-        phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?"); phone.shell("am broadcast --receiver-foreground --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --ei fill 5000"); val end = System.currentTimeMillis() + 240_000
+        phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?"); phone.shell("am broadcast --receiver-foreground --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --ei fill 5000"); val end = System.currentTimeMillis() + 900_000
         while (phone.tell("count") != "5000") { check(System.currentTimeMillis() < end) { "only ${phone.tell("count")} entries" }; Thread.sleep(1_000) }
         val starts = List(4) { phone.stop(); Thread.sleep(800); phone.shell("am start -W -n $APP/com.nmp90.mysimplediary.app.DiaryActivity").substringAfter("TotalTime: ").substringBefore('\n').trim().toLong() }.sorted(); phone.see("What happened today?")
         phone.shell("dumpsys gfxinfo $APP reset"); val list = phone.device.findObject(By.pkg(APP).scrollable(true)); repeat(12) { list.fling(Direction.DOWN) }; val frames = phone.shell("dumpsys gfxinfo $APP"); val slow = Regex("Janky frames: \\d+ \\(([\\d.]+)%\\)").find(frames)?.groupValues?.get(1); val p90 = Regex("90th percentile: (\\d+)ms").find(frames)?.groupValues?.get(1)

@@ -38,6 +38,10 @@ class SettingsScreenTest {
     }
 
     @Test fun aLineOpensItsScreen() { show(); compose.onNodeWithText("Theme").performClick(); assertThat(opened).containsExactly(SettingsKey) }
+    @Test fun theOfferStandsAboveAndGoesAway() {
+        val shown = MutableStateFlow(true); val offer = SettingsEntry("plus", SettingsGroup.Offer, 1, SettingsEntry.Icon.Card, Words.Plain("Diary Plus"), flowOf(Words.Plain("More")), Action.Open(SettingsKey), shown); val model = SettingsViewModel(SettingsList(setOf(offer, SettingsEntry("icon", SettingsGroup.HowItLooks, 1, SettingsEntry.Icon.Icons, Words.Plain("App icon"), flowOf(null), Action.Open(SettingsKey), badge = flowOf(Words.Plain("PLUS"))))))
+        compose.setContent { Dressed(View("sage")) { SettingsRoute({ opened += it }, model) } }; compose.onNodeWithText("PLUS", useUnmergedTree = true).assertIsDisplayed(); compose.onNodeWithText("Diary Plus").performClick(); assertThat(opened).hasSize(1); shown.value = false; compose.onNodeWithText("Diary Plus").assertDoesNotExist()
+    }
     @Test fun aSwitchIsPressedAsAWholeAndKept() { show(); compose.onNodeWithText("App lock").assertIsOff().performClick().assertIsOn(); compose.runOnIdle { assertThat(lock.value).isTrue() } }
     @Test fun theCurrentChoiceFollowsChanges() { show(); compose.onNodeWithText("Sage", useUnmergedTree = true).assertIsDisplayed(); theme.value = Words.Plain("Rose"); compose.onNodeWithText("Rose", useUnmergedTree = true).assertIsDisplayed() }
     @Test fun theLastLineCanBeReached() { show(View("large", letters = 2f)); compose.onNodeWithText("More 8").performScrollTo().assertIsDisplayed().performClick(); assertThat(opened).hasSize(1) }

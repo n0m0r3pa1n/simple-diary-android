@@ -30,6 +30,7 @@ import com.nmp90.mysimplediary.appearance.api.ui.LookKey
 import com.nmp90.mysimplediary.navigation.DiaryNavigation
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.ui.RescueKey
+import com.nmp90.mysimplediary.richtext.LocalPhotoPath
 import com.nmp90.mysimplediary.ui.DiaryLook
 import com.nmp90.mysimplediary.ui.DiaryTheme
 import com.nmp90.mysimplediary.ui.Palette
@@ -59,7 +60,7 @@ class DiaryActivity : ComponentActivity() {
         DisposableEffect(dark) { val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT); enableEdgeToEdge(bars, bars); onDispose {} }
         if (graph.stacks.gated == null && start.gate != null) graph.stacks.hold(start.gate)
         LaunchedEffect(start.gate) { if (start.gate != null) graph.stacks.hold(start.gate) else graph.stacks.release() }
-        CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
+        CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory, LocalPhotoPath provides graph.photos::path) {
             DiaryTheme(DiaryLook(if (start.look.palette == LookPalette.Rose) Palette.Rose else Palette.Sage, dark, start.look.wallpaper)) {
                 val kept = rememberSaveableStateHolder()
                 graph.cover.Over { kept.SaveableStateProvider("diary") { DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true }, graph.notices) } }

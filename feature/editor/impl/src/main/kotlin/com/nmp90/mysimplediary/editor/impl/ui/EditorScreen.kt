@@ -28,6 +28,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import com.nmp90.mysimplediary.editor.impl.domain.Asked
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -102,12 +105,12 @@ import kotlin.uuid.Uuid
 internal class EditorActions(
     val text: () -> String = { "" }, val onText: (String) -> Unit = {}, val onBack: () -> Unit = {}, val onSave: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onNewTag: (String) -> Boolean = { true }, val onAnother: () -> Unit = {}, val onFeel: (Int) -> Unit = {},
     val onBackground: () -> Unit = {}, val onFont: () -> Unit = {}, val onPin: () -> Unit = {}, val onShare: () -> Unit = {}, val onDelete: () -> Unit = {},
-    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {},
+    val onAddPhoto: () -> Unit = {}, val photo: (String) -> String? = { null }, val chosen: Flow<String> = emptyFlow(), val onVersions: () -> Unit = {}, val onPlusTemplates: () -> Unit = {},
 )
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable internal fun EditorRoute(
-    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, onVersions: (Long) -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
+    key: EditorKey, notices: Notices, onBack: () -> Unit, onBackground: (Long) -> Unit, onFont: (Long) -> Unit, onPhoto: (String) -> Unit, onMorePhotos: () -> Unit, onVersions: (Long) -> Unit, onPlusTemplates: () -> Unit, name: String = rememberSaveable { Uuid.random().toHexString() },
     model: EditorViewModel = assistedMetroViewModel<EditorViewModel, EditorViewModel.Factory> { create(key, name) },
 ) {
     val state by model.state.collectAsStateWithLifecycle(); val missing by model.missing.collectAsStateWithLifecycle(); val context = LocalContext.current
@@ -117,14 +120,14 @@ internal class EditorActions(
     val actions = remember(model, notices, context) {
         EditorActions(model::text, model::type, { model.finish(onBack) }, { model.finish(onBack) }, model::moveTo, model::toggle, model::add, model::anotherQuestion, model::feel, { model.withEntry(onBackground) }, { model.withEntry(onFont) },
             { model.pin { kept -> if (!kept) notices.show(Notice(Words.Res(R.string.editor_three_pinned))) } }, { context.share(Markdown.readable(model.text)) },
-            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) })
+            { model.delete { undo -> onBack(); notices.show(Notice(Words.Res(R.string.editor_deleted), Words.Res(R.string.editor_undo), undo)) } }, { model.addPhoto(onPhoto, onMorePhotos) }, model::photo, model.chosen, { model.withEntry(onVersions) }, onPlusTemplates)
     }
     Box(Modifier.fillMaxSize().background(Diary.colors.room)) { state?.let { EditorScreen(it, actions) } }
 }
 
 private fun Context.share(text: String) = startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
-private enum class Over { Tags, Entry, Day, Photo }
+private enum class Over { Tags, Entry, Day, Photo, Templates }
 
 @Composable internal fun EditorScreen(state: EditorState, actions: EditorActions, pen: Pen = rememberPen()) {
     var over by rememberSaveable { mutableStateOf<Over?>(null) }; var source by rememberSaveable { mutableStateOf(false) }; var feeling by rememberSaveable { mutableStateOf(false) }; val focus = LocalFocusManager.current
@@ -145,7 +148,7 @@ private enum class Over { Tags, Entry, Day, Photo }
                     FaceRow(Character.of(tracker.character) ?: Character.Cat, tracker.tint, state.level?.let(Level::of), Modifier.padding(8.dp)) { actions.onFeel(it.number); feeling = false }
                 }
                 if (state.stuck) Text(stringResource(R.string.editor_stuck), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.error).padding(horizontal = 20.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.onError, style = MaterialTheme.typography.bodyMedium)
-                Words(state, source, actions, pen, inks, Modifier.weight(1f)) { pressed = it; open(Over.Photo) }
+                Words(state, source, actions, pen, inks, Modifier.weight(1f), { open(Over.Templates) }) { pressed = it; open(Over.Photo) }
                 Tools(pen, actions.onAddPhoto)
             }
         }
@@ -156,6 +159,7 @@ private enum class Over { Tags, Entry, Day, Photo }
         Over.Entry -> EntrySheet(state.nothing, state.pinned, { close(); actions.onBackground() }, { close(); actions.onFont() }, { close(); actions.onPin() }, { close(); actions.onVersions() }, { close(); actions.onShare() }, { close(); actions.onDelete() })
         Over.Day -> DaySheet(state.day, state.today, state.time, actions.onDay, close)
         Over.Photo -> PhotoSheet(pen.caption(pressed).orEmpty(), { pen.caption(pressed, it); close() }, { pen.withoutPhoto(pressed); close() })
+        Over.Templates -> TemplatesSheet(state.templates, state.plus) { t -> close(); if (state.plus || t in state.templates) pen.begin(t) else actions.onPlusTemplates() }
         null -> Unit
     } }
 }
@@ -200,7 +204,7 @@ private enum class Over { Tags, Entry, Day, Photo }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun Words(state: EditorState, source: Boolean, actions: EditorActions, pen: Pen, inks: Inks, modifier: Modifier, onPhoto: (Int) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth()) {
+@Composable private fun Words(state: EditorState, source: Boolean, actions: EditorActions, pen: Pen, inks: Inks, modifier: Modifier, onTemplates: () -> Unit, onPhoto: (Int) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val room = constraints.maxHeight; val ask = state.blank && state.question != null
     if (state.backdrop == null && !WindowInsets.isImeVisible && pen.height < room * .6f && LocalDensity.current.fontScale <= 1.3f) Corner(Scene.Desk, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter)
     Column(Modifier.fillMaxSize().padding(top = 6.dp)) {
@@ -212,11 +216,13 @@ private enum class Over { Tags, Entry, Day, Photo }
         }
         WordsField(actions.text, actions.onText, pen, state.font, state.size, if (source) Inks.on(null) else inks, source, state.fresh, Modifier.fillMaxWidth().then(field).then(paper), actions.photo, onPhoto)
         if (ask) Question(state.question, { pen.answer(it) }, actions.onAnother)
+        // Only on a new page. One that was emptied on purpose is left alone.
+        if (state.blank && state.fresh && !source) TextButton(onTemplates, Modifier.padding(horizontal = 12.dp).heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = inks.accent)) { Text(stringResource(R.string.starters_begin)) }
     }
 }
 
-@Composable private fun Question(number: Int, onAnswer: (String) -> Unit, onAnother: () -> Unit) {
-    val all = stringArrayResource(R.array.editor_questions); val question = all[number % all.size]
+@Composable private fun Question(asked: Asked, onAnswer: (String) -> Unit, onAnother: () -> Unit) {
+    val question = asked.of(stringArrayResource(R.array.editor_questions).toList())
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), RoundedCornerShape(22.dp), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).clickable(role = Role.Button) { onAnswer(question) }.heightIn(min = 64.dp).padding(horizontal = 18.dp, vertical = 12.dp), Alignment.CenterStart) { Text(question, style = MaterialTheme.typography.titleSmall) }

@@ -12,6 +12,7 @@ class RulesTest {
     @Test fun `impl is seen only by the app`() { no(":feature:journal:impl", ":feature:editor:impl"); no(":feature:journal:impl", ":feature:editor:impl", true); no(":feature:plus:impl", ":common:billing:impl"); yes(":feature:plus:impl", ":common:billing:api"); yes(":app", ":feature:editor:impl"); yes(":feature:journal:impl", ":feature:editor:api") }
     @Test fun `api stays small`() { no(":feature:editor:api", ":common:ui"); no(":feature:editor:api", ":feature:editor:impl"); yes(":feature:editor:api", ":feature:notes:api"); yes(":feature:editor:api", ":common:base") }
     @Test fun `database belongs to notes and tracking`() { no(":feature:search:impl", ":common:database"); yes(":feature:notes:impl", ":common:database"); yes(":feature:tracking:impl", ":common:database") }
+    @Test fun `who talks to the outside has one owner`() { no(":feature:editor:impl", ":common:billing"); no(":feature:yourdata:impl", ":common:drive"); yes(":feature:plus:impl", ":common:billing"); yes(":feature:backup:impl", ":common:drive"); yes(":app", ":common:billing") }
     @Test fun `test helpers stay in tests`() { no(":feature:editor:impl", ":common:uitesting"); yes(":feature:editor:impl", ":common:uitesting", true) }
     @Test fun `nobody uses the app`() { no(":feature:notes:impl", ":app") }
     @Test fun `api shows only portable libraries`() {

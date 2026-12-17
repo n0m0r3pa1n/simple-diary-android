@@ -22,12 +22,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,7 +51,16 @@ object BackdropPictures {
             val image by produceState(BackdropPictures.ready(backdrop, tiny), backdrop, tiny) { value = BackdropPictures.ready(backdrop, tiny) ?: withContext(Dispatchers.IO) { BackdropPictures.load(context, backdrop, tiny) } }
             image?.let { Image(it, null, Modifier.matchParentSize(), alignment = BiasAlignment(0f, focus * 2 - 1), contentScale = ContentScale.Crop) }
         }
+        if (backdrop is Backdrop.Own) OwnPhoto(backdrop, Modifier.matchParentSize(), tiny)
     }
+}
+
+@Composable private fun OwnPhoto(backdrop: Backdrop.Own, modifier: Modifier, tiny: Boolean) {
+    val path = LocalPhotoPath.current(backdrop.photo) ?: return; val width = LocalResources.current.displayMetrics.widthPixels.let { if (tiny) it / 3 else it }
+    val photo by produceState(PhotoPictures.ready(path, width), path, width) { value = PhotoPictures.ready(path, width) ?: withContext(Dispatchers.IO) { PhotoPictures.load(path, width) } }
+    photo?.let { Image(it.asImageBitmap(), null, modifier, contentScale = ContentScale.Crop) }
+    // Nothing is written on the small copies.
+    if (photo != null && !tiny) Box(modifier.background(Brush.verticalGradient(0f to backdrop.paper.copy(alpha = backdrop.veil), CALM to backdrop.paper.copy(alpha = backdrop.veil), CALM + .25f to backdrop.paper.copy(alpha = backdrop.veil / 4), 1f to backdrop.paper.copy(alpha = backdrop.veil / 4))))
 }
 
 /** A whole page with the backdrop standing still behind it, and its ink for everything written there. */
@@ -69,7 +80,7 @@ object BackdropPictures {
 /** The sheet of paper itself. A color needs none. */
 @Composable fun Modifier.paperUnder(backdrop: Backdrop?, shown: Boolean): Modifier {
     val edge = with(LocalDensity.current) { 12.dp.toPx() }
-    return if (shown && backdrop is Backdrop.Picture) drawBehind { drawRoundRect(backdrop.paper.copy(alpha = SHEET), Offset(-edge, -edge), Size(size.width + 2 * edge, size.height + 2 * edge), CornerRadius(2 * edge)) } else this
+    return if (shown && backdrop != null && backdrop !is Backdrop.Plain) drawBehind { drawRoundRect(backdrop.paper.copy(alpha = SHEET), Offset(-edge, -edge), Size(size.width + 2 * edge, size.height + 2 * edge), CornerRadius(2 * edge)) } else this
 }
 
 /** The share of a page that is calm enough to write on. Checked for every picture by a test. */

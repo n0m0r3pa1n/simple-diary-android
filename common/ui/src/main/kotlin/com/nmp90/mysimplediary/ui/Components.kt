@@ -72,6 +72,9 @@ fun Words.text(context: Context): String = when (this) { is Words.Plain -> text;
     }
 }
 
+/** One short word beside something, such as that it comes with Plus. */
+@Composable fun Badge(text: String, modifier: Modifier = Modifier) = Surface(modifier, RoundedCornerShape(7.dp), MaterialTheme.colorScheme.tertiary) { Text(text, Modifier.padding(horizontal = 7.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall) }
+
 /** A few words of which one is chosen. With large letters many of them stand in two rows, so that no word is cut. */
 @Composable fun <T> ChoiceBar(options: List<T>, chosen: T, onChoose: (T) -> Unit, modifier: Modifier = Modifier, label: @Composable (T) -> String) {
     val perRow = if (LocalDensity.current.fontScale > 1.3f && options.size > 3) 2 else options.size

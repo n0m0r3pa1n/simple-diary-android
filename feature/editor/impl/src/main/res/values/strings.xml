@@ -51,7 +51,6 @@
     <string name="editor_later">Later month</string>
 
     <string name="editor_another">Another question</string>
-    <string name="editor_question_setting">A question for an empty page</string>
     <string-array name="editor_questions">
         <item>What made you smile today?</item>
         <item>What was the best part of today?</item>
@@ -79,4 +78,29 @@
     <string name="versions_about">Highlighted text is missing from the current entry.</string>
     <string name="versions_restore">Restore this version</string>
     <plurals name="versions_more"><item quantity="one">%1$d more word</item><item quantity="other">%1$d more words</item></plurals>
+    <string name="starters_title">For an empty page</string>
+    <string name="starters_on">A question each day, and templates</string>
+    <string name="starters_off">Templates only</string>
+    <string name="starters_ask">Ask me a question</string>
+    <string name="starters_ask_detail">When the page of today is empty</string>
+    <string name="starters_yours">Your questions</string>
+    <string name="starters_first">They come first, one for each day.</string>
+    <string name="starters_add_question">Add your own question</string>
+    <string name="starters_templates">Templates</string>
+    <string name="starters_templates_about">Texts with empty places, to begin an entry with.</string>
+    <string name="starters_add_template">Add your own template</string>
+    <string name="starters_plus">PLUS</string>
+    <string name="starters_question">Your question</string>
+    <string name="starters_question_hint">What would you ask yourself?</string>
+    <string name="starters_template">Your template</string>
+    <string name="starters_template_hint">Begin with # for a title, - [ ] for a task</string>
+    <string name="starters_keep">Keep</string>
+    <string name="starters_remove">Remove</string>
+    <string name="starters_cancel">Cancel</string>
+    <string name="starters_begin">Begin with a template</string>
+    <string-array name="starters_diary">
+        <item>"# Three good things\n1. \n2. \n3. \n\n**Who or what made them happen?**\n"</item>
+        <item>"# This evening\n**What stays with me from today**\n\n**What I let go of**\n\n**Tomorrow**\n- [ ] "</item>
+        <item>"# My goal\n**Why it matters to me**\n\n**The next small steps**\n- [ ] \n- [ ] \n- [ ] "</item>
+    </string-array>
 </resources>

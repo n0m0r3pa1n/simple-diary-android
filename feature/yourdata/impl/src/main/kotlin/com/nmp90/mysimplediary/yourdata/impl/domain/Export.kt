@@ -3,6 +3,7 @@ package com.nmp90.mysimplediary.yourdata.impl.domain
 import com.nmp90.mysimplediary.base.Outcome
 import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.notes.api.domain.Note
+import com.nmp90.mysimplediary.notes.api.domain.photoOfBackground
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -17,7 +18,7 @@ internal object Papers {
     fun fileOf(day: LocalDate) = "${day.year}/$day.md"
     /** What the person wrote is left as it was; only the links to photos change, so that other programs find them. */
     private fun linked(text: String, folder: String) = text.lineSequence().joinToString("\n") { line -> Markdown.photo(line)?.let { (id, words) -> "![$words]($folder/$id.jpg)" } ?: line }
-    fun photosIn(notes: List<Note>): List<String> = notes.flatMap { n -> n.text.lineSequence().mapNotNull { Markdown.photo(it)?.first } }.distinct()
+    fun photosIn(notes: List<Note>): List<String> = notes.flatMap { n -> n.text.lineSequence().mapNotNull { Markdown.photo(it)?.first } + listOfNotNull(photoOfBackground(n.background)) }.distinct()
 
     /** [says] is how something was in words, such as "Sleep: good". */
     fun day(title: String, notes: List<Note>, says: (Note) -> String?): String = buildString {

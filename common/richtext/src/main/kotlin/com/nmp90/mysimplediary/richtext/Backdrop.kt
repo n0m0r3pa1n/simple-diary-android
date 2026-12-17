@@ -2,6 +2,8 @@ package com.nmp90.mysimplediary.richtext
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import kotlin.math.roundToInt
 
 /**
  * What an entry is written on. [id] is kept with the entry, in exports and in backups, so it never changes.
@@ -18,6 +20,16 @@ import androidx.compose.ui.graphics.Color
     /** [focus] is where its small copies look, from 0 at the top to 1 at the bottom. */
     class Picture internal constructor(internal val file: String, val group: Group, override val paper: Color, val focus: Float, free: Boolean = false, dark: Boolean = false) : Backdrop("scene:$file", free, dark)
 
+    /**
+     * A photo of the person. Its ink, its [paper] and the [veil] that keeps the words readable were measured once, when it was chosen, and are in the [id]:
+     * so an entry looks the same on every phone, and is readable also where the photo is missing.
+     */
+    class Own internal constructor(val photo: String, override val paper: Color, dark: Boolean, val veil: Float) :
+        Backdrop("photo:$photo:${if (dark) "dark" else "light"}:${(paper.toArgb() and 0xFFFFFF).toString(16).padStart(6, '0')}:${(veil * 100).roundToInt()}", false, dark)
+
+    override fun equals(other: Any?): Boolean = other is Backdrop && other.id == id
+    override fun hashCode(): Int = id.hashCode()
+
     enum class Group { Seasons, Animals, Nature }
 
     companion object {
@@ -33,6 +45,7 @@ import androidx.compose.ui.graphics.Color
         private val byId = all.associateBy { it.id }
 
         /** Null for an entry without one, and also for a name this version does not know: the entry is then shown as usual and keeps the name. */
-        fun of(id: String?): Backdrop? = byId[id]
+        fun of(id: String?): Backdrop? = byId[id] ?: id?.let(OWN::matchEntire)?.destructured?.let { (photo, ink, paper, veil) -> Own(photo, Color(0xFF000000 or paper.toLong(16)), ink == "dark", veil.toInt() / 100f) }
+        private val OWN = Regex("photo:([A-Za-z0-9-]+):(dark|light):([0-9a-f]{6}):(\\d{1,2})")
     }
 }

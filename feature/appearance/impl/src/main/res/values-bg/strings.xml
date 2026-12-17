@@ -96,4 +96,29 @@
     <string name="font_script">Краснопис</string>
     <string name="font_typewriter">Пишеща машина</string>
     <plurals name="font_size_now"><item quantity="one">Размер %1$d</item><item quantity="other">Размер %1$d</item></plurals>
+    <string name="icon_title">Икона</string>
+    <string name="icon_about">Това докосваш на началния си екран. Сменя се, когато излезеш от дневника. На някои телефони може да трябва да я сложиш там отново.</string>
+    <string name="icon_house">Къща</string>
+    <string name="icon_night">Нощем</string>
+    <string name="icon_winter">Зима</string>
+    <string name="icon_cat">Котка</string>
+    <string name="icon_dog">Куче</string>
+    <string name="icon_cloud">Облак</string>
+    <string name="icon_sun">Слънце</string>
+    <string name="icon_heart">Сърце</string>
+    <string name="icon_plain">Обикновена</string>
+    <string name="icon_keep">Остави тази</string>
+    <string name="icon_use">Използвай тази</string>
+    <string name="icon_use_plus">Използвай я с Plus</string>
+    <string name="look_plus">PLUS</string>
+    <string name="background_own">Твоя снимка</string>
+    <string name="background_own_about">Малко по-спокойна там, където пишеш, за да се четат думите лесно</string>
+    <string name="font_add">Добави твой шрифт</string>
+    <string name="font_add_detail">От файл .ttf или .otf</string>
+    <string name="font_yours">Твой</string>
+    <string name="font_remove">Махни %1$s</string>
+    <string name="font_remove_detail">Записите с него се връщат към Nunito</string>
+    <string name="font_no_cyrillic">В този шрифт няма кирилица. Тези букви ще са с обичайния шрифт на телефона.</string>
+    <string name="font_damaged">Този файл не е шрифт, който може да се използва. Избери файл .ttf или .otf.</string>
+    <string name="font_no_space">На телефона няма достатъчно място за този шрифт.</string>
 </resources>

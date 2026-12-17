@@ -10,6 +10,7 @@ import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.BackdropPictures
 import com.nmp90.mysimplediary.richtext.EntryFont
+import com.nmp90.mysimplediary.editor.impl.domain.Asked
 import com.nmp90.mysimplediary.testing.PictureTest
 import com.nmp90.mysimplediary.testing.Views
 import com.nmp90.mysimplediary.tracking.api.domain.Tracker
@@ -30,7 +31,7 @@ class EditorScreenPictureTest : PictureTest() {
     private fun words(text: String) = EditorActions(text = { text })
 
     @Test fun written() = picture("editor") { EditorScreen(written, words(CALM_SUNDAY)) }
-    @Test fun `an empty page`() = picture("editor-empty") { EditorScreen(EditorState(monday, monday, question = 0, tracker = cat), words("")) }
+    @Test fun `an empty page`() = picture("editor-empty") { EditorScreen(EditorState(monday, monday, question = Asked(monday, 15), tracker = cat), words("")) }
     @Test fun `on a backdrop`() = picture("editor-backdrop", Views.take(3)) { EditorScreen(written.copy(backdrop = fox, font = EntryFont.Bookish), words("# Calm Sunday\nSlept in and went for a **long walk**.")) }
     @Test fun `long on a backdrop`() = picture("editor-backdrop-long", Views.take(1)) { EditorScreen(written.copy(backdrop = fox), words("$CALM_SUNDAY\n$CALM_SUNDAY")) }
     @Test fun `on a dark color`() = picture("editor-dark-paper", Views.take(1)) { EditorScreen(written.copy(backdrop = Backdrop.of("color:forest"), font = EntryFont.Handwritten, size = 21), words(CALM_SUNDAY)) }
@@ -49,6 +50,9 @@ class EntrySheetPictureTest : PictureTest() {
     @Test fun menu() = picture("menu") { Sheet { EntrySheet(false, false, {}, {}, {}, {}, {}, {}) } }
     @Test fun `menu of an empty page`() = picture("menu-empty", Views.take(1)) { Sheet { EntrySheet(true, false, {}, {}, {}, {}, {}, {}) } }
 }
+class StartersScreenPictureTest : PictureTest() { @Test fun starters() = picture("starters") { StartersScreen(StartersState(questions = listOf("Did I drink enough water?")), {}, {}, {}, { _, _ -> }, { _, _ -> }) } }
+class TemplatesSheetPictureTest : PictureTest() { @Test fun templates() = picture("templates", Views.take(3)) { TemplatesSheet(emptyList(), false) {} } }
+
 class VersionsScreenPictureTest : PictureTest() {
     private fun at(h: Int, m: Int) = kotlinx.datetime.LocalDateTime(2026, 12, 13, h, m)
     private val state = VersionsState(monday, "# Calm Sunday\nSlept in and went for a long walk in the park. The city felt quiet for once.", at(21, 42), listOf(Version(1, at(21, 10), "# Calm Sunday\nSlept in and went for a long walk in the park. The city felt quiet for once. Coffee with Ana, and she told me about the new job in Plovdiv.", 13), Version(2, at(20, 55), "Slept in.", -14)))

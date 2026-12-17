@@ -41,6 +41,9 @@ import kotlinx.coroutines.withContext
     /** Puts the question in the entry and waits for the answer under it. */
     fun answer(question: String) = change { "> $question\n\n${it.words}".let { t -> Markdown.Edit(t, question.length + 4) } }
 
+    /** Begins with a template. The cursor goes to its first empty place. */
+    fun begin(template: String) = change { f -> "$template\n${f.words}".let { t -> Markdown.Edit(t, (Regex("(?m)^(- \\[ ]|-|\\d+\\.) $").find(t)?.range?.last?.plus(1) ?: Regex("\\n\\n").find(t)?.range?.last ?: template.length).coerceIn(0, t.length)) } }
+
     fun photo(id: String) = change { Markdown.insertPhoto(it.words, it.end, id) }
     /** The words under the photo at this place in the text, or null when there is none. */
     fun caption(at: Int): String? = field?.let { f -> f.words.let { t -> Markdown.photo(t.substring(Markdown.lineStart(t, at), Markdown.lineEnd(t, at)))?.second } }

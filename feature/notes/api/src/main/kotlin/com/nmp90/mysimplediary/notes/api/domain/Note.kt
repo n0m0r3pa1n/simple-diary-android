@@ -39,3 +39,6 @@ public data class NoteVersion(val id: Long, val text: String, val written: Insta
 public data class TagUse(val tag: String, val notes: Int)
 /** How many entries a tag has, and how many of them are from this month. */
 public data class TagSize(val all: Int, val thisMonth: Int)
+
+/** The photo under an entry whose [background] is a photo of the person, or null. */
+public fun photoOfBackground(background: String?): String? = background?.takeIf { it.startsWith("photo:") }?.split(':')?.getOrNull(1)

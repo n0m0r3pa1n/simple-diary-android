@@ -19,4 +19,7 @@
     <string name="reminders_when">When?</string>
     <string name="reminders_set">Set</string>
     <string name="reminders_cancel">Cancel</string>
+    <string name="reminders_add">Add another reminder</string>
+    <string name="reminders_remove">Remove this one</string>
+    <string name="reminders_plus">PLUS</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.nmp90.mysimplediary.appearance.impl.ui
 
 import androidx.test.core.app.ApplicationProvider
+import com.nmp90.mysimplediary.appearance.impl.domain.AppIcon
 import com.nmp90.mysimplediary.art.Place
 import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.BackdropPictures
@@ -16,6 +17,11 @@ internal val sample = Sample(LocalDate(2026, 12, 13), "Calm Sunday", "Slept in a
 class PlaceScreenPictureTest : PictureTest() {
     @Test fun place() = picture("place") { PlaceScreen(PlaceState(Place.Hills, false), {}, {}) {} }
     @Test fun `with plus nothing is locked`() = picture("place-plus", Views.take(1)) { PlaceScreen(PlaceState(Place.Sea, true), {}, {}) {} }
+}
+
+class AppIconScreenPictureTest : PictureTest() {
+    @Test fun icons() = picture("icons") { AppIconScreen(AppIconState(AppIcon.House, false), {}, {}) {} }
+    @Test fun `with plus`() = picture("icons-plus", Views.take(1)) { AppIconScreen(AppIconState(AppIcon.Dog, true), {}, {}) {} }
 }
 
 class BackgroundScreenPictureTest : PictureTest() {

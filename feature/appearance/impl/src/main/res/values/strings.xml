@@ -96,4 +96,29 @@
     <string name="font_script">Script</string>
     <string name="font_typewriter">Typewriter</string>
     <plurals name="font_size_now"><item quantity="one">Size %1$d</item><item quantity="other">Size %1$d</item></plurals>
+    <string name="icon_title">App icon</string>
+    <string name="icon_about">This is what you tap on your home screen. It changes when you leave the diary. On some phones you may have to put it there again.</string>
+    <string name="icon_house">House</string>
+    <string name="icon_night">At night</string>
+    <string name="icon_winter">Winter</string>
+    <string name="icon_cat">Cat</string>
+    <string name="icon_dog">Dog</string>
+    <string name="icon_cloud">Cloud</string>
+    <string name="icon_sun">Sun</string>
+    <string name="icon_heart">Heart</string>
+    <string name="icon_plain">Plain</string>
+    <string name="icon_keep">Keep this one</string>
+    <string name="icon_use">Use this one</string>
+    <string name="icon_use_plus">Use it with Plus</string>
+    <string name="look_plus">PLUS</string>
+    <string name="background_own">Your own photo</string>
+    <string name="background_own_about">Made a little calmer where you write, so that the words are easy to read</string>
+    <string name="font_add">Add your own font</string>
+    <string name="font_add_detail">From a .ttf or .otf file</string>
+    <string name="font_yours">Yours</string>
+    <string name="font_remove">Remove %1$s</string>
+    <string name="font_remove_detail">Entries written with it go back to Nunito</string>
+    <string name="font_no_cyrillic">This font has no Cyrillic. Those letters will be written with the usual one of the phone.</string>
+    <string name="font_damaged">This file is not a font that can be used. Choose a .ttf or .otf file.</string>
+    <string name="font_no_space">There is not enough room on the phone for this font.</string>
 </resources>

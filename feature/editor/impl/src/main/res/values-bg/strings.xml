@@ -50,7 +50,6 @@
     <string name="editor_later">Следващ месец</string>
 
     <string name="editor_another">Друг въпрос</string>
-    <string name="editor_question_setting">Въпрос за празната страница</string>
     <string-array name="editor_questions">
         <item>Какво те усмихна днес?</item>
         <item>Кое беше най-хубавото днес?</item>
@@ -78,4 +77,29 @@
     <string name="versions_about">Оцветеното го няма в сегашния запис.</string>
     <string name="versions_restore">Върни тази версия</string>
     <plurals name="versions_more"><item quantity="one">с %1$d дума повече</item><item quantity="other">с %1$d думи повече</item></plurals>
+    <string name="starters_title">За празната страница</string>
+    <string name="starters_on">Въпрос всеки ден и шаблони</string>
+    <string name="starters_off">Само шаблони</string>
+    <string name="starters_ask">Задавай ми въпрос</string>
+    <string name="starters_ask_detail">Когато днешната страница е празна</string>
+    <string name="starters_yours">Твоите въпроси</string>
+    <string name="starters_first">Те са първи, по един на ден.</string>
+    <string name="starters_add_question">Добави твой въпрос</string>
+    <string name="starters_templates">Шаблони</string>
+    <string name="starters_templates_about">Текстове с празни места, с които да започнеш.</string>
+    <string name="starters_add_template">Добави твой шаблон</string>
+    <string name="starters_plus">PLUS</string>
+    <string name="starters_question">Твоят въпрос</string>
+    <string name="starters_question_hint">Какво искаш да се питаш?</string>
+    <string name="starters_template">Твоят шаблон</string>
+    <string name="starters_template_hint">Започни с # за заглавие, - [ ] за задача</string>
+    <string name="starters_keep">Запази</string>
+    <string name="starters_remove">Махни</string>
+    <string name="starters_cancel">Отказ</string>
+    <string name="starters_begin">Започни с шаблон</string>
+    <string-array name="starters_diary">
+        <item>"# Три хубави неща\n1. \n2. \n3. \n\n**Кой или какво ги направи възможни?**\n"</item>
+        <item>"# Тази вечер\n**Какво остава с мен от днес**\n\n**Какво пускам да си отиде**\n\n**Утре**\n- [ ] "</item>
+        <item>"# Моята цел\n**Защо е важна за мен**\n\n**Следващите малки стъпки**\n- [ ] \n- [ ] \n- [ ] "</item>
+    </string-array>
 </resources>

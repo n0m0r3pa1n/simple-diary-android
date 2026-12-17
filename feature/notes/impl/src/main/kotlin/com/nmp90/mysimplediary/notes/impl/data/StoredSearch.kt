@@ -7,6 +7,7 @@ import com.nmp90.mysimplediary.notes.api.domain.DayFacts
 import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.PhotosInUse
+import com.nmp90.mysimplediary.notes.api.domain.photoOfBackground
 import com.nmp90.mysimplediary.notes.api.domain.SearchHit
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.notes.api.domain.WholeDiary
@@ -45,7 +46,7 @@ class StoredDayFacts(db: DiaryDatabase) : DayFacts {
 
 @Inject @ContributesBinding(AppScope::class)
 class StoredPhotosInUse(private val db: DiaryDatabase) : PhotosInUse {
-    override suspend fun ids(): Set<String> = db.notes().withPhotos().flatMap { it.lineSequence().mapNotNull { line -> Markdown.photo(line)?.first } }.toSet()
+    override suspend fun ids(): Set<String> = db.notes().withPhotos().flatMap { it.lineSequence().mapNotNull { line -> Markdown.photo(line)?.first } }.toSet() + db.notes().photoBackgrounds().mapNotNull(::photoOfBackground)
 }
 
 @Inject @ContributesBinding(AppScope::class)

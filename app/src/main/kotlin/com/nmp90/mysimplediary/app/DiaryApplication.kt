@@ -5,6 +5,7 @@ import android.util.Log
 import com.nmp90.mysimplediary.base.GraphOwner
 import com.nmp90.mysimplediary.base.StartTask
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.richtext.OwnFonts
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.io.File
 
 open class DiaryApplication : Application(), GraphOwner {
     /** Receivers, workers and the widget take what they need from here, because Android makes them and not we. */
@@ -20,6 +22,7 @@ open class DiaryApplication : Application(), GraphOwner {
 
     override fun onCreate() {
         super.onCreate()
+        OwnFonts.keepIn(File(filesDir, "fonts"))
         scope.launch { graph.opening.open() }
         // When the first try fails, this waits until the person has tried again and succeeded.
         scope.launch { graph.opening.state.first { it == DiaryOpening.State.Ready }; for (t in graph.startTasks) launch { surely(t) } }

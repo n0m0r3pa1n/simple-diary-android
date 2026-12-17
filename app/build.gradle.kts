@@ -25,7 +25,7 @@ android {
 }
 
 dependencies {
-    for (m in listOf("base", "database", "ui", "navigation", "preferences")) implementation(project(":common:$m"))
+    for (m in listOf("base", "billing", "database", "ui", "navigation", "preferences", "richtext")) implementation(project(":common:$m"))
     for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search", "applock", "yourdata", "widget")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

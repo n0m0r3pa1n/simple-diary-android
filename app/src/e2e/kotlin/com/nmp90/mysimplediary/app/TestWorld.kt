@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.nmp90.mysimplediary.base.DiaryClock
+import com.nmp90.mysimplediary.billing.Shop
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.Track
@@ -25,7 +26,10 @@ import kotlin.time.Duration.Companion.minutes
 
 /** The world of the end-to-end build. The tests move its clock with a broadcast, and it stays moved after a restart. */
 @ContributesTo(AppScope::class) @BindingContainer
-object TestWorld { @Provides @SingleIn(AppScope::class) fun clock(context: Context): DiaryClock = MovableClock(context) }
+object TestWorld {
+    @Provides @SingleIn(AppScope::class) fun clock(context: Context): DiaryClock = MovableClock(context)
+    @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = TestShop(context)
+}
 
 class MovableClock(private val context: Context) : DiaryClock {
     private val real = SystemDiaryClock()
@@ -44,7 +48,7 @@ class MovableClock(private val context: Context) : DiaryClock {
  */
 class TestRemote : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MovableClock.move(context, intent.getLongExtra("minutes", 0)); val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
+        MovableClock.move(context, intent.getLongExtra("minutes", 0)); intent.getStringExtra("shop")?.let { TestShop.tell(context, it) }; val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             graph.opening.state.first { it != DiaryOpening.State.Opening }
             // As the system says when the person changes the hour.

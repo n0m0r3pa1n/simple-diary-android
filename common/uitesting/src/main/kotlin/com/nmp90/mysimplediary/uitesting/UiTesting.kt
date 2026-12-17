@@ -39,6 +39,9 @@ data class View(val name: String, val look: DiaryLook = DiaryLook(), val languag
 /** The same context with resources in another language. Keeps the activity reachable, which some components look for. */
 private class Speaking(base: Context, config: Configuration) : android.content.ContextWrapper(base) { private val own = base.createConfigurationContext(config).resources; override fun getResources() = own }
 
+/** What is on the screen. A slow machine may need a while before the first of it is there. */
+private fun SemanticsNodeInteractionsProvider.screens(): List<SemanticsNode> { repeat(60) { try { return onAllNodes(isRoot()).fetchSemanticsNodes() } catch (_: IllegalStateException) { Thread.sleep(250) } }; return onAllNodes(isRoot()).fetchSemanticsNodes() }
+
 /** Everything that can be pressed is at least 48 dp and says what it is. */
 fun SemanticsNodeInteractionsProvider.checkAccessible(minimum: Float = 48f) {
     val bad = ArrayList<String>()
@@ -53,7 +56,7 @@ fun SemanticsNodeInteractionsProvider.checkAccessible(minimum: Float = 48f) {
         }
         n.children.forEach(::look)
     }
-    onAllNodes(isRoot()).fetchSemanticsNodes().forEach(::look)
+    screens().forEach(::look)
     assertWithMessage("accessibility").that(bad).isEmpty()
 }
 

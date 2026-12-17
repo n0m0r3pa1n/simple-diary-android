@@ -11,3 +11,6 @@ import kotlinx.serialization.Serializable
 
 /** The font of one entry and the size of all, or, without a [note], the font of the entries to come. */
 @Serializable public data class FontKey(val note: Long? = null) : NavKey
+
+/** The icon on the home screen of the phone. */
+@Serializable public data object AppIconKey : NavKey

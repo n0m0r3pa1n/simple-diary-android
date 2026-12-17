@@ -30,7 +30,7 @@ class LookTest {
 
     @Test fun theHouseAndTheLettersAreChosenAndKept() {
         phone.fresh(); phone.open(); phone.press("Where your house is"); phone.see("Where is your house?")
-        phone.pressPicture("By the sea, with Plus"); phone.press("Live here with Plus"); phone.see("A part of Diary Plus"); phone.press("All right")
+        phone.pressPicture("By the sea, with Plus"); phone.press("Live here with Plus"); phone.see("Quiet hills are free. The other seven places come with Plus."); phone.pressPicture("Close")
         phone.see("Where is your house?"); phone.back(); phone.press("Continue"); phone.press("Settings")
         phone.see("Quiet hills"); phone.press("Font"); phone.pressPicture("Literata"); phone.pressPicture("Larger text"); phone.press("Apply"); phone.see("Literata, size 18")
         phone.stop(); phone.open(); phone.press("Settings"); phone.see("Literata, size 18")

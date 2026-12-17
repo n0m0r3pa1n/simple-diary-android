@@ -25,9 +25,11 @@ class Phone : TestWatcher() {
 
     /** A phone that has never had the app. */
     fun fresh() { shell("pm clear $APP") }
+    /** What the icon on the home screen leads to. */
+    fun launcher(): String = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP").lines().last()
     /** Opened by the shell, as the launcher would: a test has no window of its own, and newer Androids stop such a process from opening apps. */
     fun open() {
-        val entry = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP").lines().last()
+        val entry = launcher()
         val said = shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $entry")
         if (device.wait(Until.hasObject(By.pkg(APP).depth(0)), 15_000)) return
         // A slow machine may put "System UI isn't responding" in front. That is about the phone and not about the app.
@@ -54,6 +56,23 @@ class Phone : TestWatcher() {
     fun stop() { shell("am force-stop $APP") }
     fun language(tag: String) { if (android.os.Build.VERSION.SDK_INT >= 33) shell("cmd locale set-app-locales $APP --locales $tag") }
     fun moveClock(minutes: Long): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --el minutes $minutes").substringAfter("data=\"").substringBefore('"')
+
+    /** How the shop of the test build behaves from now on; see TestShop. */
+    fun shop(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es shop $what"); device.waitForIdle() }
+
+    /** A picture of the screen is as good a photo as any. */
+    fun hasAPhoto() { shell("screencap -p /sdcard/Download/diary-test.png"); shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/diary-test.png"); shell("content call --uri content://media --method scan_volume --arg external_primary"); android.os.SystemClock.sleep(1_500) }
+    /** The picker is a part of the system and looks different on each Android. */
+    fun chooseAPhoto() {
+        val photo = By.desc(Pattern.compile("(?is)(photo|image|media item).*(taken|selected|on ).*")); val file = By.desc(Pattern.compile("diary-test.*")); val end = android.os.SystemClock.uptimeMillis() + 15_000
+        while (android.os.SystemClock.uptimeMillis() < end) {
+            val there = device.findObject(photo) ?: device.findObject(file) ?: device.findObject(By.res(Pattern.compile(".*:id/icon_thumbnail")))
+            // The list may still be filling while it is touched.
+            if (there != null && runCatching { there.click() }.isSuccess) { device.waitForIdle(); runCatching { device.wait(Until.findObject(By.text(Pattern.compile("(?i)done|add.*"))), 1_000)?.click() }; return }
+            android.os.SystemClock.sleep(200)
+        }
+        error("no photo to choose: ${device.findObjects(By.desc(Pattern.compile("(?s).+"))).map { it.contentDescription }} ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}")
+    }
 
     /** What the app knows about something that has no screen yet. */
     fun tell(what: String): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es tell $what").substringAfter("data=\"").substringBeforeLast('"')
@@ -88,6 +107,17 @@ class Phone : TestWatcher() {
         return device.findObject(By.text(text))
     }
     fun words(): List<String> = device.findObjects(By.pkg(APP).text(Pattern.compile("(?s).+"))).mapNotNull { runCatching { it.text }.getOrNull() }
+
+    /** Puts a file that the tests carry with them among the person's downloads. */
+    fun download(asset: String, name: String) {
+        val bytes = ins.context.assets.open(asset).use { it.readBytes() }; shell("rm -f /sdcard/Download/$name"); val (out, into) = ins.uiAutomation.executeShellCommandRw("dd of=/sdcard/Download/$name").let { it[0] to it[1] }
+        ParcelFileDescriptor.AutoCloseOutputStream(into).use { it.write(bytes) }; ParcelFileDescriptor.AutoCloseInputStream(out).use { it.readBytes() }; shell("content call --uri content://media --method scan_volume --arg external_primary"); android.os.SystemClock.sleep(1_000)
+    }
+    /** Finds it in the phone's own list of files, which looks different on each Android. */
+    fun chooseFile(name: String) {
+        val file = By.text(name); if (device.wait(Until.hasObject(file), 6_000) != true) { device.wait(Until.findObject(By.desc(Pattern.compile("(?i)show roots"))), 4_000)?.click(); device.wait(Until.findObject(By.text(Pattern.compile("(?i)downloads?"))), 4_000)?.click() }
+        steady { (device.wait(Until.findObject(file), 8_000) ?: error("no $name among ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}")).click() }; device.waitForIdle()
+    }
 
     /** Installs a package that the tests carry with them. */
     fun install(asset: String) {

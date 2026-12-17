@@ -33,6 +33,6 @@ class WriteTest {
     @Test fun aDeletedEntryComesBackWithUndo() { phone.openEditor(); phone.type("keep me"); phone.pressPicture("More"); phone.press("Delete entry"); phone.see("Entry deleted"); phone.press("Undo"); waitFor("keep me"); phone.see("What happened today?") }
     @Test fun anEmptyPageLeavesNothingAndItsQuestionCanBeTurnedOff() {
         phone.openEditor(); assertThat(phone.device.wait(Until.hasObject(By.desc("Another question")), 5_000)).isTrue(); phone.press("Save"); phone.see("What happened today?"); assertThat(notes).isEmpty()
-        phone.press("Settings"); phone.press("A question for an empty page"); phone.openEditor(); phone.see("Save"); assertThat(phone.device.hasObject(By.desc("Another question"))).isFalse()
+        phone.press("Settings"); phone.press("For an empty page"); phone.press("Ask me a question"); phone.openEditor(); phone.see("Save"); assertThat(phone.device.hasObject(By.desc("Another question"))).isFalse()
     }
 }

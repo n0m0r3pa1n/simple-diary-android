@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.nmp90.mysimplediary.appearance.api.domain.Letters
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
+import com.nmp90.mysimplediary.editor.impl.domain.Asked
 import com.nmp90.mysimplediary.editor.impl.domain.Questions
 import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.markdown.Tags
@@ -71,7 +72,10 @@ import kotlin.time.Duration.Companion.seconds
     val tracker: Tracker? = null,
     val level: Int? = null,
     /** Which question to ask on an empty page, or null for none. */
-    val question: Int? = null,
+    val question: Asked? = null,
+    /** Templates of the person, for a page that is still empty. */
+    val templates: List<String> = emptyList(),
+    val plus: Boolean = false,
     /** The last words could not be written down. */
     val stuck: Boolean = false,
     val fresh: Boolean = false,
@@ -98,16 +102,17 @@ class EditorViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val note: Flow<Note?> = mine.map { it.id }.distinctUntilChanged().flatMapLatest { id -> if (id == null) flowOf(null) else notes.note(id) }
-    private val usual = combine(letters.size, questions.on, notes.tags()) { size, ask, tags -> Triple(size, ask, tags.map { it.tag }) }
+    private data class Usual(val size: Int, val ask: Boolean, val known: List<String>, val own: List<String>, val templates: List<String>, val plus: Boolean)
+    private val usual = combine(letters.size, questions.on, notes.tags(), combine(questions.questions, questions.templates, ::Pair), plus.active) { size, ask, tags, (own, templates), has -> Usual(size, ask, tags.map { it.tag }, own, templates, has) }
 
     /** An entry keeps what it was marked with. A new one is asked about the feeling, or about the first thing the person follows instead. */
     private val about = combine(mine.map { it.track?.tracker }.distinctUntilChanged(), trackers.mine, trackers.all) { id, active, all -> if (id != null) all.firstOrNull { it.id == id } else active.firstOrNull { it.id == Trackers.FEELING } ?: active.firstOrNull() }
 
-    val state: StateFlow<EditorState?> = combine(mine, note, clock.days(), usual, about) { m, n, today, (size, ask, known), tracker ->
+    val state: StateFlow<EditorState?> = combine(mine, note, clock.days(), usual, about) { m, n, today, (size, ask, known, own, templates, has), tracker ->
         if (!m.ready || (m.id != null && n == null)) return@combine null
         val day = m.day ?: n?.day ?: today; val inText = m.inText.map { t -> known.firstOrNull { it.equals(t, ignoreCase = true) } ?: t }
         EditorState(day, today, n?.time, (m.tags + inText).distinctBy(String::lowercase), inText.toSet(), known, Backdrop.of(n?.background), EntryFont.of(if (n == null) m.font else n.font), size.coerceIn(EntryFont.SIZES), n?.pinned == true, m.blank, tracker, m.track?.level,
-            if (ask && m.blank && day == today) Questions.of(day, m.another) else null, m.stuck, key.note == null)
+            if (ask && m.blank && day == today) Asked(day, m.another, own) else null, templates, has, m.stuck, key.note == null)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     /** True when there is nothing to show, because the entry was deleted elsewhere. */
     val missing = MutableStateFlow(false)

@@ -26,8 +26,8 @@ import org.junit.Test
 
 class RemindersScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private var r by mutableStateOf(Reminder()); private val went = ArrayList<String>()
-    private fun show(allowed: Boolean = true, view: View = View("sage")) = compose.setContent { Dressed(view) { RemindersScreen(RemindersState(r, allowed), { went += "back" }, { went += "settings" }) { r = it(r) } } }
+    private var r by mutableStateOf(Reminder()); private val went = ArrayList<String>(); private var more = emptyList<Reminder>(); private var plus = false
+    private fun show(allowed: Boolean = true, view: View = View("sage")) = compose.setContent { Dressed(view) { RemindersScreen(RemindersState(listOf(r) + more, allowed, plus), { went += "back" }, { went += "settings" }, { went += "add" }, { went += "remove $it" }) { of, how -> if (of.id == 1) r = how(r) else went += "change ${of.id}" } } }
     private fun icon(name: String) = compose.onNodeWithContentDescription(name)
 
     @Test fun itIsSwitchedOnAndMoved() { show(); compose.onNodeWithText("Every evening").assertIsOff().performClick().assertIsOn(); repeat(2) { icon("Earlier").performClick() }; icon("Later").performClick(); assertThat(r.run { on to time }).isEqualTo(true to LocalTime(21, 15)) }
@@ -37,5 +37,7 @@ class RemindersScreenTest {
     @Test fun skippingCanBeTurnedOff() { show(); compose.onNodeWithText("Skip if I already wrote").performScrollTo().performClick(); assertThat(r.skipWritten).isFalse() }
     @Test fun anExactHourIsSet() { show(); compose.onNodeWithContentDescription("Press to change.", substring = true).performClick(); compose.onNodeWithText("When?").assertIsDisplayed(); compose.onNodeWithText("Set").performClick(); compose.onAllNodesWithText("When?").assertCountEquals(0); assertThat(r.time).isEqualTo(LocalTime(21, 30)) }
     @Test fun whenThePhoneForbidsItTheWayOutIsShown() { r = Reminder(on = true); show(allowed = false); compose.onNodeWithText("Open the phone's settings").performScrollTo().performClick(); assertThat(went).containsExactly("settings") }
+    @Test fun anotherIsAddedAndRemoved() { plus = true; more = listOf(Reminder(true, LocalTime(8, 0), id = 2)); show(); compose.onNodeWithText("Every morning").performScrollTo().performClick(); compose.onNodeWithText("Remove this one").performScrollTo().performClick(); compose.onNodeWithText("Add another reminder").performScrollTo().performClick(); assertThat(went).containsExactly("change 2", "remove 2", "add").inOrder(); compose.onAllNodesWithText("PLUS").assertCountEquals(0) }
+    @Test fun anotherComesWithPlus() { show(); compose.onNodeWithText("PLUS", useUnmergedTree = true).performScrollTo().assertIsDisplayed() }
     @Test fun canBeUsedByEveryone() { r = Reminder(on = true); show(false, View("bg", language = "bg", letters = 2f)); compose.checkAccessible(minimum = 40f); icon("Неделя").performScrollTo().performClick(); icon("Назад").performClick(); assertThat(went).containsExactly("back") }
 }

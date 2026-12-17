@@ -12,6 +12,6 @@ import org.junit.Test
 class SettingsScreenPictureTest : PictureTest() {
     @Test fun settings() = picture("settings") {
         val switch = SettingsEntry.Action.Switch(flowOf(true)) {}
-        SettingsScreen(mapOf(SettingsGroup.HowItLooks to listOf(SettingsLine(entry("Theme", SettingsGroup.HowItLooks), Words.Plain("Sage, light or dark with the system"), null), SettingsLine(entry("Къде е къщата", SettingsGroup.HowItLooks, 2), Words.Plain("Тихи хълмове"), null)), SettingsGroup.Privacy to listOf(SettingsLine(entry("App lock", SettingsGroup.Privacy, action = switch), null, true))), {}, { _, _ -> })
+        SettingsScreen(mapOf(SettingsGroup.Offer to listOf(SettingsLine(entry("Diary Plus", SettingsGroup.Offer), Words.Plain("More photos, backup, places and fonts"), null)), SettingsGroup.HowItLooks to listOf(SettingsLine(entry("Theme", SettingsGroup.HowItLooks), Words.Plain("Sage, light or dark with the system"), null), SettingsLine(entry("Къде е къщата", SettingsGroup.HowItLooks, 2), Words.Plain("Тихи хълмове"), null, Words.Plain("PLUS"))), SettingsGroup.Privacy to listOf(SettingsLine(entry("App lock", SettingsGroup.Privacy, action = switch), null, true))), {}, { _, _ -> })
     }
 }

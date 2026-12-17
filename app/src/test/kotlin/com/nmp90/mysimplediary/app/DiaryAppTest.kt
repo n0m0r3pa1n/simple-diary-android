@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -84,7 +85,7 @@ class DiaryAppTest {
     @Test fun `entries are in a file in every build, and a turned phone forgets nothing`() {
         ActivityScenario.launch(DiaryActivity::class.java).use { s ->
             wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); runBlocking { app.graph.notes.save(NoteDraft(text = "остава")) }; assertThat(app.getDatabasePath("notes.db").length()).isGreaterThan(0)
-            compose.onNodeWithText("Calendar").performClick(); compose.onNodeWithContentDescription("Earlier month").performClick(); compose.waitForIdle(); s.recreate(); compose.onNodeWithContentDescription("Later month").assertIsEnabled()
+            compose.onNodeWithText("Calendar").performClick(); compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Earlier month").fetchSemanticsNodes().isNotEmpty() }; compose.onNodeWithContentDescription("Earlier month").performClick(); compose.waitForIdle(); s.recreate(); compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Later month").fetchSemanticsNodes().isNotEmpty() }; compose.onNodeWithContentDescription("Later month").assertIsEnabled()
         }
     }
     private fun found() = runBlocking { app.graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().map { it.note } }

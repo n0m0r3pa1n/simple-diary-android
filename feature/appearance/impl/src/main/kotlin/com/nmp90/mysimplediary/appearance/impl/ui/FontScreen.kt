@@ -1,5 +1,10 @@
 package com.nmp90.mysimplediary.appearance.impl.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -42,17 +47,25 @@ import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.ui.Tiles
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryCard
+import com.nmp90.mysimplediary.plus.api.ui.PlusKey.Wanted
+import com.nmp90.mysimplediary.ui.Badge
+import com.nmp90.mysimplediary.ui.DiaryIcons
 import com.nmp90.mysimplediary.ui.DiaryRow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
-@Composable internal fun FontRoute(note: Long?, onBack: () -> Unit, onPlus: () -> Unit, model: EntryLookViewModel = assistedMetroViewModel<EntryLookViewModel, EntryLookViewModel.Factory> { create(note) }) {
+@Composable internal fun FontRoute(note: Long?, onBack: () -> Unit, onPlus: (Wanted) -> Unit, model: EntryLookViewModel = assistedMetroViewModel<EntryLookViewModel, EntryLookViewModel.Factory> { create(note) }) {
     val state by model.state.collectAsStateWithLifecycle()
-    state?.let { FontScreen(it, note != null, onBack, onPlus) { f, size, all -> model.font(f, size, all); onBack() } }
+    // Files of fonts are called many things by the apps that hold them, so every file can be chosen and is looked at afterwards.
+    val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) model.addFont(it.toString()) }
+    state?.let { FontScreen(it, note != null, onBack, { onPlus(Wanted.Font) }, { if (it.plus) choose.launch(arrayOf("*/*")) else onPlus(Wanted.OwnFont) }, model::removeFont, model.added) { f, size, all -> model.font(f, size, all); onBack() } }
 }
 
 /** For one entry ([ofEntry]) with a switch for those to come, or from the settings for those to come only. */
-@Composable internal fun FontScreen(state: EntryLook, ofEntry: Boolean, onClose: () -> Unit, onPlus: () -> Unit, onApply: (EntryFont, Int, Boolean) -> Unit) {
-    var font by rememberSaveable { mutableStateOf(state.font) }; var size by rememberSaveable { mutableIntStateOf(state.size) }; var all by rememberSaveable { mutableStateOf(false) }
+@Composable internal fun FontScreen(state: EntryLook, ofEntry: Boolean, onClose: () -> Unit, onPlus: () -> Unit, onAdd: () -> Unit = {}, onRemove: (EntryFont) -> Unit = {}, added: Flow<String> = emptyFlow(), onApply: (EntryFont, Int, Boolean) -> Unit) {
+    var id by rememberSaveable { mutableStateOf(state.font.id) }; val font = state.fonts.firstOrNull { it.id == id } ?: EntryFont.of(id); LaunchedEffect(added) { added.collect { id = it } }
+    var size by rememberSaveable { mutableIntStateOf(state.size) }; var all by rememberSaveable { mutableStateOf(false) }
     val paper = state.backdrop ?: Backdrop.of("color:peach")!!
     Column(Modifier.fillMaxSize().background(Diary.colors.room).statusBarsPadding()) {
         ChoosingBar(stringResource(R.string.font_title), state.locked(font), onClose, { onApply(font, size, all) }, onPlus)
@@ -62,10 +75,13 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
             }
         }
         Column(Modifier.weight(1f).padding(top = 14.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp), Arrangement.spacedBy(14.dp)) {
-            Tiles(EntryFont.entries, 2, gap = 4.dp) { f, m -> Tile(f.label, f == font, state.locked(f), { font = f }, m, 14.dp) { FontTile(f) } }
+            Tiles(state.fonts, 2, gap = 4.dp) { f, m -> Tile(f.label, f == font, state.locked(f), { id = f.id }, m, 14.dp) { FontTile(f) } }
+            state.told?.let { Text(stringResource(when (it) { FontTold.NoCyrillic -> R.string.font_no_cyrillic; FontTold.Damaged -> R.string.font_damaged; FontTold.NoSpace -> R.string.font_no_space }), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = if (it == FontTold.NoCyrillic) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             DiaryCard {
                 SizeRow(size) { size = it }
                 if (ofEntry) DiaryRow(stringResource(R.string.font_for_all), divided = true, checked = all, onChecked = { all = it })
+                DiaryRow(stringResource(R.string.font_add), detail = stringResource(R.string.font_add_detail), divided = true, onClick = onAdd) { if (!state.plus) Badge(stringResource(R.string.look_plus)) }
+                if (font.mine) DiaryRow(stringResource(R.string.font_remove, font.label), detail = stringResource(R.string.font_remove_detail), icon = DiaryIcons.Delete, divided = true, arrow = false, color = MaterialTheme.colorScheme.error, onClick = { id = EntryFont.Friendly.id; onRemove(font) })
             }
         }
     }
@@ -88,5 +104,6 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 private val EntryFont.kind get() = when (this) {
     EntryFont.Friendly -> R.string.font_friendly; EntryFont.Bookish -> R.string.font_bookish; EntryFont.Handwritten -> R.string.font_handwritten; EntryFont.Elegant -> R.string.font_elegant
-    EntryFont.Round -> R.string.font_round; EntryFont.Playful -> R.string.font_playful; EntryFont.Script -> R.string.font_script; EntryFont.Typewriter -> R.string.font_typewriter
+    EntryFont.Round -> R.string.font_round; EntryFont.Playful -> R.string.font_playful; EntryFont.Script -> R.string.font_script; EntryFont.Typewriter -> R.string.font_typewriter; else -> R.string.font_yours
 }
+private val EntryFont.mine get() = id.startsWith("own:")

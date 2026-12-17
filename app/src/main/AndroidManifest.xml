@@ -6,7 +6,7 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction"
         android:fullBackupContent="@xml/backup_content"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/icon_house"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Diary">
@@ -20,6 +20,95 @@
         <activity-alias
             android:name="com.nmp90.mysimplediary.MainActivity"
             android:exported="true"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- The other icons. Only one of all these is on at a time; which one is chosen in the settings. -->
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Night"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_night"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Winter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_winter"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Cat"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_cat"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Dog"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_dog"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Cloud"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_cloud"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Sun"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_sun"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Heart"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_heart"
+            android:targetActivity=".DiaryActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.icon.Plain"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_plain"
             android:targetActivity=".DiaryActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

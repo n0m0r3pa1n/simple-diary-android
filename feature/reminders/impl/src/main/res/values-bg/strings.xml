@@ -19,4 +19,7 @@
     <string name="reminders_when">Кога?</string>
     <string name="reminders_set">Готово</string>
     <string name="reminders_cancel">Отказ</string>
+    <string name="reminders_add">Добави още едно</string>
+    <string name="reminders_remove">Махни това</string>
+    <string name="reminders_plus">PLUS</string>
 </resources>
