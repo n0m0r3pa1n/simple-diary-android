@@ -1,0 +1,12 @@
+<resources>
+    <string name="deleted_title">Recently deleted</string>
+    <string name="deleted_about">Entries stay here for %1$d days, then they are gone for good.</string>
+    <string name="deleted_none">Nothing is deleted.</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_erase">Delete for good</string>
+    <string name="deleted_keep">Keep</string>
+    <string name="deleted_sure">Delete this entry for good?</string>
+    <string name="deleted_sure_detail">It cannot be brought back, and neither can its older versions.</string>
+    <string name="deleted_untitled">Without words</string>
+    <plurals name="deleted_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>
+</resources>

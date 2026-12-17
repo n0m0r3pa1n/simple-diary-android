@@ -1,0 +1,22 @@
+<resources>
+    <string name="reminders_title">Напомняния</string>
+    <string name="reminders_morning">Всяка сутрин</string>
+    <string name="reminders_afternoon">Всеки следобед</string>
+    <string name="reminders_evening">Всяка вечер</string>
+    <string name="reminders_now">%1$s в %2$s</string>
+    <string name="reminders_off">Изключено</string>
+    <string name="reminders_earlier">По-рано</string>
+    <string name="reminders_later">По-късно</string>
+    <string name="reminders_time">В %1$s. Натисни, за да смениш.</string>
+    <string name="reminders_skip">Без напомняне, ако вече има запис</string>
+    <string name="reminders_skip_detail">Само в дните, в които не е писано</string>
+    <string name="reminders_not_allowed">Телефонът не позволява на дневника да показва напомняния.</string>
+    <string name="reminders_allow">Отвори настройките на телефона</string>
+    <string name="reminders_what">Какво казва</string>
+    <string name="reminders_says">Как мина денят?</string>
+    <string name="reminders_says_more">Стига и една дума.</string>
+    <string name="reminders_write">Пиши</string>
+    <string name="reminders_when">Кога?</string>
+    <string name="reminders_set">Готово</string>
+    <string name="reminders_cancel">Отказ</string>
+</resources>

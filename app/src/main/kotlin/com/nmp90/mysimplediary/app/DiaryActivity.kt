@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -60,7 +61,8 @@ class DiaryActivity : ComponentActivity() {
         LaunchedEffect(start.gate) { if (start.gate != null) graph.stacks.hold(start.gate) else graph.stacks.release() }
         CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
             DiaryTheme(DiaryLook(if (start.look.palette == LookPalette.Rose) Palette.Rose else Palette.Sage, dark, start.look.wallpaper)) {
-                DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true }, graph.notices)
+                val kept = rememberSaveableStateHolder()
+                graph.cover.Over { kept.SaveableStateProvider("diary") { DiaryNavigation(graph.stacks, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true }, graph.notices) } }
             }
         }
     }

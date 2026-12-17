@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +55,7 @@ import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryIcons
 import com.nmp90.mysimplediary.ui.dayText
 import com.nmp90.mysimplediary.ui.firstWeekday
+import com.nmp90.mysimplediary.ui.weekdayText
 import com.nmp90.mysimplediary.ui.monthText
 import com.nmp90.mysimplediary.ui.text
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -64,7 +64,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import java.time.format.TextStyle
 
 /** Where a touch on the calendar leads. */
 internal class CalendarWays(val onMonth: (Int) -> Unit = {}, val onTracker: (String) -> Unit = {}, val onChoose: (LocalDate) -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTag: (String) -> Unit = {}, val onWrite: (LocalDate) -> Unit = {}, val onSearch: () -> Unit = {})
@@ -103,8 +102,8 @@ internal class CalendarWays(val onMonth: (Int) -> Unit = {}, val onTracker: (Str
 }
 
 @Composable private fun Days(state: CalendarState, onChoose: (LocalDate) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]; val begins = firstWeekday()
-    Row(Modifier.clearAndSetSemantics {}) { for (i in 0..6) Text(begins.plus(i.toLong()).getDisplayName(TextStyle.NARROW_STANDALONE, locale), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center) }
+    val begins = firstWeekday()
+    Row(Modifier.clearAndSetSemantics {}) { for (i in 0..6) Text(weekdayText(begins.plus(i.toLong())), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center) }
     val before = (state.month.dayOfWeek.isoDayNumber - begins.value + 7) % 7; val count = state.month.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY).day
     Column(Modifier.selectableGroup()) { for (week in (List<Int?>(before) { null } + (1..count)).chunked(7)) Row { for (d in week) if (d == null) Box(Modifier.weight(1f)) else Cell(LocalDate(state.month.year, state.month.month, d), state, Modifier.weight(1f), onChoose); repeat(7 - week.size) { Box(Modifier.weight(1f)) } } }
 }

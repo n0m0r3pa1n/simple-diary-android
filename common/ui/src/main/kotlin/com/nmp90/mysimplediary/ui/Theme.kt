@@ -59,6 +59,9 @@ fun canMatchWallpaper() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     }
 }
 
+/** The colors of a look where there is no DiaryTheme, as in the widget. */
+fun colorsFor(look: DiaryLook): ColorScheme = schemeOf(look)
+
 internal fun colorsOf(look: DiaryLook) = when {
     look.palette == Palette.Sage && !look.dark -> DiaryColors(Color(0xFFE3EEE5), Color(0xFFE4F4EA), Color(0xFFE7ECE5), Color(0xFF6E5E8C))
     look.palette == Palette.Rose && !look.dark -> DiaryColors(Color(0xFFF8E4E8), Color(0xFFFDEDF1), Color(0xFFF1E6E9), Color(0xFF6E5E8C))

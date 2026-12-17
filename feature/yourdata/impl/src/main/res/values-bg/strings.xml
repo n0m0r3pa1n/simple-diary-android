@@ -1,0 +1,12 @@
+<resources>
+    <string name="deleted_title">Изтрити</string>
+    <string name="deleted_about">Записите стоят тук %1$d дни, после изчезват завинаги.</string>
+    <string name="deleted_none">Няма нищо изтрито.</string>
+    <string name="deleted_restore">Върни</string>
+    <string name="deleted_erase">Изтрий завинаги</string>
+    <string name="deleted_keep">Остави го</string>
+    <string name="deleted_sure">Да изтрия ли записа завинаги?</string>
+    <string name="deleted_sure_detail">Няма да може да се върне, нито старите му версии.</string>
+    <string name="deleted_untitled">Без думи</string>
+    <plurals name="deleted_left"><item quantity="one">Остава %1$d ден</item><item quantity="other">Остават %1$d дни</item></plurals>
+</resources>

@@ -19,7 +19,6 @@ try "common -> feature api" $U "$(dep implementation :feature:settings:api)" ":c
 try "api -> common:ui" $A "$(dep api :common:ui)" ":feature:settings:api:help"
 try "api -> Room" $A 'dependencies { "implementation"(libs.androidx.room.runtime) }' ":feature:settings:api:compileKotlin"
 try "test helpers in the app" $S "$(dep implementation :common:testing)" ":feature:settings:impl:help"
-try "anything -> the old app" $S "$(dep implementation :legacy)" ":feature:settings:impl:help"
 D=feature/settings/impl/src/main/kotlin/com/nmp90/mysimplediary/settings/impl
 E=$D/domain/SettingsList.kt; cp $E "$keep.2"; python3 -c "import sys;p=sys.argv[1];s=open(p).read();open(p,'w').write(s.replace('import dev.zacsweers.metro.Inject','import android.content.Context\nimport dev.zacsweers.metro.Inject'))" $E
 try "Android in domain" $E '' ":feature:settings:impl:checkSources"; cp "$keep.2" $E

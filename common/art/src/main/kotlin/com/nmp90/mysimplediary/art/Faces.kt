@@ -1,5 +1,8 @@
 package com.nmp90.mysimplediary.art
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.util.LruCache
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,12 +24,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** The five faces of something, each with its word. Without [onPick] they are only shown. With large letters they stand in two rows. */
@@ -45,3 +57,16 @@ import androidx.compose.ui.unit.dp
 }
 
 @Composable fun tintColor(character: Character, tint: Int): Color { val shelf = ArtShelf.of(LocalContext.current); return remember(shelf, character, tint) { shelf.tint(character, tint) } }
+
+/** A face as a picture, for where nothing can be drawn: the widget and notifications. [size] is in pixels. */
+fun faceBitmap(context: Context, character: Character, level: Level, tint: Int, size: Int): Bitmap = faceImage(context, character, level, tint, size).asAndroidBitmap()
+
+/** All faces of a busy screen fit in two megabytes. */
+private val kept = object : LruCache<String, ImageBitmap>(2_048) { override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 / 1024 + 1 }
+
+internal fun faceImage(context: Context, character: Character, level: Level, tint: Int, size: Int): ImageBitmap {
+    val name = "${character.id} ${level.number} $tint $size"; kept.get(name)?.let { return it }
+    val image = ImageBitmap(size, size); val drawing = ArtShelf.of(context).face(character, level, tint)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(size.toFloat(), size.toFloat())) { withTransform({ scale(size / drawing.width, size / drawing.width, Offset.Zero); translate(-drawing.left, -drawing.top) }) { drawing.draw(this) } }
+    return image.also { kept.put(name, it) }
+}

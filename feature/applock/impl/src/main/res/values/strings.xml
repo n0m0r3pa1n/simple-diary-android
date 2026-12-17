@@ -1,0 +1,15 @@
+<resources>
+    <string name="lock_title">App lock</string>
+    <string name="lock_detail">Asks for your finger or the phone\'s PIN</string>
+    <string name="lock_hide">Hide in recent apps</string>
+    <string name="lock_hide_detail">Shows an empty page there</string>
+    <string name="lock_hide_detail_old">Shows an empty page there and stops screenshots</string>
+    <string name="lock_no_phone_lock">Your phone has no lock yet. Set one in its settings first.</string>
+    <string name="lock_welcome">Welcome home</string>
+    <string name="lock_proving">First show that it is you</string>
+    <string name="lock_open">Open your diary</string>
+    <string name="lock_prove">Switch the lock on</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_how">Your finger, your face or the phone\'s PIN</string>
+    <string name="lock_give_up">Not now</string>
+</resources>

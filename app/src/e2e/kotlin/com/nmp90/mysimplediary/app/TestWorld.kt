@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
+import com.nmp90.mysimplediary.notes.api.domain.Track
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.base.SystemDiaryClock
 import dev.zacsweers.metro.AppScope
@@ -17,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -44,8 +47,15 @@ class TestRemote : BroadcastReceiver() {
         MovableClock.move(context, intent.getLongExtra("minutes", 0)); val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             graph.opening.state.first { it != DiaryOpening.State.Opening }
+            // As the system says when the person changes the hour.
+            if (intent.getLongExtra("minutes", 0) != 0L) graph.ringing.set()
+            val fill = intent.getIntExtra("fill", 0)
+            // Years of writing, for the tests of speed.
+            if (fill > 0) { val today = graph.clock.today(); for (i in 1..fill) graph.notes.save(NoteDraft(day = LocalDate.fromEpochDays(today.toEpochDays() - i / 3), text = "# Ден $i\nСпах до късно и отидох на **дълга разходка** в парка, а после *кафе с Ана*.\n- [x] хляб\n- [ ] мляко #разходка", track = if (i % 3 == 0) Track("feeling", i % 5 + 1) else null)) }
             answer.resultData = when (tell) {
                 "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
+                "now" -> graph.clock.now().toLocalDateTime(graph.clock.zone()).time.toString()
+                "count" -> graph.facts.between(LocalDate(1, 1, 1), LocalDate(9999, 1, 1)).first().values.sumOf { it.notes }.toString()
                 "marks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().mapNotNull { h -> h.note.track?.let { "${it.tracker} ${it.level} ${h.note.text}" } }.joinToString("|")
                 "looks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.background}" }
                 "trackers" -> graph.trackers.mine.first().joinToString("|") { it.id }

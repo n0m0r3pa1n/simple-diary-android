@@ -1,5 +1,6 @@
 package com.nmp90.mysimplediary.ui
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +43,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nmp90.mysimplediary.base.Words
 
-@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Together -> parts.map { it.text() }.joinToString(", "); is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
+/** The same words where there is no composition of ours: in a notification or the widget. Hours are left to those. */
+fun Words.text(context: Context): String = when (this) { is Words.Plain -> text; is Words.Time -> time.toString(); is Words.Together -> parts.joinToString(", ") { it.text(context) }; is Words.Res -> context.getString(id, *args.map { if (it is Words) it.text(context) else it }.toTypedArray()) }
+
+@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Time -> timeText(time); is Words.Together -> parts.map { it.text() }.joinToString(", "); is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
 
 @Composable fun DiaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), content = content) }

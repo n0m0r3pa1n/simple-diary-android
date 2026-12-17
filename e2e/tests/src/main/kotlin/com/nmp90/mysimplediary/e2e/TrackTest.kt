@@ -12,11 +12,11 @@ class TrackTest {
     @Before fun begin() { phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?") }
 
     @Test fun sleepIsMarkedWithAFaceAndWords() {
-        phone.press("Sleep"); phone.see("How did you sleep?"); phone.press("Bad"); phone.page().text = "Станах в три"; phone.press("Save"); phone.see("Sleep, bad")
+        phone.press("Sleep"); phone.see("How did you sleep?"); phone.press("Bad"); phone.write("Станах в три"); phone.press("Save"); phone.see("Sleep, bad")
         assertThat(marks).isEqualTo("sleep 2 Станах в три"); phone.stop(); phone.open(); assertThat(marks).isEqualTo("sleep 2 Станах в три")
     }
     @Test fun somethingOfMyOwnKeepsItsEntriesAfterIStop() {
-        phone.pressPicture("Choose what you keep track of"); phone.press("Make your own"); phone.page().text = "Guitar"; phone.pressPicture("Heart"); phone.press("Start tracking Guitar"); phone.see("Guitar: how was it?"); phone.back()
+        phone.pressPicture("Choose what you keep track of"); phone.press("Make your own"); phone.write("Guitar"); phone.pressPicture("Heart"); phone.press("Start tracking Guitar"); phone.see("Guitar: how was it?"); phone.back()
         val id = phone.tell("trackers").split("|").last(); phone.press("Guitar"); phone.see("Guitar: how was it?"); phone.press("Great"); phone.press("Save"); phone.see("Guitar, great"); assertThat(marks).isEqualTo("$id 5 ")
         phone.press("Settings"); phone.press("What you keep track of"); phone.pressPicture("Stop tracking Guitar"); phone.see("Guitar"); phone.back(); phone.see("Feeling, Sleep, Food"); phone.press("Journal"); phone.see("Guitar, great"); assertThat(marks).isEqualTo("$id 5 ")
     }

@@ -30,13 +30,13 @@ private fun Project.kotlinOptions() {
     tasks.withType<Test>().configureEach { javaLauncher.set(jdk); testLogging { events("failed"); setExceptionFormat("full") } }
 }
 
-/** How much of the code the unit tests must reach. Screens are not counted here: each must have its own UI test and pictures instead. */
+/** How much of the code the unit tests must reach. Screens, widgets and receivers are not counted: they have tests on a device and end to end instead. */
 private fun Project.coverage(atLeast: Int) {
     pluginManager.apply("org.jetbrains.kotlinx.kover")
     extensions.configure<KoverProjectExtension> {
         currentProject { sources { excludedSourceSets.add("testFixtures") } }
         reports {
-            filters.excludes { classes("*.di.*", "*.BuildConfig", "*Screen*Kt*", "*Sheet*Kt*", "*ComposableSingletons*", "metro.hints.*", "*MetroFactory*", "*MetroContribution*", "*\$\$serializer"); annotatedBy("androidx.compose.runtime.Composable") }
+            filters.excludes { classes("*.di.*", "*.BuildConfig", "*Screen*Kt*", "*Sheet*Kt*", "*Widget*", "*Receiver*", "*ComposableSingletons*", "metro.hints.*", "*MetroFactory*", "*MetroContribution*", "*\$\$serializer"); annotatedBy("androidx.compose.runtime.Composable") }
             verify.rule("lines reached by unit tests") { minBound(atLeast) }
         }
     }

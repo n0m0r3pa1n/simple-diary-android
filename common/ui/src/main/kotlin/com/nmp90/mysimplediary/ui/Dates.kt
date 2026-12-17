@@ -13,6 +13,7 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalTime
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
@@ -59,3 +60,6 @@ import java.util.Locale
         WeekFields.of(Locale.Builder().setLanguage(locale.language).setRegion(country).build()).firstDayOfWeek
     }
 }
+
+/** "M" above a column of a calendar, and "Monday" for those who hear it. */
+@Composable fun weekdayText(day: DayOfWeek, whole: Boolean = false): String { val locale = LocalConfiguration.current.locales[0]; return day.getDisplayName(if (whole) TextStyle.FULL_STANDALONE else TextStyle.NARROW_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } }

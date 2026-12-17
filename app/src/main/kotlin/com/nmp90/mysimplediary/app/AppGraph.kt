@@ -2,7 +2,9 @@ package com.nmp90.mysimplediary.app
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
+import androidx.navigation3.runtime.NavKey
 import com.nmp90.mysimplediary.appearance.api.domain.Appearance
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.base.DiaryDispatchers
@@ -10,11 +12,15 @@ import com.nmp90.mysimplediary.base.StartTask
 import com.nmp90.mysimplediary.database.DiaryDatabase
 import com.nmp90.mysimplediary.database.DiaryFile
 import com.nmp90.mysimplediary.navigation.BackStacks
+import com.nmp90.mysimplediary.navigation.Cover
+import com.nmp90.mysimplediary.navigation.FrontDoor
 import com.nmp90.mysimplediary.navigation.Navigator
 import com.nmp90.mysimplediary.navigation.Notices
 import com.nmp90.mysimplediary.navigation.Screen
 import com.nmp90.mysimplediary.navigation.Tab
+import com.nmp90.mysimplediary.notes.api.domain.DayFacts
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.NotesRepository
 import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
 import com.nmp90.mysimplediary.preferences.Preferences
 import com.nmp90.mysimplediary.preferences.StoredPreferences
@@ -45,9 +51,12 @@ interface AppGraph : ViewModelGraph {
     val opening: DiaryOpening
     val startTasks: Set<StartTask>
     val search: NotesSearch
+    val notes: NotesRepository
+    val facts: DayFacts
     val reminders: Reminders
     val trackers: Trackers
     val notices: Notices
+    val cover: Cover
 
     @Provides fun context(app: Application): Context = app
     @Provides @SingleIn(AppScope::class) fun dispatchers(): DiaryDispatchers = DiaryDispatchers()
@@ -58,6 +67,7 @@ interface AppGraph : ViewModelGraph {
     @Provides @SingleIn(AppScope::class) fun notices(): Notices = Notices()
     /** For work that must end even when the screen it came from is gone. */
     @Provides @SingleIn(AppScope::class) fun scope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @Provides fun door(context: Context, stacks: BackStacks): FrontDoor = object : FrontDoor { override fun intent(key: NavKey?) = Intent(context, DiaryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { if (key != null) putExtra(DiaryActivity.OPEN, stacks.write(key)) } }
     @Provides fun navigator(stacks: BackStacks): Navigator = stacks
 
     @DependencyGraph.Factory fun interface Factory { fun create(@Provides app: Application): AppGraph }

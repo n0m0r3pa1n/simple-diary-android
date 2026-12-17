@@ -13,7 +13,7 @@ class RulesTest {
     @Test fun `api stays small`() { no(":feature:editor:api", ":common:ui"); no(":feature:editor:api", ":feature:editor:impl"); yes(":feature:editor:api", ":feature:notes:api"); yes(":feature:editor:api", ":common:base") }
     @Test fun `database belongs to notes and tracking`() { no(":feature:search:impl", ":common:database"); yes(":feature:notes:impl", ":common:database"); yes(":feature:tracking:impl", ":common:database") }
     @Test fun `test helpers stay in tests`() { no(":feature:editor:impl", ":common:uitesting"); yes(":feature:editor:impl", ":common:uitesting", true) }
-    @Test fun `nothing uses the old app`() { no(":app", ":legacy"); no(":feature:notes:impl", ":app") }
+    @Test fun `nobody uses the app`() { no(":feature:notes:impl", ":app") }
     @Test fun `api shows only portable libraries`() {
         for (l in listOf("androidx.room:room-runtime", "androidx.compose.ui:ui", "dev.zacsweers.metro:runtime")) assertNotNull(l, ModuleRules.library(":feature:notes:api", l))
         for (l in listOf("androidx.navigation3:navigation3-runtime", "androidx.paging:paging-common", "org.jetbrains.kotlinx:kotlinx-datetime")) assertNull(l, ModuleRules.library(":feature:notes:api", l))

@@ -9,7 +9,6 @@ serialization = "1.13.0"
 datetime = "0.8.0"
 desugar = "2.1.5"
 datastore = "1.3.0"
-work = "2.12.0"
 sqlite = "2.6.2"
 robolectric = "4.18.1"
 roborazzi = "1.82.0"
@@ -20,24 +19,12 @@ testCore = "1.7.0"
 testRunner = "1.7.0"
 testExtJunit = "1.3.0"
 uiautomator = "2.4.1"
-# ----- only for :legacy from here on, except agp, ksp, room, lifecycle, coreKtx and junit
 agp = "9.5.3"
 ksp = "2.3.15"
 room = "2.8.5"
-paging = "2.1.2"
 lifecycle = "2.11.1"
-appcompat = "1.8.0"
 coreKtx = "1.19.1"
-fragmentKtx = "1.9.1"
 material = "1.14.0"
-recyclerview = "1.4.0"
-constraintlayout = "2.2.2"
-coordinatorlayout = "1.3.0"
-cardview = "1.0.0"
-annotation = "1.11.0"
-rxjava = "2.2.21"
-rxandroid = "2.1.1"
-markwon = "1.0.5"
 junit = "4.13.2"
 
 [libraries]
@@ -54,7 +41,6 @@ compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
-compose-ui-test-accessibility = { module = "androidx.compose.ui:ui-test-junit4-accessibility" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
@@ -70,16 +56,17 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 desugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
-androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
-androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 androidx-paging-common = { module = "androidx.paging:paging-common", version = "3.5.3" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version = "3.5.3" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version = "3.5.3" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "sqlite" }
+androidx-biometric-compose = { module = "androidx.biometric:biometric-compose", version = "1.4.0" }
+androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version = "1.2.0" }
+androidx-glance-appwidget-testing = { module = "androidx.glance:glance-appwidget-testing", version = "1.2.0" }
+androidx-glance-material3 = { module = "androidx.glance:glance-material3", version = "1.2.0" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
-androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
@@ -90,27 +77,9 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "testRun
 androidx-test-ext-junit = { module = "androidx.test.ext:junit-ktx", version.ref = "testExtJunit" }
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
-androidx-room-rxjava2 = { module = "androidx.room:room-rxjava2", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
-androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
-androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
-androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "lifecycle" }
-androidx-lifecycle-reactivestreams-ktx = { module = "androidx.lifecycle:lifecycle-reactivestreams-ktx", version.ref = "lifecycle" }
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
-androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
-androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
-androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
-androidx-coordinatorlayout = { module = "androidx.coordinatorlayout:coordinatorlayout", version.ref = "coordinatorlayout" }
-androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "cardview" }
-androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
-rxjava2 = { module = "io.reactivex.rxjava2:rxjava", version.ref = "rxjava" }
-rxandroid2 = { module = "io.reactivex.rxjava2:rxandroid", version.ref = "rxandroid" }
-markwon = { module = "ru.noties:markwon", version.ref = "markwon" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
-android-application = { id = "com.android.application", version.ref = "agp" }
-android-legacy-kapt = { id = "com.android.legacy-kapt", version.ref = "agp" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

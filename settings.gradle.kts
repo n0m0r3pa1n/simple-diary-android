@@ -16,7 +16,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "simple-diary-android"
-include(":legacy") // the old app, removed in phase 1.11
 include(":app")
 include(":common:base", ":common:markdown", ":common:preferences", ":common:database")
 include(":common:ui", ":common:art", ":common:navigation", ":common:richtext", ":common:testing", ":common:uitesting")
@@ -26,5 +25,7 @@ include(":feature:plus:api", ":feature:plus:impl")
 include(":feature:editor:api", ":feature:editor:impl")
 include(":feature:tracking:api", ":feature:tracking:impl")
 include(":feature:photos:api", ":feature:photos:impl")
+include(":feature:applock:api", ":feature:applock:impl", ":feature:yourdata:api", ":feature:yourdata:impl")
+include(":feature:widget:api", ":feature:widget:impl")
 include(":feature:journal:api", ":feature:journal:impl", ":feature:calendar:api", ":feature:calendar:impl", ":feature:search:api", ":feature:search:impl")
 include(":e2e:tests")

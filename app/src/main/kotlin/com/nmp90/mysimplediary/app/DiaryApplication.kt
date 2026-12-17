@@ -2,6 +2,7 @@ package com.nmp90.mysimplediary.app
 
 import android.app.Application
 import android.util.Log
+import com.nmp90.mysimplediary.base.GraphOwner
 import com.nmp90.mysimplediary.base.StartTask
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import dev.zacsweers.metro.createGraphFactory
@@ -12,9 +13,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-open class DiaryApplication : Application() {
+open class DiaryApplication : Application(), GraphOwner {
     /** Receivers, workers and the widget take what they need from here, because Android makes them and not we. */
-    val graph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
+    override val graph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {

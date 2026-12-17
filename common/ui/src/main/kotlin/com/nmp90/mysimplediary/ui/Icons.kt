@@ -45,6 +45,10 @@ object DiaryIcons {
     val Question by icon("M4 5h16v11h-8l-4 4v-4H4zM10 9a2 2 0 1 1 2.500 2v.500M12.500 13.500h.01")
     val Smile by icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.500 14.500q3.500 3.500 7 0M9 10h.01M15 10h.01")
     val Handle by icon("M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01", width = 3f)
+    val Bell by icon("M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4M12 3v2")
+    val Hidden by icon("M4 4l16 16M9.500 5.600A9 9 0 0 1 12 5.250c5 0 8 4 9 6.750a12 12 0 0 1-2.600 3.800M6.300 7.500A12 12 0 0 0 3 12c1 2.750 4 6.750 9 6.750a9 9 0 0 0 4-.9M10 10a3 3 0 0 0 4 4")
+    val Minus by icon("M5 12h14")
+    val Finger by icon("M7 18.500c1-1.800 1.300-3.600 1.300-6a3.700 3.700 0 0 1 7.400 0c0 1.500-.1 3-.4 4.500M12 12.500c0 3.200-.6 5.700-1.800 8M5.200 14.500c.2-.7.3-1.400.3-2.200a6.500 6.500 0 0 1 11-4.600M18.300 10.500c.3 2.600.2 5-.4 7.500M14.300 20.500c.2-.6.4-1.200.5-1.800M8 4.700a9 9 0 0 1 8.500.3")
     val Home by icon("M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6")
 
     private fun icon(path: String, mirror: Boolean = false, width: Float = 1.8f) = lazy {

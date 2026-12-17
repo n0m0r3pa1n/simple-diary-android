@@ -12,7 +12,7 @@ class WriteTest {
     @get:Rule val phone = Phone()
     /** In small letters, because the keyboard sometimes makes the first one large. */
     private val notes get() = phone.tell("notes").lowercase()
-    private val page get() = phone.page().text.lowercase()
+    private val page get() = phone.written.lowercase()
     private fun waitFor(text: String) { val end = System.currentTimeMillis() + 5_000; while (text !in notes) { check(System.currentTimeMillis() < end) { "\"$text\" is not in: $notes" }; Thread.sleep(100) } }
     private fun waitForPage(text: String) { val end = System.currentTimeMillis() + 5_000; while (page != text) { check(System.currentTimeMillis() < end) { "the page says: ${phone.page().text}" }; Thread.sleep(80) } }
     @Before fun begin() { phone.fresh(); phone.open(); phone.press("Continue"); phone.see("What happened today?") }
@@ -27,7 +27,7 @@ class WriteTest {
         phone.stop(); phone.open(); phone.openEditor(1); val page = phone.page(); val line = page.visibleBounds; phone.device.click(line.left + line.width() / 12, line.top + (14 * android.content.res.Resources.getSystem().displayMetrics.density).toInt()); waitFor("- [x] bread\n- [ ] milk")
     }
     @Test fun bulgarianWordsTagsAndABackground() {
-        phone.openEditor(); phone.page().text = "Днес беше **тихо** с @Ана"; waitFor("тихо"); phone.see("@Ана"); phone.pressPicture("More"); phone.press("Background"); phone.pressPicture("Mint"); phone.press("Apply"); phone.see("@Ана"); assertThat(page).isEqualTo("днес беше **тихо** с @ана")
+        phone.openEditor(); phone.write("Днес беше **тихо** с @Ана"); waitFor("тихо"); phone.see("@Ана"); phone.pressPicture("More"); phone.press("Background"); phone.pressPicture("Mint"); phone.press("Apply"); phone.see("@Ана"); assertThat(page).isEqualTo("днес беше **тихо** с @ана")
         phone.press("Save"); phone.see("What happened today?"); assertThat(notes).endsWith("днес беше **тихо** с @ана")
     }
     @Test fun aDeletedEntryComesBackWithUndo() { phone.openEditor(); phone.type("keep me"); phone.pressPicture("More"); phone.press("Delete entry"); phone.see("Entry deleted"); phone.press("Undo"); waitFor("keep me"); phone.see("What happened today?") }

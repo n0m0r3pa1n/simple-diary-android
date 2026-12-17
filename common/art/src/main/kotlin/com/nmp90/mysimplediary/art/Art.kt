@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -44,8 +45,10 @@ enum class Scene(internal val id: String, internal val nook: Boolean = false) {
 
 /** A character with a face. Give [description] when the picture is the only thing that says it. */
 @Composable fun Face(character: Character, level: Level, modifier: Modifier = Modifier, tint: Int = 0, size: Dp = 46.dp, description: String? = null) {
-    val shelf = ArtShelf.of(LocalContext.current)
-    Artwork(remember(shelf, character, level, tint) { shelf.face(character, level, tint) }, modifier.size(size), description)
+    // Drawn once at each size and then only shown: a list of days has dozens of them, and their lines are many.
+    val context = LocalContext.current; val px = with(LocalDensity.current) { size.roundToPx() }
+    val image = remember(context, character, level, tint, px) { faceImage(context, character, level, tint, px) }
+    Canvas(modifier.size(size).then(if (description == null) Modifier else Modifier.semantics { contentDescription = description; role = Role.Image })) { drawImage(image) }
 }
 
 /** How near one stands: the whole land, the house with what is around it, or the house alone for small pictures. */

@@ -15,7 +15,6 @@ object ModuleRules {
     /** Returns why [from] must not depend on [to], or null when it may. */
     fun project(from: String, to: String, inTests: Boolean): String? = when {
         from == to -> null
-        to == ":legacy" -> "nothing depends on the old app"
         assembles(from) -> null
         to == ":app" || to.startsWith(":e2e") -> "only the end-to-end tests know the app"
         from.startsWith(":common") && to.startsWith(":feature") -> "common must not know any feature, not even its api"

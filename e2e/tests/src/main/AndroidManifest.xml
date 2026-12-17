@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries><package android:name="com.nmp90.mysimplediary.e2e" /></queries>
+    <application><activity android:name="com.nmp90.mysimplediary.e2e.HomeScreen" android:exported="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" /></application>
 </manifest>

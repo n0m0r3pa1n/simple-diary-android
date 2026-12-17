@@ -1,0 +1,22 @@
+<resources>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_morning">Every morning</string>
+    <string name="reminders_afternoon">Every afternoon</string>
+    <string name="reminders_evening">Every evening</string>
+    <string name="reminders_now">%1$s at %2$s</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_earlier">Earlier</string>
+    <string name="reminders_later">Later</string>
+    <string name="reminders_time">At %1$s. Press to change.</string>
+    <string name="reminders_skip">Skip if I already wrote</string>
+    <string name="reminders_skip_detail">No nudge on those days</string>
+    <string name="reminders_not_allowed">Your phone does not let the diary show reminders.</string>
+    <string name="reminders_allow">Open the phone\'s settings</string>
+    <string name="reminders_what">What it says</string>
+    <string name="reminders_says">How was your day?</string>
+    <string name="reminders_says_more">One word is enough.</string>
+    <string name="reminders_write">Write</string>
+    <string name="reminders_when">When?</string>
+    <string name="reminders_set">Set</string>
+    <string name="reminders_cancel">Cancel</string>
+</resources>

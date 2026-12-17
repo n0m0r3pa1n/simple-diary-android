@@ -3,6 +3,7 @@ package com.nmp90.mysimplediary.e2e
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -20,7 +21,7 @@ class Phone : TestWatcher() {
     fun shell(command: String): String = device.executeShellCommand(command).trim()
 
     override fun starting(description: Description) { device.wakeUp(); shell("wm dismiss-keyguard"); shell("settings put global hide_error_dialogs 1"); shell("settings put secure show_ime_with_hard_keyboard 1"); language("en-US") }
-    override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); shell("uiautomator dump $at.xml") }
+    override fun failed(e: Throwable, description: Description) { val at = "/sdcard/Download/e2e-${description.methodName}"; shell("screencap -p $at.png"); runCatching { java.io.ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString().chunked(3_500).forEach { android.util.Log.i("Seen", it) } } }
 
     /** A phone that has never had the app. */
     fun fresh() { shell("pm clear $APP") }
@@ -43,7 +44,7 @@ class Phone : TestWatcher() {
     /** Where the entry is written. */
     fun page(): UiObject2 = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 10_000) ?: error("no page to write on; the screen says ${words()}")
     /** With keys, as the person's keyboard does it, until the words are seen on the page. Only Latin letters; the keyboard may make the first one large. */
-    fun type(text: String) { page(); device.wait(Until.hasObject(By.clazz("android.widget.EditText").focused(true)), 5_000); shell("input text ${text.replace(" ", "%s")}"); until("\"$text\" did not reach the page") { page().text.contains(text, ignoreCase = true) } }
+    fun type(text: String) { page(); device.wait(Until.hasObject(By.clazz("android.widget.EditText").focused(true)), 5_000); shell("input text ${text.replace(" ", "%s")}"); until("\"$text\" did not reach the page") { written.contains(text, ignoreCase = true) } }
     fun enter() { device.pressEnter() }
 
     /** The battery dies, or the person is impatient. */
@@ -61,9 +62,22 @@ class Phone : TestWatcher() {
 
     fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
     fun sees(text: String): Boolean = device.hasObject(By.text(text))
-    fun press(text: String) { see(text).click(); device.waitForIdle() }
+    fun press(text: String) { steady { see(text).click() }; device.waitForIdle() }
+    /** The screen may be drawn anew between finding something and touching it. Then one looks again, as the eye does. */
+    fun <T> steady(act: () -> T): T { repeat(4) { try { return act() } catch (_: StaleObjectException) { android.os.SystemClock.sleep(150) } }; return act() }
     /** A picture or an icon, by what it is called for those who do not see it. */
-    fun pressPicture(name: String) { (device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\"")).click(); device.waitForIdle() }
+    fun pressPicture(name: String) { steady { (device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\"")).click() }; device.waitForIdle() }
+    /** What is written on the page now. */
+    val written: String get() = steady { page().text.orEmpty() }
+    fun write(text: String) = steady { page().text = text }
+    /** The phone's own window that asks for its PIN. Without a [code] it is only waited for. */
+    fun pin(code: String?) {
+        val window = Until.hasObject(By.text(Pattern.compile("Switch the lock on|Open your diary")))
+        // It comes by itself. If something has pushed it away, the person presses the finger on the door.
+        if (device.wait(window, 5_000) != true) device.findObject(By.desc("Unlock"))?.click()
+        check(device.wait(window, 10_000)) { "the phone does not ask; the screen says ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
+        android.os.SystemClock.sleep(800); if (code != null) { shell("input text $code"); device.pressEnter(); android.os.SystemClock.sleep(1_500) }
+    }
     fun seePicture(name: String): UiObject2 = device.wait(Until.findObject(By.desc(name)), 8_000) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
     fun back() { device.pressBack(); device.waitForIdle() }
 

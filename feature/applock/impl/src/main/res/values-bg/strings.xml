@@ -1,0 +1,15 @@
+<resources>
+    <string name="lock_title">Заключване</string>
+    <string name="lock_detail">Иска отпечатък или PIN кода на телефона</string>
+    <string name="lock_hide">Скрий в последните приложения</string>
+    <string name="lock_hide_detail">Там се вижда празна страница</string>
+    <string name="lock_hide_detail_old">Там се вижда празна страница, а снимки на екрана не се правят</string>
+    <string name="lock_no_phone_lock">Телефонът още няма заключване. Първо го включи от неговите настройки.</string>
+    <string name="lock_welcome">Отново у дома</string>
+    <string name="lock_proving">Първо покажи, че си ти</string>
+    <string name="lock_open">Отвори дневника</string>
+    <string name="lock_prove">Включи заключването</string>
+    <string name="lock_unlock">Отключи</string>
+    <string name="lock_how">Отпечатък, лице или PIN кодът на телефона</string>
+    <string name="lock_give_up">Не сега</string>
+</resources>

@@ -19,14 +19,14 @@ android {
         // The real app with its own clock and, later, its own shop, Drive, speech and model. The tests in :e2e drive it from outside.
         create("e2e") { dimension = "world"; applicationIdSuffix = ".e2e"; signingConfig = signingConfigs.getByName("e2e") }
     }
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
+    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro") } }
     // "real" is everything that only the end-to-end build replaces.
     sourceSets { for (f in listOf("play", "dev")) getByName(f).kotlin.directories.add("src/real/kotlin") }
 }
 
 dependencies {
     for (m in listOf("base", "database", "ui", "navigation", "preferences")) implementation(project(":common:$m"))
-    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
+    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search", "applock", "yourdata", "widget")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.metrox.viewmodel.compose)

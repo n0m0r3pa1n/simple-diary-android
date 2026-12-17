@@ -15,11 +15,16 @@
             android:name=".DiaryActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+        <!-- The name of the first screen of the old app. The icons on people's home screens lead to it, and would be gone after the update without it. -->
+        <activity-alias
+            android:name="com.nmp90.mysimplediary.MainActivity"
+            android:exported="true"
+            android:targetActivity=".DiaryActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
     </application>
 </manifest>

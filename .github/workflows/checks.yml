@@ -32,7 +32,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
       - run: ./gradlew -p build-logic test
-      - run: ./gradlew check -x :legacy:check verifyRoborazziDebug --continue
+      - run: ./gradlew check verifyRoborazziDebug --continue
       - if: github.event_name != 'pull_request'
         run: build-logic/checks/break-the-rules.sh
       - uses: actions/upload-artifact@v7

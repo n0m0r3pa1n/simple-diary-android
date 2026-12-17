@@ -7,6 +7,7 @@ import android.widget.EditText
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +21,7 @@ import com.nmp90.mysimplediary.appearance.api.ui.LookKey
 import com.nmp90.mysimplediary.editor.api.ui.EditorKey
 import com.nmp90.mysimplediary.journal.api.ui.JournalKey
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
+import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.SearchQuery
 import com.nmp90.mysimplediary.uitesting.checkAccessible
 import kotlinx.coroutines.flow.first
@@ -76,6 +78,13 @@ class DiaryAppTest {
             type(" и още"); compose.onNodeWithText("Save").performClick(); wait("Theme"); compose.waitUntil(5_000) { found().singleOrNull()?.run { text to background } == ("ден и още" to "color:mint") }
             compose.runOnIdle { app.graph.stacks.goTo(EditorKey(found().single().id)) }; wait("Save"); compose.onNodeWithContentDescription("More").performClick(); wait("Delete entry"); compose.onNodeWithText("Delete entry").performScrollTo().performClick()
             wait("Entry deleted"); compose.waitUntil(5_000) { found().isEmpty() }; compose.onNodeWithText("Undo").performClick(); compose.waitUntil(5_000) { found().size == 1 }
+        }
+    }
+    /** Bugs 5 and 7 of the old app: the debug build kept the notes only in memory, and a turned phone forgot what was chosen. */
+    @Test fun `entries are in a file in every build, and a turned phone forgets nothing`() {
+        ActivityScenario.launch(DiaryActivity::class.java).use { s ->
+            wait("Continue"); compose.onNodeWithText("Continue").performClick(); wait("What happened today?"); runBlocking { app.graph.notes.save(NoteDraft(text = "остава")) }; assertThat(app.getDatabasePath("notes.db").length()).isGreaterThan(0)
+            compose.onNodeWithText("Calendar").performClick(); compose.onNodeWithContentDescription("Earlier month").performClick(); compose.waitForIdle(); s.recreate(); compose.onNodeWithContentDescription("Later month").assertIsEnabled()
         }
     }
     private fun found() = runBlocking { app.graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().map { it.note } }

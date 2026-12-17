@@ -29,6 +29,7 @@ public class FakeNotes(notes: List<Note> = emptyList(), private val clock: Diary
     override fun withTag(tag: String): Flow<PagingData<Note>> = newest { tag in it.tags }.map { PagingData.from(it) }
     override fun sizeOf(tag: String): Flow<TagSize> = newest { tag in it.tags }.map { l -> TagSize(l.size, l.count { it.day.year == clock.today().year && it.day.month == clock.today().month }) }
 
+    private var last = 0L
     private val names = HashMap<String, Long>()
     /** The next saves fail, as on a full phone. */
     public var full: Boolean = false
@@ -40,7 +41,7 @@ public class FakeNotes(notes: List<Note> = emptyList(), private val clock: Diary
         return if (draft.text.isBlank() && draft.track == null) null else add(draft)
     }
     private fun add(draft: NoteDraft): Long {
-        val new = (all.value.maxOfOrNull { it.id } ?: 0) + 1; val day = draft.day ?: clock.today()
+        val new = maxOf(last, all.value.maxOfOrNull { it.id } ?: 0) + 1; last = new; val day = draft.day ?: clock.today()
         all.update { it + Note(new, day, LocalTime(18, 45).takeIf { day == clock.today() }, draft.text, draft.tags, draft.track, font = draft.font, changed = clock.now()) }; draft.uuid?.let { names[it] = new }; return new
     }
     override suspend fun leave(id: Long): Unit = all.update { l -> l.filterNot { it.id == id && it.text.isBlank() && it.track == null } }
