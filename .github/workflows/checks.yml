@@ -71,7 +71,8 @@ jobs:
           disable-animations: true
           cores: 4
           ram-size: 4096M
-          script: ${{ matrix.what == 'ui' && './gradlew connectedDebugAndroidTest --continue' || format('PART={0} e2e/run.sh', matrix.what) }}
+          # A slow machine puts "isn't responding" over the app, which takes the keyboard away from it.
+          script: adb shell settings put global hide_error_dialogs 1; ${{ matrix.what == 'ui' && './gradlew connectedDebugAndroidTest --continue' || format('PART={0} e2e/run.sh', matrix.what) }}
       - run: python3 build-logic/checks/say-failures.py
         if: failure()
       - uses: actions/upload-artifact@v7

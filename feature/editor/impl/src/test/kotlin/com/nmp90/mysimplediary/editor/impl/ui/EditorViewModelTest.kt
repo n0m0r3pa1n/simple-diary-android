@@ -19,6 +19,7 @@ import com.nmp90.mysimplediary.richtext.Backdrop
 import com.nmp90.mysimplediary.richtext.EntryFont
 import com.nmp90.mysimplediary.tracking.api.FakeTrackers
 import kotlinx.coroutines.CoroutineScope
+import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -48,6 +49,10 @@ class EditorViewModelTest {
         assertThat(notes.all.value).hasSize(2); assertThat(entry(8).text.length).isAtLeast(15); advanceTimeBy(1_000); assertThat(entry(8).text).isEqualTo("х".repeat(20)); assertThat(m.now.blank).isFalse()
     }
     @Test fun `nothing is made until there is something`() = test { val m = open(); m.type(" "); m.toggle("#walk"); advanceTimeBy(1_000); assertThat(notes.all.value).hasSize(1); m.type("ден"); advanceTimeBy(1_000); assertThat(entry(8).run { text to tags }).isEqualTo("ден" to listOf("#walk")) }
+    @Test fun `what another screen changed is told also to a page that opens a moment later`() = test {
+        val m = open(); m.type("втори"); advanceTimeBy(1_000); runCurrent(); notes.save(NoteDraft(8, text = "първи")); runCurrent(); val told = ArrayList<String>(); backgroundScope.launch { m.outside.collect { told += it } }; runCurrent(); assertThat(told).containsExactly("първи")
+        notes.save(NoteDraft(8, text = "трети")); runCurrent(); assertThat(told).containsExactly("първи", "трети").inOrder(); m.type("трети и още"); assertThat(m.outside.first()).isEqualTo("трети и още")
+    }
     @Test fun `leaving the app writes at once`() = test { val m = open(); m.type("почти"); m.flush(); runCurrent(); assertThat(entry(8).text).isEqualTo("почти") }
     @Test fun `closing the screen writes at once and takes away an empty entry`() = test { open(name = "a").type("почти"); store.clear(); runCurrent(); assertThat(entry(8).text).isEqualTo("почти"); open(name = "b").run { withEntry {} }; runCurrent(); assertThat(notes.all.value).hasSize(3); store.clear(); runCurrent(); assertThat(notes.all.value).hasSize(2) }
     @Test fun `a new entry is found again after the system closed the app`() = test { open(name = "same").type("първо"); advanceTimeBy(1_000); val again = open(name = "same"); runCurrent(); assertThat(again.text).isEqualTo("първо"); again.type("първо и второ"); advanceTimeBy(1_000); assertThat(notes.all.value).hasSize(2); assertThat(entry(8).text).isEqualTo("първо и второ") }

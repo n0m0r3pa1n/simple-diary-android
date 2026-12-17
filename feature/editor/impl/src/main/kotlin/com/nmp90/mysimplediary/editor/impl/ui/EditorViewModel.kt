@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -118,7 +119,7 @@ class EditorViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val followed = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     /** The whole text, when it was changed by another screen while the page is open. */
-    val outside: Flow<String> = followed
+    val outside: Flow<String> = followed.onSubscription { emit(text) } // it may have changed while the page was being opened
     /** True when there is nothing to show, because the entry was deleted elsewhere. */
     val missing = MutableStateFlow(false)
 

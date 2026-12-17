@@ -51,7 +51,8 @@ class GoogleDriveTest {
     @Test fun `every trouble has its own reason`() = run {
         fun error(reason: String) = """{"error":{"code":403,"errors":[{"domain":"x","reason":"$reason"}]}}""".encodeToByteArray()
         for ((answer, why) in listOf((403 to error("storageQuotaExceeded")) to Reason.NoSpace, (403 to error("userRateLimitExceeded")) to Reason.NoConnection, (403 to error("insufficientPermissions")) to Reason.NotAllowed, (403 to ByteArray(0)) to Reason.NotAllowed, (429 to ByteArray(0)) to Reason.NoConnection, (503 to ByteArray(0)) to Reason.NoConnection, (400 to ByteArray(0)) to Reason.Damaged, (200 to "<html>".encodeToByteArray()) to Reason.Damaged, (200 to "{}".encodeToByteArray()) to Reason.Damaged)) { say = { answer }; assertWithMessage("${answer.first} ${answer.second.decodeToString()}").that(drive.files()).isEqualTo(Outcome.Failed(why)) }
-        server.close(); assertThat(drive.files()).isEqualTo(Outcome.Failed(Reason.NoConnection))
+        // A port where nobody listens any more. Closing our own server is not enough: on Linux it may still take one last call.
+        val gone = ServerSocket(0).run { close(); localPort }; assertThat(GoogleDrive(keys, "http://127.0.0.1:$gone").files()).isEqualTo(Outcome.Failed(Reason.NoConnection))
     }
     @Test fun `the folder may be closed`() = run { door = Door.Closed(Reason.NoConnection); assertThat(drive.files()).isEqualTo(Outcome.Failed(Reason.NoConnection)); door = Door.Closed(Reason.NotAllowed); assertThat(drive.knock(null)).isEqualTo(door); assertThat(drive.files()).isEqualTo(Outcome.Failed(Reason.NotAllowed)); assertThat(drive.answered(null)).isFalse(); assertThat(asked).isEmpty() }
 }

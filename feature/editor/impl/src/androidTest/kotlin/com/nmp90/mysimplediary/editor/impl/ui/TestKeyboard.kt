@@ -32,5 +32,5 @@ class KeyboardRule : ExternalResource() {
     /** Asks for the keyboard again while the system is too busy to bring it. */
     fun until(ask: () -> Unit) { repeat(8) { val end = SystemClock.uptimeMillis() + 1_500; while (SystemClock.uptimeMillis() < end) { if (open != null) return; SystemClock.sleep(30) }; choose(); ask() } }
     /** Always the connection the system gave last, as a real keyboard would use. Not for the main thread. */
-    val line: InputConnection get() { val end = SystemClock.uptimeMillis() + 5_000; while (true) { open?.let { return it }; check(SystemClock.uptimeMillis() < end) { "no keyboard connection" }; SystemClock.sleep(20) } }
+    val line: InputConnection get() { val end = SystemClock.uptimeMillis() + 5_000; while (true) { open?.let { return it }; check(SystemClock.uptimeMillis() < end) { "no keyboard connection: ours is ${if (TestKeyboard.now == null) "not running" else "running"}, chosen is ${shell("settings get secure default_input_method")}, in front is ${shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it }}" }; SystemClock.sleep(20) } }
 }
