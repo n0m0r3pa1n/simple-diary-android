@@ -83,11 +83,11 @@ import com.nmp90.mysimplediary.ui.text
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.LocalDate
 
-internal class SearchWays(val onBack: () -> Unit = {}, val onChange: ((Wanted) -> Wanted) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTag: (String) -> Unit = {}, val onForget: () -> Unit = {}, val onSearch: () -> Unit = {})
+internal class SearchWays(val onBack: () -> Unit = {}, val onChange: ((Wanted) -> Wanted) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTag: (String) -> Unit = {}, val onForget: () -> Unit = {}, val onSearch: () -> Unit = {}, val onAsk: (String) -> Unit = {})
 
-@Composable internal fun SearchRoute(today: () -> LocalDate, onBack: () -> Unit, onOpen: (Long) -> Unit, onTag: (String) -> Unit, model: SearchViewModel = metroViewModel()) {
+@Composable internal fun SearchRoute(today: () -> LocalDate, onBack: () -> Unit, onOpen: (Long) -> Unit, onTag: (String) -> Unit, onAsk: (String) -> Unit, model: SearchViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
-    SearchScreen(state, today(), SearchWays(onBack, model::change, { model.remember(); onOpen(it) }, onTag, model::forget, model::remember))
+    SearchScreen(state, today(), SearchWays(onBack, model::change, { model.remember(); onOpen(it) }, onTag, model::forget, model::remember, { model.remember(); onAsk(it) }))
 }
 
 @Composable internal fun SearchScreen(state: SearchState, today: LocalDate, ways: SearchWays) {
@@ -138,14 +138,22 @@ internal class SearchWays(val onBack: () -> Unit = {}, val onChange: ((Wanted) -
 @Composable private fun Found(state: SearchState, today: LocalDate, ways: SearchWays, onOpen: (Long) -> Unit) {
     val hits = state.hits ?: return
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item("count") { Text(if (hits.isEmpty()) stringResource(R.string.search_nothing) else if (hits.size >= NotesSearch.LIMIT) stringResource(R.string.search_many, NotesSearch.LIMIT) else pluralStringResource(R.plurals.search_found, hits.size, hits.size), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium) }
-        if (hits.isEmpty()) item("else") { TextButton({ ways.onChange { Wanted(it.words) } }, Modifier.heightIn(min = 48.dp), enabled = state.wanted != Wanted(state.wanted.words)) { Text(stringResource(R.string.search_without_filters)) } }
-        items(hits, { it.id }) { h -> Surface(Modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.clickable(role = Role.Button) { onOpen(h.id) }.padding(horizontal = 18.dp, vertical = 13.dp), Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { h.shown?.let { ShownFace(it, 28, alone = true) }; Text(dayText(h.day, year = h.day.year != today.year), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-            h.title?.let { Text(marked(it, h.titleMarks), style = MaterialTheme.typography.titleSmall) }
-            if (h.snippet.isNotEmpty()) Text(marked(h.snippet, h.marks), style = EntryFont.Friendly.text(15))
-        } } }
+        val meant = hits.isEmpty() && state.near.isNotEmpty()
+        if (meant) item("meant") { Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) { Text(stringResource(R.string.search_like_it), style = MaterialTheme.typography.headlineSmall); Text(stringResource(R.string.search_no_words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) } }
+        else item("count") { Text(if (hits.isEmpty()) stringResource(R.string.search_nothing) else if (hits.size >= NotesSearch.LIMIT) stringResource(R.string.search_many, NotesSearch.LIMIT) else pluralStringResource(R.plurals.search_found, hits.size, hits.size), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium) }
+        if (hits.isEmpty() && !meant) item("else") { TextButton({ ways.onChange { Wanted(it.words) } }, Modifier.heightIn(min = 48.dp), enabled = state.wanted != Wanted(state.wanted.words)) { Text(stringResource(R.string.search_without_filters)) } }
+        items(hits, { it.id }) { Found(it, today, onOpen) }
+        if (hits.isNotEmpty() && state.near.isNotEmpty()) item("near") { SectionTitle(stringResource(R.string.search_near)) }
+        items(state.near, { "near ${it.id}" }) { Found(it, today, onOpen) }
+        // One word is looked for; a few words may be a question.
+        val words = state.wanted.words.trim(); if (' ' in words) item("ask") { Surface({ ways.onAsk(words) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.tertiaryContainer) { Row(Modifier.padding(horizontal = 18.dp, vertical = 13.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(stringResource(R.string.search_ask), style = MaterialTheme.typography.titleSmall); Text(words, style = MaterialTheme.typography.bodyMedium) }; Icon(DiaryIcons.Next, null, Modifier.size(20.dp)) } } }
     }
 }
+
+@Composable private fun Found(h: Hit, today: LocalDate, onOpen: (Long) -> Unit) = Surface(Modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.clickable(role = Role.Button) { onOpen(h.id) }.padding(horizontal = 18.dp, vertical = 13.dp), Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { h.shown?.let { ShownFace(it, 28, alone = true) }; Text(dayText(h.day, year = h.day.year != today.year), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+    h.title?.let { Text(marked(it, h.titleMarks), style = MaterialTheme.typography.titleSmall) }
+    if (h.snippet.isNotEmpty()) Text(marked(h.snippet, h.marks), style = EntryFont.Friendly.text(15))
+} }
 
 @Composable private fun marked(text: String, marks: List<IntRange>): AnnotatedString { val style = SpanStyle(background = MaterialTheme.colorScheme.secondaryContainer, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold); return remember(text, marks, style) { AnnotatedString(text, marks.map { AnnotatedString.Range(style, it.first, it.last + 1) }) } }

@@ -20,4 +20,8 @@
     <string name="tag_write_person">Пиши за %1$s</string>
     <plurals name="search_found"><item quantity="one">%1$d запис</item><item quantity="other">%1$d записа</item></plurals>
     <plurals name="tag_size"><item quantity="one">%1$d запис, през %3$s: %2$d</item><item quantity="other">%1$d записа, през %3$s: %2$d</item></plurals>
+    <string name="search_near">Близки по смисъл</string>
+    <string name="search_like_it">Тези звучат така</string>
+    <string name="search_no_words">Никой запис не ползва точно тези думи.</string>
+    <string name="search_ask">Попитай дневника</string>
 </resources>

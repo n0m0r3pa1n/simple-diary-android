@@ -12,4 +12,28 @@
     <string name="back_about">Look back at</string>
     <string name="back_no_tags">There are no tags or people in your diary yet.</string>
     <plurals name="back_counted"><item quantity="one">%1$d word, counted from your entries, without AI.</item><item quantity="other">%1$d words, counted from your entries, without AI.</item></plurals>
+    <string name="ask_morning">Good morning. What shall we look back on?</string>
+    <string name="ask_day">Good afternoon. What shall we look back on?</string>
+    <string name="ask_evening">Good evening. What shall we look back on?</string>
+    <string name="ask_hint">Ask in your own words</string>
+    <string name="ask_else">Ask something else</string>
+    <string name="ask_send">Ask</string>
+    <string name="ask_idea_week">Sum up my week</string>
+    <string name="ask_idea_happy">When was I last really happy?</string>
+    <string name="ask_idea_person">What did I do with %1$s?</string>
+    <string name="ask_idea_tag">What did I write about %1$s?</string>
+    <string name="ask_only">Only %1$s</string>
+    <string name="ask_nothing">I can\'t find this in your entries.</string>
+    <string name="ask_nothing_about">Try other words, or a time, such as last week or in November.</string>
+    <string name="ask_nothing_only">Try other words, or look in the whole diary.</string>
+    <string name="ask_last">That was on %1$s.</string>
+    <string name="ask_close">These entries are about it.</string>
+    <string name="ask_by_ai">From your entries, written by AI on this phone. It can be wrong.</string>
+    <string name="ask_by_numbers">Counted and found in your entries, without AI.</string>
+    <string name="ask_interrupted">The answer was interrupted.</string>
+    <string name="ask_again">Ask again</string>
+    <string name="ask_looking">Looking through your entries…</string>
+    <string name="ask_offer">Find by meaning too</string>
+    <string name="ask_about_it">Ask about it</string>
+    <plurals name="ask_found"><item quantity="one">%1$d entry from then.</item><item quantity="other">%1$d entries from then.</item></plurals>
 </resources>

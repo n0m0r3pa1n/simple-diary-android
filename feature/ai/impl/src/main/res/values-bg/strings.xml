@@ -1,0 +1,34 @@
+<resources>
+    <string name="ai_title">AI на телефона</string>
+    <string name="ai_off">Търсене по смисъл, въпроси към дневника</string>
+    <string name="ai_both">Търсенето по смисъл и отговорите са включени</string>
+    <string name="ai_meaning_on">Търсенето по смисъл е включено</string>
+    <string name="ai_answers_on">Отговорите са включени</string>
+    <string name="ai_reader">Тих читател, който живее в телефона ти</string>
+    <string name="ai_reader_about">Чете дневника ти само тук и никъде другаде, дори без интернет.</string>
+    <string name="ai_ask">Попитай дневника</string>
+    <string name="ai_meaning">Търсене по смисъл</string>
+    <string name="ai_meaning_about">Намира записа, когато не помниш думите.</string>
+    <string name="ai_answers">Отговори и обобщения</string>
+    <string name="ai_answers_about">Обобщава ден, седмица или месец. Засега само на английски.</string>
+    <string name="ai_bring">Изтегли</string>
+    <string name="ai_go_on">Продължи</string>
+    <string name="ai_stop">Спри</string>
+    <string name="ai_remove">Махни</string>
+    <string name="ai_size">%1$s, само по Wi-Fi</string>
+    <string name="ai_size_plus">Plus, %1$s, само по Wi-Fi</string>
+    <string name="ai_waiting">Чака Wi-Fi. Продължава само.</string>
+    <string name="ai_coming">%1$d%% от %2$s</string>
+    <string name="ai_checking">Проверява дали е дошло цялото…</string>
+    <string name="ai_here">На телефона, %1$s</string>
+    <string name="ai_here_plus">На телефона, %1$s. Работи с Diary Plus.</string>
+    <string name="ai_no_space">На телефона няма място за него. Нужни са %1$s и още малко.</string>
+    <string name="ai_damaged">Не дойде цялото. Опитай пак.</string>
+    <string name="ai_not_this_phone">Паметта на този телефон не стига за него. Всичко останало работи и без него.</string>
+    <string name="ai_not_this_language">Още не е готово на твоя език. Вместо това поглеждането назад показва числата и записите ти.</string>
+    <string name="ai_remove_title">Да махна ли „%1$s“?</string>
+    <string name="ai_remove_about">Освобождава %1$s. Записите ти остават както са. За да го имаш отново, трябва да се изтегли пак.</string>
+    <string name="ai_remove_yes">Махни го</string>
+    <string name="ai_keep">Остави го</string>
+    <plurals name="ai_left"><item quantity="one">Чете дневника, остава %1$d запис</item><item quantity="other">Чете дневника, остават %1$d записа</item></plurals>
+</resources>

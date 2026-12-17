@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <!-- The tests bring the models from a port of the same phone, where there is nothing to lock. -->
+    <application android:usesCleartextTraffic="true">
         <receiver android:name=".TestRemote" android:exported="true" />
     </application>
 </manifest>

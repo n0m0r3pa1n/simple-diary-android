@@ -20,4 +20,8 @@
     <string name="tag_write_person">Write about %1$s</string>
     <plurals name="search_found"><item quantity="one">%1$d entry</item><item quantity="other">%1$d entries</item></plurals>
     <plurals name="tag_size"><item quantity="one">%1$d entry, %2$d of them in %3$s</item><item quantity="other">%1$d entries, %2$d of them in %3$s</item></plurals>
+    <string name="search_near">Close in meaning</string>
+    <string name="search_like_it">These sound like it</string>
+    <string name="search_no_words">No entry uses those exact words.</string>
+    <string name="search_ask">Ask your diary</string>
 </resources>

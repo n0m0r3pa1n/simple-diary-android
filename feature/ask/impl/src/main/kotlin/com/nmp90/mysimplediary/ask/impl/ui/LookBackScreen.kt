@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,11 +72,11 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-internal class LookBackWays(val onBack: () -> Unit = {}, val onSpan: (Span) -> Unit = {}, val onMove: (Int) -> Unit = {}, val onTag: (String) -> Unit = {}, val onWhole: () -> Unit = {}, val onKeep: (String) -> Unit = {}, val onOpen: (Long) -> Unit = {})
+internal class LookBackWays(val onBack: () -> Unit = {}, val onSpan: (Span) -> Unit = {}, val onMove: (Int) -> Unit = {}, val onTag: (String) -> Unit = {}, val onWhole: () -> Unit = {}, val onKeep: (String) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onAsk: () -> Unit = {})
 
-@Composable internal fun LookBackRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, model: LookBackViewModel = metroViewModel()) {
+@Composable internal fun LookBackRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, onAsk: () -> Unit, model: LookBackViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
-    state?.let { LookBackScreen(it, LookBackWays(onBack, model::span, model::move, model::toggle, model::wholeDiary, { t -> model.keep(t, onOpen) }, onOpen)) }
+    state?.let { LookBackScreen(it, LookBackWays(onBack, model::span, model::move, model::toggle, model::wholeDiary, { t -> model.keep(t, onOpen) }, onOpen, onAsk)) }
 }
 
 /** The corner by the window: above is the picture, below a sheet of paper with what can be told without any AI. */
@@ -97,10 +98,11 @@ internal class LookBackWays(val onBack: () -> Unit = {}, val onSpan: (Span) -> U
                     Box(Modifier.size(8.dp))
                 }
             } }
-            val review = state.review; if (review != null) { val text = "# ${periodText(state.period, state.today)}\n" + review.said(); MainButton(stringResource(R.string.back_keep), { ways.onKeep(text) }, Modifier.padding(16.dp).navigationBarsPadding()) }
+            val review = state.review; if (review != null) { val text = "# ${periodText(state.period, state.today)}\n" + (state.said?.takeIf { !state.writing } ?: review.said())
+                Column(Modifier.padding(16.dp).navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) { MainButton(stringResource(R.string.back_keep), { ways.onKeep(text) }, enabled = !state.writing); TextButton(ways.onAsk, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ask_about_it)) } } }
         }
     }
-    if (choosing) SheetOver({ choosing = false }) { TagsSheet(state, ways.onTag, ways.onWhole) }
+    if (choosing) SheetOver({ choosing = false }) { TagsSheet(state.tags, state.known, ways.onTag, ways.onWhole) }
 }
 
 @Composable private fun Review.said() = (listOf(title) + sentences).map { it.text() }.joinToString(" ")
@@ -116,15 +118,16 @@ internal class LookBackWays(val onBack: () -> Unit = {}, val onSpan: (Span) -> U
         val r = state.review
         if (r == null) Text(stringResource(if (state.tags.isEmpty()) R.string.back_nothing else R.string.back_nothing_with), style = MaterialTheme.typography.titleMedium)
         else {
-            Text(r.title.text(), style = MaterialTheme.typography.headlineSmall); if (r.sentences.isNotEmpty()) Text(r.sentences.map { it.text() }.joinToString(" "), style = MaterialTheme.typography.bodyLarge)
+            val (title, rest) = state.said?.let(::headline) ?: (r.title.text() to r.sentences.map { it.text() }.joinToString(" "))
+            Text(title, style = MaterialTheme.typography.headlineSmall); if (rest.isNotEmpty()) Text(rest, style = MaterialTheme.typography.bodyLarge)
             if (r.period.span != Span.Day && r.marked > 1) Path(r)
-            Text(pluralStringResource(R.plurals.back_counted, r.words, r.words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(if (state.said != null) stringResource(R.string.ask_by_ai) else pluralStringResource(R.plurals.back_counted, r.words, r.words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 } }
 
 /** The days as a line of lights, higher when they were better. Days without a mark are passed over. */
-@Composable private fun Path(r: Review) {
+@Composable internal fun Path(r: Review) {
     val moods = Diary.colors.moods; val line = MaterialTheme.colorScheme.outline; val said = r.days.mapNotNull { (d, l) -> l?.let { "${if (r.period.span == Span.Week) weekdayText(java.time.DayOfWeek.of(d.dayOfWeek.isoDayNumber), whole = true) else "${d.day}"}: ${stringResource(Level.of(Trackers.level(it))!!.title).lowercase()}" } }.joinToString(", ")
     Column(Modifier.clearAndSetSemantics { contentDescription = said }, Arrangement.spacedBy(4.dp)) {
         Canvas(Modifier.fillMaxWidth().height(72.dp)) {
@@ -138,9 +141,9 @@ internal class LookBackWays(val onBack: () -> Unit = {}, val onSpan: (Span) -> U
 }
 
 /** Only entries that have everything chosen here are looked at. */
-@Composable internal fun TagsSheet(state: LookBackState, onTag: (String) -> Unit, onWhole: () -> Unit) = SheetPage(stringResource(R.string.back_about)) {
-    if (state.known.isEmpty()) Text(stringResource(R.string.back_no_tags), style = MaterialTheme.typography.bodyLarge)
+@Composable internal fun TagsSheet(tags: Set<String>, known: List<String>, onTag: (String) -> Unit, onWhole: () -> Unit) = SheetPage(stringResource(R.string.back_about)) {
+    if (known.isEmpty()) Text(stringResource(R.string.back_no_tags), style = MaterialTheme.typography.bodyLarge)
     FlowRow(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-        FilterChip(state.tags.isEmpty(), onWhole, { Text(stringResource(R.string.back_whole)) }, Modifier.heightIn(min = 48.dp)); for (t in state.known) FilterChip(t in state.tags, { onTag(t) }, { Text(t) }, Modifier.heightIn(min = 48.dp))
+        FilterChip(tags.isEmpty(), onWhole, { Text(stringResource(R.string.back_whole)) }, Modifier.heightIn(min = 48.dp)); for (t in known) FilterChip(t in tags, { onTag(t) }, { Text(t) }, Modifier.heightIn(min = 48.dp))
     }
 }

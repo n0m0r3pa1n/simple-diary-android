@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.google.common.truth.Truth.assertThat
+import com.nmp90.mysimplediary.ai.api.FakeMeaning
+import com.nmp90.mysimplediary.ai.api.domain.Near
 import com.nmp90.mysimplediary.base.FakeClock
 import com.nmp90.mysimplediary.notes.api.FakeNotes
 import com.nmp90.mysimplediary.notes.api.FakeSearch
@@ -38,13 +40,16 @@ private val large = View("bg", language = "bg", letters = 2f)
 
 class SearchScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private val clock = FakeClock(); private val notes = FakeNotes(clock = clock); private val recent = StoredRecent(InMemoryPreferences()); private val went = ArrayList<Any>()
+    private val clock = FakeClock(); private val notes = FakeNotes(clock = clock); private val recent = StoredRecent(InMemoryPreferences()); private val went = ArrayList<Any>(); private val meaning = FakeMeaning(on = false)
     private fun write(text: String, track: Track? = null, tags: List<String> = emptyList()) = runBlocking { notes.save(NoteDraft(text = text, track = track, tags = tags)) }
-    private fun show(view: View = View("sage")) { val m = SearchViewModel(FakeSearch(notes), notes, FakeTrackers(), recent, clock); compose.setContent { Dressed(view) { SearchRoute(clock::today, { went += "back" }, { went += it }, { went += it }, m) } }; compose.waitForIdle() }
+    private fun show(view: View = View("sage")) { val m = SearchViewModel(FakeSearch(notes), notes, FakeTrackers(), meaning, recent, clock); compose.setContent { Dressed(view) { SearchRoute(clock::today, { went += "back" }, { went += it }, { went += it }, { went += "ask $it" }, m) } }; compose.waitForIdle() }
     private val field get() = compose.onNode(hasSetTextAction())
     private fun wait(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun aWordIsFoundAndRemembered() { write("разходка в парка"); write("друго"); show(); field.assertIsFocused().performTextInput("парк"); wait("1 entry"); compose.onNodeWithText("разходка в парка").performClick(); compose.waitForIdle(); assertThat(went).containsExactly(1L); assertThat(runBlocking { recent.words.first() }).containsExactly("парк"); compose.onNodeWithContentDescription("Clear").performClick(); compose.onNodeWithText("парк").performClick(); field.assertTextContains("парк"); wait("1 entry") }
+    @Test fun whatSoundsLikeItIsFoundWithoutTheWords() {
+        write("# Late again\nThe release slipped."); meaning.ready.value = true; meaning.close = listOf(Near(1, .8)); show(); field.performTextInput("worried about work"); wait("These sound like it"); compose.onNodeWithText("No entry uses those exact words.").assertIsDisplayed(); compose.onNodeWithText("Late again").performClick(); compose.waitForIdle(); compose.onNodeWithText("Ask your diary").performScrollTo().performClick(); assertThat(went).containsExactly(1L, "ask worried about work").inOrder()
+    }
     @Test fun aFaceFindsItsDays() { write("хубаво", Track("feeling", 5)); write("лошо", Track("feeling", 2)); show(); compose.onNodeWithText("Great").performScrollTo().performClick(); wait("1 entry"); compose.onNodeWithText("хубаво").assertIsDisplayed(); compose.onNodeWithText("Feeling: great").assertIsSelected().performClick(); compose.onNodeWithText("Bad").performClick(); wait("лошо") }
     @Test fun nothingIsFoundAndTheFiltersCanGo() { write("парк"); show(); field.performTextInput("парк"); wait("1 entry"); compose.onNodeWithText("With photos").performScrollTo().performClick(); wait("Nothing was found."); compose.onNodeWithText("Look everywhere").performClick(); wait("1 entry") }
     @Test fun tagsLeadToTheirPagesAndNarrowTheSearch() { write("а", tags = listOf("#walk")); write("аб"); show(); compose.onNodeWithText("#walk").performScrollTo().performClick(); assertThat(went).containsExactly("#walk"); field.performTextInput("а"); wait("2 entries"); compose.onNodeWithText("Tag").performScrollTo().performClick(); compose.onNodeWithText("#walk").performClick(); wait("1 entry") }

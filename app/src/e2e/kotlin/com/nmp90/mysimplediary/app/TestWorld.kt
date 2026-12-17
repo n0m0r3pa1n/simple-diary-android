@@ -3,9 +3,12 @@ package com.nmp90.mysimplediary.app
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.nmp90.mysimplediary.ai.impl.domain.Catalogue
+import com.nmp90.mysimplediary.ai.impl.domain.PhoneFacts
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.billing.Shop
 import com.nmp90.mysimplediary.drive.Drive
+import com.nmp90.mysimplediary.ondeviceai.Engines
 import com.nmp90.mysimplediary.speech.Ear
 import com.nmp90.mysimplediary.notes.api.domain.ArchivedNote
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
@@ -35,6 +38,9 @@ object TestWorld {
     @Provides @SingleIn(AppScope::class) fun clock(context: Context): DiaryClock = MovableClock(context)
     @Provides @SingleIn(AppScope::class) fun drive(context: Context): Drive = TestDrive(context)
     @Provides @SingleIn(AppScope::class) fun ear(): Ear = TestEar()
+    @Provides fun engines(): Engines = TestEngines()
+    @Provides fun phone(context: Context): PhoneFacts = TestPhone(context)
+    @Provides fun models(): Catalogue = Catalogue { TestEngines.weights(it) }
     @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = TestShop(context)
 }
 
@@ -76,6 +82,7 @@ class TestRemote : BroadcastReceiver() {
                 "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
                 // Every file that the app has made, by its name.
                 "files" -> listOfNotNull(context.dataDir, context.getExternalFilesDir(null), context.externalCacheDir).flatMap { it.walkTopDown().filter { f -> f.isFile } }.joinToString("|") { it.name }
+                "given" -> TestEngines.given.joinToString("|")
                 "now" -> graph.clock.now().toLocalDateTime(graph.clock.zone()).time.toString()
                 "count" -> graph.facts.between(LocalDate(1, 1, 1), LocalDate(9999, 1, 1)).first().values.sumOf { it.notes }.toString()
                 "marks" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().mapNotNull { h -> h.note.track?.let { "${it.tracker} ${it.level} ${h.note.text}" } }.joinToString("|")

@@ -108,7 +108,7 @@ private val Goods = listOf(
 private val Wanted.free get() = when (this) {
     Wanted.Place -> R.string.plus_place; Wanted.Background -> R.string.plus_background; Wanted.Font -> R.string.plus_font; Wanted.Photos -> R.string.plus_photos; Wanted.OwnPhoto -> R.string.plus_own_photo; Wanted.OwnFont -> R.string.plus_own_font
     Wanted.AppIcon -> R.string.plus_app_icon; Wanted.Reminders -> R.string.plus_reminders; Wanted.Questions -> R.string.plus_questions; Wanted.Templates -> R.string.plus_templates; Wanted.Backup -> R.string.plus_backup
-    Wanted.Insights -> R.string.plus_insights; Wanted.OnThisDay -> R.string.plus_on_this_day; Wanted.Book -> R.string.plus_book
+    Wanted.Insights -> R.string.plus_insights; Wanted.OnThisDay -> R.string.plus_on_this_day; Wanted.Book -> R.string.plus_book; Wanted.Answers -> R.string.plus_answers
 }
 
 @Composable private fun Goods() = Column(Modifier.padding(vertical = 4.dp), Arrangement.spacedBy(9.dp)) {

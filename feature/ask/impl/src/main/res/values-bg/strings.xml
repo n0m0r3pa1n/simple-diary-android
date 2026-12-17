@@ -12,4 +12,28 @@
     <string name="back_about">Погледни назад към</string>
     <string name="back_no_tags">В дневника още няма тагове и хора.</string>
     <plurals name="back_counted"><item quantity="one">%1$d дума, сметнато от записите ти, без AI.</item><item quantity="other">%1$d думи, сметнато от записите ти, без AI.</item></plurals>
+    <string name="ask_morning">Добро утро. Към какво да погледнем назад?</string>
+    <string name="ask_day">Добър ден. Към какво да погледнем назад?</string>
+    <string name="ask_evening">Добър вечер. Към какво да погледнем назад?</string>
+    <string name="ask_hint">Попитай със свои думи</string>
+    <string name="ask_else">Попитай нещо друго</string>
+    <string name="ask_send">Попитай</string>
+    <string name="ask_idea_week">Обобщи седмицата ми</string>
+    <string name="ask_idea_happy">Кога за последно ми беше много хубаво?</string>
+    <string name="ask_idea_person">Какво правих с %1$s?</string>
+    <string name="ask_idea_tag">Какво писах за %1$s?</string>
+    <string name="ask_only">Само %1$s</string>
+    <string name="ask_nothing">Не намирам това в записите ти.</string>
+    <string name="ask_nothing_about">Опитай с други думи или с време, например миналата седмица или през ноември.</string>
+    <string name="ask_nothing_only">Опитай с други думи или погледни в целия дневник.</string>
+    <string name="ask_last">Това беше: %1$s.</string>
+    <string name="ask_close">Тези записи са за това.</string>
+    <string name="ask_by_ai">От записите ти, написано от AI на телефона. Може да греши.</string>
+    <string name="ask_by_numbers">Сметнато и намерено в записите ти, без AI.</string>
+    <string name="ask_interrupted">Отговорът беше прекъснат.</string>
+    <string name="ask_again">Попитай пак</string>
+    <string name="ask_looking">Преглежда записите ти…</string>
+    <string name="ask_offer">Търси и по смисъл</string>
+    <string name="ask_about_it">Попитай за това</string>
+    <plurals name="ask_found"><item quantity="one">%1$d запис от тогава.</item><item quantity="other">%1$d записа от тогава.</item></plurals>
 </resources>

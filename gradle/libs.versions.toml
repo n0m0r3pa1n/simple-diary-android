@@ -69,6 +69,7 @@ androidx-glance-material3 = { module = "androidx.glance:glance-material3", versi
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 play-billing = { module = "com.android.billingclient:billing", version = "9.2.1" }
 play-auth = { module = "com.google.android.gms:play-services-auth", version = "22.0.0" }
+litertlm = { module = "com.google.ai.edge.litertlm:litertlm-android", version = "0.20.1" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version = "2.12.0" }
 androidx-work-testing = { module = "androidx.work:work-testing", version = "2.12.0" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

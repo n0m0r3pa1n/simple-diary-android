@@ -1,0 +1,34 @@
+<resources>
+    <string name="ai_title">AI on your phone</string>
+    <string name="ai_off">Search by meaning, ask your diary</string>
+    <string name="ai_both">Search by meaning and answers are on</string>
+    <string name="ai_meaning_on">Search by meaning is on</string>
+    <string name="ai_answers_on">Answers are on</string>
+    <string name="ai_reader">A quiet reader that lives on your phone</string>
+    <string name="ai_reader_about">It reads your diary here and nowhere else, even without internet.</string>
+    <string name="ai_ask">Ask your diary</string>
+    <string name="ai_meaning">Search by meaning</string>
+    <string name="ai_meaning_about">Finds the entry when you don\'t remember the words.</string>
+    <string name="ai_answers">Answers and look-backs</string>
+    <string name="ai_answers_about">Sums up a day, a week or a month, in English for now.</string>
+    <string name="ai_bring">Download</string>
+    <string name="ai_go_on">Go on</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_remove">Remove</string>
+    <string name="ai_size">%1$s, only over Wi-Fi</string>
+    <string name="ai_size_plus">Plus, %1$s, only over Wi-Fi</string>
+    <string name="ai_waiting">Waiting for Wi-Fi. It goes on by itself.</string>
+    <string name="ai_coming">%1$d%% of %2$s</string>
+    <string name="ai_checking">Checking that all of it came…</string>
+    <string name="ai_here">On your phone, %1$s</string>
+    <string name="ai_here_plus">On your phone, %1$s. It works with Diary Plus.</string>
+    <string name="ai_no_space">Your phone has no room for it. It needs %1$s and a little more.</string>
+    <string name="ai_damaged">It did not come whole. Try again.</string>
+    <string name="ai_not_this_phone">This phone does not have enough memory for it. Everything else works without it.</string>
+    <string name="ai_not_this_language">Not in your language yet. Looking back shows the numbers and your entries instead.</string>
+    <string name="ai_remove_title">Remove \"%1$s\"?</string>
+    <string name="ai_remove_about">It frees %1$s. Your entries stay as they are. To have it again, it has to be downloaded again.</string>
+    <string name="ai_remove_yes">Remove it</string>
+    <string name="ai_keep">Keep it</string>
+    <plurals name="ai_left"><item quantity="one">Reading your diary, %1$d entry left</item><item quantity="other">Reading your diary, %1$d entries left</item></plurals>
+</resources>

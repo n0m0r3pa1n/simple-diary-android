@@ -13,6 +13,8 @@ object DiaryIcons {
     val Back by icon("M19 12H5M11 6l-6 6 6 6", mirror = true)
     val Next by icon("M9 6l6 6-6 6", mirror = true)
     val Earlier by icon("M15 6l-6 6 6 6", mirror = true)
+    val Send by icon("M5 12h14M13 6l6 6-6 6", mirror = true)
+    val Tag by icon("M4 4h8l8 8-8 8-8-8zM8 8h.01")
     val Plus by icon("M5 12h14M12 5v14")
     val Microphone by icon("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")
     val Check by icon("M5 12.5l4.500 4.500L19 7.500")

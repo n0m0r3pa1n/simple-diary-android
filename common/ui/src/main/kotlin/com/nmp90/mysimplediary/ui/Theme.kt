@@ -31,6 +31,8 @@ enum class Palette { Sage, Rose }
 @Immutable data class DiaryColors(val room: Color, val soft: Color, val hairline: Color, val plus: Color, val moods: List<Color> = Moods)
 
 val Moods = listOf(Color(0xFFC0694E), Color(0xFFE3A47F), Color(0xFFE4D9C2), Color(0xFF95C3A8), Color(0xFF3F7D60))
+/** Sticky notes on a wall. Paper has its color by day and by night, so the ink on it is always [OnMood].first. */
+val StickyNotes = listOf(Color(0xFFFFE8A3), Color(0xFFFAD2C1), Color(0xFFD5EADC), Color(0xFFE4DAF3))
 /** Dark and light ink for what stands on a mood. */
 val OnMood = Color(0xFF1B1D1B) to Color(0xFFFFFFFE)
 val LocalDiaryLook = staticCompositionLocalOf { DiaryLook() }
