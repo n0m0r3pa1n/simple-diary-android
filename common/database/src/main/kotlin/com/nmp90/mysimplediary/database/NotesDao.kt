@@ -68,5 +68,8 @@ private const val NEWEST = "ORDER BY day DESC, date DESC, id DESC"
     /** Every text that has a photo in it, whatever has become of the entry. */
     @Query("SELECT text FROM notes WHERE text LIKE '%](photo:%' UNION ALL SELECT text FROM note_versions WHERE text LIKE '%](photo:%'") suspend fun withPhotos(): List<String>
     @Query("SELECT DISTINCT background FROM notes WHERE background LIKE 'photo:%'") suspend fun photoBackgrounds(): List<String>
+    @Transaction @Query("SELECT * FROM notes ORDER BY id") suspend fun allOfThem(): List<TaggedNote>
+    @Query("SELECT * FROM note_versions ORDER BY savedAt, id") suspend fun allVersions(): List<VersionRow>
+    @Query("UPDATE notes SET pinnedAt = NULL WHERE pinnedAt IS NOT NULL AND id NOT IN (SELECT id FROM visible_notes WHERE pinnedAt IS NOT NULL ORDER BY pinnedAt DESC, id DESC LIMIT :limit)") suspend fun unpinBeyond(limit: Int)
     @Query("SELECT COUNT(*) FROM notes") suspend fun rows(): Int
 }

@@ -10,6 +10,7 @@ import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.database.DiaryDatabase
 import com.nmp90.mysimplediary.database.DiaryFile
 import com.nmp90.mysimplediary.database.NoteRow
+import com.nmp90.mysimplediary.tracking.api.domain.ArchivedTracker
 import com.nmp90.mysimplediary.tracking.api.domain.Trackers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -31,6 +32,10 @@ class StoredTrackersTest {
     @Test fun startingAndStopping() = runBlocking<Unit> {
         assertThat(trackers.start("water")).isTrue(); trackers.stop("sleep"); assertThat(mine()).containsExactly("feeling", "food", "water").inOrder(); assertThat(trackers.start("sleep")).isTrue(); assertThat(mine().last()).isEqualTo("sleep")
         assertThat(trackers.start("sleep")).isTrue(); assertThat(trackers.start("dragon")).isFalse(); assertThat(mine()).hasSize(4)
+    }
+    @Test fun theyGoIntoABackupAndComeBack() = runBlocking<Unit> {
+        val archive = StoredTrackersArchive(db); val id = trackers.make("Китара", "sun", 2)!!; val saved = archive.read(); trackers.make("Пиано", "heart", 1, id); archive.merge(saved); assertThat(trackers.mine.first().last().name).isEqualTo(Words.Plain("Пиано"))
+        archive.merge(saved.map { if (it.id == id) it.copy(name = "Барабани", updatedAt = Long.MAX_VALUE) else it } + List(4) { ArchivedTracker("own-$it", "Нещо $it", "", "drop", 0, 50 + it, true, 9) }); assertThat(trackers.mine.first().map { it.name }).contains(Words.Plain("Барабани")); assertThat(mine()).hasSize(Trackers.MAX); assertThat(all().map { it.id }).containsAtLeast("own-0", "own-1", "own-2", "own-3")
     }
     @Test fun theSixthIsRefused() = runBlocking<Unit> { trackers.start("water"); trackers.start("calm"); assertThat(trackers.start("energy")).isFalse(); assertThat(trackers.make("Китара", "sun", 0)).isNull(); assertThat(mine()).hasSize(Trackers.MAX) }
     @Test fun nothingMayBeFollowed() = runBlocking<Unit> { for (t in listOf("feeling", "sleep", "food")) trackers.stop(t); assertThat(mine()).isEmpty(); assertThat(all()).hasSize(9) }

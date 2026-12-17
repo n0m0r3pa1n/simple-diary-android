@@ -26,4 +26,8 @@
     <plurals name="data_entries"><item quantity="one">%1$d запис, и е изцяло твой</item><item quantity="other">%1$d записа, и са изцяло твои</item></plurals>
     <plurals name="export_button"><item quantity="one">Експортирай %1$d запис</item><item quantity="other">Експортирай %1$d записа</item></plurals>
     <plurals name="deleted_count"><item quantity="one">%1$d запис, пази се %2$d дни</item><item quantity="other">%1$d записа, пазят се %2$d дни</item></plurals>
+    <string name="data_backup">Копие в Google Drive</string>
+    <string name="data_backup_detail">Заключено с твоята парола, заедно със снимките</string>
+    <string name="data_bring_back">Върни дневника си</string>
+    <string name="data_bring_back_detail">От копие в Google Drive</string>
 </resources>

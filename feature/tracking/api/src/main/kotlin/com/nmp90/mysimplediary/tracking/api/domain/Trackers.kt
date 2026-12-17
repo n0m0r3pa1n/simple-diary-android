@@ -1,5 +1,6 @@
 package com.nmp90.mysimplediary.tracking.api.domain
 
+import kotlinx.serialization.Serializable
 import com.nmp90.mysimplediary.base.Words
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.roundToInt
@@ -32,3 +33,9 @@ public interface Trackers {
         public fun average(levels: List<Int>): Double? = if (levels.isEmpty()) null else levels.average()
     }
 }
+
+/** One thing to follow, as it goes into a backup. The names of the fields are in people's backups and never change. */
+@Serializable public data class ArchivedTracker(val id: String, val name: String, val question: String, val character: String, val tint: Int, val position: Int, val active: Boolean, val updatedAt: Long)
+
+/** All of them at once, for a backup and for bringing one back. Of two that are the same the newer stays. */
+public interface TrackersArchive { public suspend fun read(): List<ArchivedTracker>; public suspend fun merge(trackers: List<ArchivedTracker>) }

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
@@ -37,11 +38,12 @@ class JournalScreenTest {
     private fun write(text: String, ago: Int = 0, tags: List<String> = emptyList(), track: Track? = null) = runBlocking { notes.save(NoteDraft(day = today.minus(ago, DateTimeUnit.DAY), text = text, tags = tags, track = track))!! }
     private fun show(view: View = View("sage")) {
         val m = JournalViewModel(notes, FakeDayFacts(notes), trackers, FakeHouse(), FakePhotos(), clock)
-        compose.setContent { Dressed(view) { JournalRoute(JournalWays({ went += "write" }, { went += it }, { went += it }, { went += "trackers" }, { went += it }, { went += it }, { went += "search" }), m) } }; compose.waitForIdle()
+        compose.setContent { Dressed(view) { JournalRoute(JournalWays({ went += "write" }, { went += it }, { went += it }, { went += "trackers" }, { went += it }, { went += it }, { went += "search" }, { went += "bring back" }), m) } }; compose.waitForIdle()
     }
     private fun text(t: String) = compose.onNodeWithText(t)
 
     @Test fun theFirstDayInvites() { show(); text("Your first day here").assertIsDisplayed(); text("One word is enough. Or tap Feeling, Sleep or Food and pick a face.").assertIsDisplayed(); text("What happened today?").performClick(); text("Sleep").performClick(); compose.onNodeWithContentDescription("Choose what you keep track of").performClick(); compose.onNodeWithContentDescription("Search entries").performClick(); assertThat(went).containsExactly("write", "sleep", "trackers", "search").inOrder() }
+    @Test fun aDiaryFromAnotherPhoneIsOfferedOnlyAtTheBeginning() { show(); text("I already have a diary in Google Drive").performScrollTo().performClick(); assertThat(went).containsExactly("bring back") }
     @Test fun theDayIsReadAndGrows() { write("сутрин"); show(); text("So far").assertIsDisplayed(); text("сутрин").performClick(); compose.onAllNodesWithText("Your first day here").assertCountEquals(0); write("", track = Track("sleep", 2)); compose.waitUntil(5_000) { compose.onAllNodesWithText("Sleep, bad").fetchSemanticsNodes().isNotEmpty() }; assertThat(went).containsExactly(1L) }
     @Test fun aTagLeadsToItsPage() { write("бягах", tags = listOf("#sport", "@Ana")); show(); text("#sport").performClick(); text("@Ana").performClick(); assertThat(went).containsExactly("#sport", "@Ana").inOrder() }
     @Test fun aDayLeadsToItself() { write("вчера", 1, track = Track("feeling", 5)); show(); text("Yesterday").performClick(); compose.onNodeWithContentDescription("Feeling, great").assertExists(); assertThat(went).containsExactly(LocalDate(2026, 12, 13)) }

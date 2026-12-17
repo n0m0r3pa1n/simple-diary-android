@@ -22,6 +22,11 @@ object OwnFonts {
     fun of(id: String): EntryFont? { if (!id.startsWith(ID)) return null; ready[id]?.let { return it }; val name = id.removePrefix(ID); return folder?.listFiles { f -> f.name.startsWith("$name.") }?.firstNotNullOfOrNull(::read) }
     fun remove(id: String) { folder?.listFiles { f -> f.name.startsWith(id.removePrefix(ID) + ".") }?.forEach { it.delete() }; ready.remove(id) }
 
+    /** The files themselves, for a backup, and one of them put back under its own name. */
+    fun files(): List<File> = folder?.listFiles().orEmpty().filter { it.name.endsWith(".font") }
+    fun keep(name: String, bytes: ByteArray) { val f = folder ?: return; if (!NAME.matches(name)) return; f.mkdirs(); val half = File(f, "$name.half"); half.writeBytes(bytes); half.renameTo(File(f, name)) }
+    private val NAME = Regex("[A-Za-z0-9-]+\\.\\d+\\.[^./\\\\]*\\.font")
+
     private fun read(file: File): EntryFont? {
         val (name, scale, label) = file.name.removeSuffix(".font").split('.').takeIf { it.size == 3 && file.name.endsWith(".font") } ?: return null
         return ready.getOrPut("$ID$name") { EntryFont("$ID$name", URLDecoder.decode(label.replace("~", "%"), "UTF-8"), false, (scale.toIntOrNull() ?: 100) / 100f, FontFamily(Font(file))) }

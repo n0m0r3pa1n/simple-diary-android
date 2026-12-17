@@ -60,6 +60,13 @@ class Phone : TestWatcher() {
     /** How the shop of the test build behaves from now on; see TestShop. */
     fun shop(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es shop $what"); device.waitForIdle() }
 
+    /** What happens with Google Drive from now on; see TestDrive. */
+    fun drive(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es drive $what"); device.waitForIdle() }
+    /** Another phone with the same Google account: the app is as new, and only what is in Drive is still there. */
+    fun another() { val drive = "/sdcard/Android/data/$APP/files/drive"; shell("rm -rf /data/local/tmp/diary-drive"); shell("cp -r $drive /data/local/tmp/diary-drive"); fresh(); shell("mkdir -p /sdcard/Android/data/$APP/files"); shell("cp -r /data/local/tmp/diary-drive $drive") }
+    /** The fields on the screen, from the first. */
+    fun fill(vararg texts: String) { for ((i, t) in texts.withIndex()) steady { until("no field ${i + 1}") { device.findObjects(By.clazz("android.widget.EditText")).size > i }; device.findObjects(By.clazz("android.widget.EditText"))[i].text = t }; device.waitForIdle() }
+
     /** A picture of the screen is as good a photo as any. */
     fun hasAPhoto() { shell("screencap -p /sdcard/Download/diary-test.png"); shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/diary-test.png"); shell("content call --uri content://media --method scan_volume --arg external_primary"); android.os.SystemClock.sleep(1_500) }
     /** The picker is a part of the system and looks different on each Android. */

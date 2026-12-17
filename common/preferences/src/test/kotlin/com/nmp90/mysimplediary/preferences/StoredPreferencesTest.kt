@@ -32,6 +32,12 @@ class StoredPreferencesTest {
         }
     }
 
+    @Test fun `all that was chosen is taken out and put where nothing is chosen yet`() = runTest {
+        val on = Preference.switch("on", false); val size = Preference.number("size", 17); val name = Preference.text("name", ""); val tags = Preference.texts("tags"); val none = Preference.texts("none", setOf("x"))
+        val saved = run(file()) { it.set(look, Look.Rose); it.set(on, true); it.set(size, 20); it.set(name, "bКъща"); it.set(tags, setOf("#море", "#walk")); it.set(none, emptySet()); it.all() }; assertThat(saved).hasSize(6)
+        run(File(folder.root, "other.preferences_pb")) { it.set(size, 14); it.fill(saved + mapOf("broken" to "nабв", "" to "", "strange" to "?x")); assertThat(it.watch(size).first()).isEqualTo(14); assertThat(it.watch(look).first()).isEqualTo(Look.Rose); assertThat(it.watch(on).first()).isTrue(); assertThat(it.watch(name).first()).isEqualTo("bКъща"); assertThat(it.watch(tags).first()).containsExactly("#море", "#walk"); assertThat(it.watch(none).first()).isEmpty(); assertThat(it.all().keys).doesNotContain("broken") }
+    }
+
     @Test fun `a value nobody knows reads as the default`() = runTest {
         run(file()) { it.set(Preference.text("look", ""), "lavender"); it.set(Preference.text("size", ""), "big") }
         run(file()) { assertThat(it.watch(look).first()).isEqualTo(Look.Sage); assertThat(it.watch(Preference.number("size", 17)).first()).isEqualTo(17) }

@@ -60,6 +60,7 @@ class StoredPhotosTest {
         val camera = PhoneCamera(context); val film = camera.film(); assertThat(film).startsWith("content://${context.packageName}.camera/"); context.contentResolver.openOutputStream(film.toUri())!!.use { it.write(picture(40, 20).readBytes()) }
         kept((photos.add(film) as Outcome.Done).value).run { assertThat(width to height).isEqualTo(40 to 20) }; camera.clear(); assertThat(photos.add(film)).isInstanceOf(Outcome.Failed::class.java); camera.there
     }
+    @Test fun aPhotoFromABackupIsPutUnderItsOwnName() = runBlocking<Unit> { assertThat(photos.keep("abc1", ByteArray(9) { 3 })).isTrue(); assertThat(File(photos.path("abc1")!!).readBytes()).isEqualTo(ByteArray(9) { 3 }); assertThat(photos.keep("../databases/notes", ByteArray(1))).isFalse(); assertThat(photos.folder.list()).asList().containsExactly("abc1.jpg") }
     @Test fun anUnknownIdHasNoPicture() { assertThat(photos.path("nope")).isNull(); assertThat(photos.path("../databases/notes")).isNull(); assertThat(photos.path("")).isNull() }
     @Test fun aChosenPhotoIsHandedOverOnceAndToItsPlace() = runBlocking<Unit> { photos.hand("a", "1"); photos.hand("b", "2"); assertThat(photos.chosenFor("b").first()).isEqualTo("2"); assertThat(photos.chosenFor("a").first()).isEqualTo("1") }
     @Test fun onlyWhatNothingShowsIsErased() = runBlocking<Unit> {

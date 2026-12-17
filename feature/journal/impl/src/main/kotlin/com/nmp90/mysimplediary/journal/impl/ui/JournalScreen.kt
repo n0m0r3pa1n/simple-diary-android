@@ -32,6 +32,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,7 +74,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.LocalDate
 
 /** Where a touch on the journal leads. */
-internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTrack: (String) -> Unit = {}, val onTrackers: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onSearch: () -> Unit = {})
+internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTrack: (String) -> Unit = {}, val onTrackers: () -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onTag: (String) -> Unit = {}, val onSearch: () -> Unit = {}, val onBringBack: () -> Unit = {})
 
 @Composable internal fun JournalRoute(ways: JournalWays, model: JournalViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle(); val earlier = model.earlier.collectAsLazyPagingItems()
@@ -89,7 +90,7 @@ internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> U
             item("house") { Top(state, ways) }
             if (state.pinned.isNotEmpty()) item("pinned") { Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) { SectionTitle(stringResource(R.string.journal_in_sight)); for (p in state.pinned) Pinned(p) { ways.onOpen(p.note.id) } } }
             if (state.soFar.isNotEmpty()) item("today") { Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) { SectionTitle(stringResource(R.string.journal_so_far)); EntryLines(state.soFar, ways.onOpen, ways.onTag) } }
-            if (state.first) item("first") { FirstDay(state) }
+            if (state.first) item("first") { FirstDay(state, ways.onBringBack) }
             items(earlier.itemCount, earlier.itemKey { if (it is JournalItem.Day) "day ${it.day}" else "entry ${(it as JournalItem.Entry).entry.id}" }, { if (earlier.peek(it) is JournalItem.Day) 0 else 1 }) { i ->
                 when (val item = earlier[i]) {
                     is JournalItem.Day -> DayLine(item.day, state, ways.onDay)
@@ -142,11 +143,12 @@ internal class JournalWays(val onWrite: () -> Unit = {}, val onOpen: (Long) -> U
     }
 }
 
-@Composable private fun FirstDay(state: JournalState) = Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
+@Composable private fun FirstDay(state: JournalState, onBringBack: () -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
     Face(Character.Cat, Level.Great, size = 120.dp)
     Text(stringResource(R.string.journal_first), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
     val names = state.trackers.map { it.name.text() }
     Text(if (names.isEmpty()) stringResource(R.string.journal_first_words) else stringResource(R.string.journal_first_faces, if (names.size == 1) names[0] else names.dropLast(1).joinToString(", ") + " " + stringResource(R.string.journal_or) + " " + names.last()), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    TextButton(onBringBack, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.journal_bring_back)) }
 }
 
 @Composable private fun DayLine(day: LocalDate, state: JournalState, onDay: (LocalDate) -> Unit) = Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onDay(day) }.heightIn(min = 48.dp).padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {

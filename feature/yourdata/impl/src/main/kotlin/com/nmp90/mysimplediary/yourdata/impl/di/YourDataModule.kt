@@ -1,5 +1,7 @@
 package com.nmp90.mysimplediary.yourdata.impl.di
 
+import com.nmp90.mysimplediary.backup.api.ui.BackupKey
+import com.nmp90.mysimplediary.backup.api.ui.RestoreKey
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.base.Words
 import com.nmp90.mysimplediary.navigation.Navigator
@@ -22,6 +24,6 @@ import kotlinx.coroutines.flow.flowOf
 @ContributesTo(AppScope::class) @BindingContainer
 object YourDataModule {
     @Provides @IntoSet fun deleted(navigator: () -> Navigator): Screen<*> = screen<DeletedKey> { DeletedRoute({ navigator().back() }) }
-    @Provides @IntoSet fun data(navigator: () -> Navigator, clock: DiaryClock): Screen<*> = screen<YourDataKey> { YourDataRoute(clock::today, { navigator().back() }, { navigator().goTo(DeletedKey) }) }
+    @Provides @IntoSet fun data(navigator: () -> Navigator, clock: DiaryClock): Screen<*> = screen<YourDataKey> { YourDataRoute(clock::today, { navigator().back() }, { navigator().goTo(DeletedKey) }, { navigator().goTo(BackupKey) }, { navigator().goTo(RestoreKey) }) }
     @Provides @IntoSet fun setting(): SettingsEntry = SettingsEntry("data", SettingsGroup.YourData, 1, SettingsEntry.Icon.Data, Words.Res(R.string.data_title), flowOf(Words.Res(R.string.data_detail)), SettingsEntry.Action.Open(YourDataKey))
 }

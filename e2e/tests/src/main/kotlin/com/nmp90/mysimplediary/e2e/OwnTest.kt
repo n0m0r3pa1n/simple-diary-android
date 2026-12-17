@@ -10,7 +10,7 @@ import java.util.regex.Pattern
 /** The diary belongs to the person: it can be taken out, and nothing written is lost. */
 class OwnTest {
     @get:Rule val phone = Phone()
-    @Before fun begin() { phone.fresh(); phone.shell("rm -f /sdcard/Download/my-diary-*"); phone.open(); phone.press("Continue"); phone.see("What happened today?") }
+    @Before fun begin() { phone.fresh(); phone.shell("find /sdcard/Download -name my-diary-* -delete"); phone.open(); phone.press("Continue"); phone.see("What happened today?") }
     private fun write(text: String) { phone.press("What happened today?"); phone.write(text); phone.press("Save"); phone.see("What happened today?") }
 
     @Test fun theDiaryIsTakenOutAsFiles() {

@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 import androidx.datastore.preferences.core.Preferences as Stored
@@ -20,6 +21,18 @@ import androidx.datastore.preferences.core.Preferences as Stored
 interface Preferences {
     fun <T : Any> watch(preference: Preference<T>): Flow<T>
     suspend fun <T : Any> set(preference: Preference<T>, value: T)
+
+    /** Everything that was ever chosen, written as text, for a backup. */
+    suspend fun all(): Map<String, String>
+    /** Puts back what [all] gave, but only where nothing has been chosen here yet. */
+    suspend fun fill(saved: Map<String, String>)
+}
+
+/** The first letter says what kind of value it is. */
+internal object Written {
+    private const val BETWEEN = "\u001F"
+    fun write(value: Any?): String? = when (value) { is Boolean -> "b$value"; is Int -> "n$value"; is String -> "t$value"; is Set<*> -> "s" + value.joinToString(BETWEEN); else -> null }
+    fun read(text: String): Any? { val v = text.drop(1); return when (text.firstOrNull()) { 'b' -> v.toBooleanStrictOrNull(); 'n' -> v.toIntOrNull(); 't' -> v; 's' -> if (v.isEmpty()) emptySet<String>() else v.split(BETWEEN).toSet(); else -> null } }
 }
 
 /** A setting with a name, a value to start from and a way to be written down. A value nobody knows any more reads as [default]. */
@@ -43,6 +56,13 @@ class StoredPreferences(file: File, scope: CoroutineScope) : Preferences {
     private val store: DataStore<Stored> = PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }, scope = scope) { file }
 
     override fun <T : Any> watch(preference: Preference<T>): Flow<T> = store.data.map { all -> all.asMap().entries.firstOrNull { it.key.name == preference.name }?.value?.let(preference.read) ?: preference.default }.distinctUntilChanged()
+
+    override suspend fun all(): Map<String, String> = store.data.first().asMap().entries.mapNotNull { (k, v) -> Written.write(v)?.let { k.name to it } }.toMap()
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun fill(saved: Map<String, String>) { store.edit { all ->
+        val chosen = all.asMap().keys.mapTo(HashSet()) { it.name }
+        for ((name, text) in saved) if (name !in chosen) when (val v = Written.read(text)) { is Boolean -> all[booleanPreferencesKey(name)] = v; is Int -> all[intPreferencesKey(name)] = v; is String -> all[stringPreferencesKey(name)] = v; is Set<*> -> all[stringSetPreferencesKey(name)] = v as Set<String> }
+    } }
 
     @Suppress("UNCHECKED_CAST")
     override suspend fun <T : Any> set(preference: Preference<T>, value: T) {

@@ -26,4 +26,8 @@
     <plurals name="data_entries"><item quantity="one">%1$d entry, and it is all yours</item><item quantity="other">%1$d entries, and they are all yours</item></plurals>
     <plurals name="export_button"><item quantity="one">Export %1$d entry</item><item quantity="other">Export %1$d entries</item></plurals>
     <plurals name="deleted_count"><item quantity="one">%1$d entry, kept for %2$d days</item><item quantity="other">%1$d entries, kept for %2$d days</item></plurals>
+    <string name="data_backup">Google Drive backup</string>
+    <string name="data_backup_detail">Locked with your password, photos included</string>
+    <string name="data_bring_back">Bring your diary back</string>
+    <string name="data_bring_back_detail">From a backup in Google Drive</string>
 </resources>

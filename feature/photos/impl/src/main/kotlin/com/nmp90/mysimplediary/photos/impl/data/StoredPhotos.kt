@@ -58,6 +58,11 @@ class StoredPhotos(private val context: Context, private val dispatchers: DiaryD
         } catch (_: OutOfMemoryError) { Outcome.Failed(Outcome.Reason.Damaged) } finally { half.delete() }
     }
 
+    override suspend fun keep(id: String, picture: ByteArray): Boolean = withContext(dispatchers.io + NonCancellable) {
+        if (!NAME.matches(id)) return@withContext false; val half = File(folder, "$id.half")
+        try { folder.mkdirs(); half.outputStream().use { it.write(picture); it.fd.sync() }; half.renameTo(File(folder, "$id.jpg")) } catch (_: IOException) { false } finally { half.delete() }
+    }
+
     /** Small, the right way up, and only the picture: nothing that the camera wrote beside it, such as the place, goes into the diary. */
     private fun read(address: String): Bitmap? {
         fun open() = context.contentResolver.openInputStream(address.toUri()) ?: throw IOException("nothing at the address")

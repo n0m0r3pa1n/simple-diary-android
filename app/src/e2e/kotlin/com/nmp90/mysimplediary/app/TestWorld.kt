@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.billing.Shop
+import com.nmp90.mysimplediary.drive.Drive
 import com.nmp90.mysimplediary.notes.api.domain.DiaryOpening
 import com.nmp90.mysimplediary.notes.api.domain.NoteDraft
 import com.nmp90.mysimplediary.notes.api.domain.Track
@@ -28,6 +29,7 @@ import kotlin.time.Duration.Companion.minutes
 @ContributesTo(AppScope::class) @BindingContainer
 object TestWorld {
     @Provides @SingleIn(AppScope::class) fun clock(context: Context): DiaryClock = MovableClock(context)
+    @Provides @SingleIn(AppScope::class) fun drive(context: Context): Drive = TestDrive(context)
     @Provides @SingleIn(AppScope::class) fun shop(context: Context): Shop = TestShop(context)
 }
 
@@ -48,7 +50,7 @@ class MovableClock(private val context: Context) : DiaryClock {
  */
 class TestRemote : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MovableClock.move(context, intent.getLongExtra("minutes", 0)); intent.getStringExtra("shop")?.let { TestShop.tell(context, it) }; val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
+        MovableClock.move(context, intent.getLongExtra("minutes", 0)); intent.getStringExtra("shop")?.let { TestShop.tell(context, it) }; intent.getStringExtra("drive")?.let { TestDrive.tell(context, it, intent.getIntExtra("left", 4)) }; val graph = (context.applicationContext as DiaryApplication).graph; val tell = intent.getStringExtra("tell"); val answer = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             graph.opening.state.first { it != DiaryOpening.State.Opening }
             // As the system says when the person changes the hour.
