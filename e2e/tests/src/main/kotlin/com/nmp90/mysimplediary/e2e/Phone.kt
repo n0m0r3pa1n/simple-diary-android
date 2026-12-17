@@ -133,7 +133,7 @@ class Phone : TestWatcher() {
         check(device.wait(window, 10_000)) { "the phone does not ask; the screen says ${device.findObjects(By.text(Pattern.compile("(?s).+"))).map { it.text }}" }
         android.os.SystemClock.sleep(800); if (code != null) { shell("input text $code"); device.pressEnter(); android.os.SystemClock.sleep(1_500) }
     }
-    fun seePicture(name: String): UiObject2 = device.wait(Until.findObject(By.desc(name)), PATIENCE) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
+    fun seePicture(name: String, within: Long = PATIENCE): UiObject2 = device.wait(Until.findObject(By.desc(name)), within) ?: error("no picture \"$name\" among ${device.findObjects(By.pkg(APP).desc(Pattern.compile("(?s).+"))).map { it.contentDescription }}")
     fun back() { device.pressBack(); device.waitForIdle() }
 
     /** Waits, and looks further down the page when there is more. */

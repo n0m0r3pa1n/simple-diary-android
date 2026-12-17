@@ -31,9 +31,10 @@ jobs:
         with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
       - uses: gradle/actions/setup-gradle@v6
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
-      - run: ./gradlew -p build-logic test
-      - run: ./gradlew check verifyRoborazziDebug --continue 2>&1 | tee check.log
+      - run: ./gradlew -p build-logic test 2>&1 | tee check.log
         shell: bash # so that a failure before the pipe counts
+      - run: ./gradlew check verifyRoborazziDebug --continue 2>&1 | tee -a check.log
+        shell: bash
       - run: python3 build-logic/checks/say-failures.py
         if: failure()
       - if: github.event_name != 'pull_request'
