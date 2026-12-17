@@ -26,7 +26,7 @@ android {
 
 dependencies {
     for (m in listOf("base", "billing", "database", "drive", "ui", "navigation", "preferences", "richtext")) implementation(project(":common:$m"))
-    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search", "applock", "yourdata", "widget", "backup")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
+    for (f in listOf("settings", "appearance", "notes", "reminders", "plus", "editor", "tracking", "photos", "journal", "calendar", "search", "applock", "yourdata", "widget", "backup", "insights", "ask")) { implementation(project(":feature:$f:api")); implementation(project(":feature:$f:impl")) }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.metrox.viewmodel.compose)

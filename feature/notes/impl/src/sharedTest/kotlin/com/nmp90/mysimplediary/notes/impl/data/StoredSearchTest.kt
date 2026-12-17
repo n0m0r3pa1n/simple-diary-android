@@ -24,6 +24,11 @@ class StoredSearchTest {
         val inUse = StoredPhotosInUse(diary.db); val id = diary.notes.save(NoteDraft(text = "а\n\n![x](photo:1)\n\n![](photo:2)"))!!; diary.clock.advance(kotlin.time.Duration.parse("1h")); diary.notes.save(NoteDraft(id, text = "а\n\n![](photo:2)")); assertThat(inUse.ids()).containsExactly("1", "2")
         diary.trash.delete(id); assertThat(inUse.ids()).containsExactly("1", "2"); diary.trash.erase(id); assertThat(inUse.ids()).isEmpty()
     }
+    @Test fun theSameDayInOtherYears() = runBlocking<Unit> {
+        val memories = StoredMemories(diary.db); suspend fun of(y: Int, m: Int, d: Int) = memories.of(LocalDate(y, m, d)).first().map { it.text }
+        assertThat(memories.first.first()).isNull(); for ((day, t) in listOf(LocalDate(2024, 12, 14) to "две", LocalDate(2025, 12, 14) to "една", LocalDate(2025, 12, 13) to "друг ден", LocalDate(2026, 12, 14) to "днес", LocalDate(2024, 2, 29) to "високосен", LocalDate(2025, 2, 28) to "обикновен")) diary.notes.save(NoteDraft(day = day, text = t))
+        assertThat(of(2026, 12, 14)).containsExactly("една", "две").inOrder(); assertThat(of(2026, 2, 28)).containsExactly("обикновен", "високосен").inOrder(); assertThat(of(2028, 2, 28)).containsExactly("обикновен"); assertThat(of(2028, 2, 29)).containsExactly("високосен"); assertThat(memories.first.first()).isEqualTo(LocalDate(2024, 2, 29))
+    }
     @Test fun theWholeDiaryIsReadFromTheOldest() = runBlocking<Unit> { val whole = StoredWholeDiary(diary.db); diary.notes.save(NoteDraft(text = "б")); diary.notes.save(NoteDraft(day = LocalDate(2026, 12, 1), text = "а")); diary.notes.begin(NoteDraft(uuid = "n")); diary.trash.delete(diary.notes.save(NoteDraft(text = "изтрит"))!!); assertThat(whole.entries().map { it.text }).containsExactly("а", "б").inOrder(); assertThat(whole.entries().map { it.uuid }.toSet()).hasSize(2); assertThat(whole.size.first()).isEqualTo(2) }
     @get:Rule val diary = DiaryRule()
     private val search by lazy { StoredSearch(diary.db) }

@@ -1,11 +1,9 @@
 package com.nmp90.mysimplediary.e2e
 
-import androidx.test.uiautomator.By
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.util.regex.Pattern
 
 /** The diary belongs to the person: it can be taken out, and nothing written is lost. */
 class OwnTest {
@@ -15,8 +13,7 @@ class OwnTest {
 
     @Test fun theDiaryIsTakenOutAsFiles() {
         write("# Супа\nс @Ана"); write("изтрита"); phone.press("изтрита"); phone.pressPicture("More"); phone.press("Delete entry"); phone.see("Entry deleted"); phone.press("Settings"); phone.press("Export, recently deleted"); phone.press("Export 1 entry")
-        // The system asks where to put it, and each Android asks in its own words.
-        val save = By.text(Pattern.compile("(?i)save")); val end = System.currentTimeMillis() + 15_000; while (phone.device.findObject(save) == null) { check(System.currentTimeMillis() < end) { "nobody asks where: ${phone.words()}" }; Thread.sleep(200) }; phone.steady { phone.device.findObject(save).click() }
+        phone.saveFile()
         phone.see("Your diary is in the file you chose."); val zip = phone.shell("ls /sdcard/Download").lines().first { it.startsWith("my-diary-") && it.endsWith(".zip") }; val names = phone.shell("unzip -l /sdcard/Download/$zip"); assertThat(names).containsMatch("diary/\\d{4}/\\d{4}-\\d{2}-\\d{2}\\.md"); val text = phone.shell("unzip -p /sdcard/Download/$zip"); assertThat(text).contains("# Супа\nс @Ана"); assertThat(text).doesNotContain("изтрита")
     }
 

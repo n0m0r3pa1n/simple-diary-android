@@ -30,4 +30,21 @@
     <string name="data_backup_detail">Заключено с твоята парола, заедно със снимките</string>
     <string name="data_bring_back">Върни дневника си</string>
     <string name="data_bring_back_detail">От копие в Google Drive</string>
+    <string name="book_title">Направи книга</string>
+    <string name="book_detail">PDF за печат или подарък</string>
+    <string name="book_plus">PLUS</string>
+    <string name="book_my_diary">Моят дневник</string>
+    <string name="book_everything">Целият дневник</string>
+    <string name="book_counting">Броя страниците…</string>
+    <string name="book_about">С твоите шрифтове, листа и снимки, подредени за печат.</string>
+    <string name="book_days">Кои дни</string>
+    <string name="book_photos">Снимки</string>
+    <string name="book_tracked">Нещата, които следиш</string>
+    <string name="book_tracked_detail">Малка таблица за всеки месец</string>
+    <string name="book_save">Запази като PDF</string>
+    <string name="book_stop">Спри</string>
+    <string name="book_making">Правя книгата ти…</string>
+    <string name="book_done">Книгата ти е във файла, който избра.</string>
+    <plurals name="book_pages"><item quantity="one">Твоята книга, %1$d страница</item><item quantity="other">Твоята книга, %1$d страници</item></plurals>
+    <plurals name="book_photos_count"><item quantity="one">%1$d снимка</item><item quantity="other">%1$d снимки</item></plurals>
 </resources>

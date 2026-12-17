@@ -46,4 +46,9 @@
     <string name="plus_forever">Купи го веднъж и остава завинаги.</string>
     <string name="plus_manage">Управлявай в Google Play</string>
     <plurals name="plus_trial"><item quantity="one">%1$d ден безплатно, после %2$s на година</item><item quantity="other">%1$d дни безплатно, после %2$s на година</item></plurals>
+    <string name="plus_gives_insights">Изводи: какво върви с добрите ти дни</string>
+    <string name="plus_gives_past">„На този ден“ и годината ти като книга</string>
+    <string name="plus_insights">Числата са безплатни. Последните 30 дни, какво върви с добрите ти дни и седмицата накратко са в Plus.</string>
+    <string name="plus_on_this_day">Всичките ти записи се четат безплатно. Този ден в другите години, събран заедно, е в Plus.</string>
+    <string name="plus_book">Да вземеш дневника си като файлове е безплатно. Книгата, готова за печат, е в Plus.</string>
 </resources>

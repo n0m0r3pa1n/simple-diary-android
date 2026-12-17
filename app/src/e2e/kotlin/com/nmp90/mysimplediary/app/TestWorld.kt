@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
@@ -58,6 +59,11 @@ class TestRemote : BroadcastReceiver() {
             val fill = intent.getIntExtra("fill", 0)
             // Years of writing, for the tests of speed.
             if (fill > 0) { val today = graph.clock.today(); for (i in 1..fill) graph.notes.save(NoteDraft(day = LocalDate.fromEpochDays(today.toEpochDays() - i / 3), text = "# Ден $i\nСпах до късно и отидох на **дълга разходка** в парка, а после *кафе с Ана*.\n- [x] хляб\n- [ ] мляко #разходка", track = if (i % 3 == 0) Track("feeling", i % 5 + 1) else null)) }
+            // Two months of somebody who runs every third day, sleeps badly every fifth night and does not like Mondays; and one entry from a year ago.
+            if (intent.getBooleanExtra("sixty", false)) { val today = graph.clock.today(); for (ago in 1..60) {
+                val day = LocalDate.fromEpochDays(today.toEpochDays() - ago); val run = ago % 3 == 0; val bad = ago % 5 == 0; val level = (4 + (if (run) 1 else 0) - (if (bad) 2 else 0) - (if (day.dayOfWeek == DayOfWeek.MONDAY) 2 else 0)).coerceIn(1, 5)
+                graph.notes.save(NoteDraft(day = day, text = if (run) "# Morning run\nCold hands, clear head." else "An ordinary day with a walk.", tags = listOf(if (run) "#sport" else "#walk"), track = Track("feeling", level))); graph.notes.save(NoteDraft(day = day, track = Track("sleep", if (bad) 2 else 4)))
+            }; graph.notes.save(NoteDraft(day = LocalDate(today.year - 1, today.month, minOf(today.day, 28)), text = "преди година")) }
             answer.resultData = when (tell) {
                 "notes" -> graph.search.search(SearchQuery(to = LocalDate(9999, 1, 1))).first().joinToString("|") { "${it.note.day} ${it.note.time} ${it.note.text}" }
                 "now" -> graph.clock.now().toLocalDateTime(graph.clock.zone()).time.toString()

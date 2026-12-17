@@ -10,4 +10,13 @@
     <string name="day_empty">Nothing is written for this day. You can still add to it.</string>
     <string name="day_today_empty">Nothing yet today. One word is enough.</string>
     <plurals name="calendar_entries"><item quantity="one">%1$d entry</item><item quantity="other">%1$d entries</item></plurals>
+    <string name="memories_title">On this day</string>
+    <string name="memories_plus">PLUS</string>
+    <string name="memories_years">%1$s, in other years</string>
+    <string name="memories_last">Last year, %1$s</string>
+    <string name="memories_none">Nothing from %1$s.</string>
+    <string name="memories_first">Your first entry is from %1$s.</string>
+    <string name="memories_nothing">Nothing was written on this day in other years.</string>
+    <plurals name="memories_count"><item quantity="one">%1$d entry from other years</item><item quantity="other">%1$d entries from other years</item></plurals>
+    <plurals name="memories_ago"><item quantity="one">%1$d year ago, %2$s</item><item quantity="other">%1$d years ago, %2$s</item></plurals>
 </resources>

@@ -10,4 +10,13 @@
     <string name="day_empty">За този ден няма нищо. Още можеш да добавиш.</string>
     <string name="day_today_empty">Днес още няма нищо. Стига и една дума.</string>
     <plurals name="calendar_entries"><item quantity="one">%1$d запис</item><item quantity="other">%1$d записа</item></plurals>
+    <string name="memories_title">На този ден</string>
+    <string name="memories_plus">PLUS</string>
+    <string name="memories_years">%1$s, в други години</string>
+    <string name="memories_last">Миналата година, %1$s</string>
+    <string name="memories_none">Няма нищо от %1$s.</string>
+    <string name="memories_first">Първият ти запис: %1$s</string>
+    <string name="memories_nothing">На този ден в други години няма нищо написано.</string>
+    <plurals name="memories_count"><item quantity="one">%1$d запис от други години</item><item quantity="other">%1$d записа от други години</item></plurals>
+    <plurals name="memories_ago"><item quantity="one">Преди %1$d година, %2$s</item><item quantity="other">Преди %1$d години, %2$s</item></plurals>
 </resources>

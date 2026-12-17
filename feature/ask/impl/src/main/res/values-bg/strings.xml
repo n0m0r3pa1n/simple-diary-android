@@ -1,0 +1,15 @@
+<resources>
+    <string name="back_whole">Целия дневник</string>
+    <string name="back_day">Ден</string>
+    <string name="back_week">Седмица</string>
+    <string name="back_month">Месец</string>
+    <string name="back_between">%1$s до %2$s</string>
+    <string name="back_earlier">По-рано</string>
+    <string name="back_later">По-късно</string>
+    <string name="back_nothing">Тогава няма нищо написано.</string>
+    <string name="back_nothing_with">Тогава няма нищо написано за това.</string>
+    <string name="back_keep">Запази в дневника</string>
+    <string name="back_about">Погледни назад към</string>
+    <string name="back_no_tags">В дневника още няма тагове и хора.</string>
+    <plurals name="back_counted"><item quantity="one">%1$d дума, сметнато от записите ти, без AI.</item><item quantity="other">%1$d думи, сметнато от записите ти, без AI.</item></plurals>
+</resources>

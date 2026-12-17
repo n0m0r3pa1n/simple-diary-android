@@ -8,3 +8,6 @@ import kotlinx.serialization.Serializable
 
 /** Everything of one day. */
 @Serializable public data class DayKey(val day: LocalDate) : NavKey
+
+/** "On this day": what was written on this date in other years. */
+@Serializable public data object OnThisDayKey : NavKey

@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -44,9 +46,11 @@ import androidx.compose.ui.unit.dp
 import com.nmp90.mysimplediary.base.Words
 
 /** The same words where there is no composition of ours: in a notification or the widget. Hours are left to those. */
-fun Words.text(context: Context): String = when (this) { is Words.Plain -> text; is Words.Time -> time.toString(); is Words.Together -> parts.joinToString(", ") { it.text(context) }; is Words.Res -> context.getString(id, *args.map { if (it is Words) it.text(context) else it }.toTypedArray()) }
+fun Words.text(context: Context): String = when (this) { is Words.Plain -> text; is Words.Time -> time.toString(); is Words.Together -> parts.joinToString(", ") { it.text(context) }; is Words.Res -> context.getString(id, *args.map { if (it is Words) it.text(context) else it }.toTypedArray())
+    is Words.Many -> context.resources.getQuantityString(id, count, *args.map { if (it is Words) it.text(context) else it }.toTypedArray()); is Words.Weekday -> weekdayIn(day, context.resources.configuration.locales[0]); is Words.Day -> dayIn(day, context.resources.configuration.locales[0]) }
 
-@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Time -> timeText(time); is Words.Together -> parts.map { it.text() }.joinToString(", "); is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray()) }
+@Composable fun Words.text(): String = when (this) { is Words.Plain -> text; is Words.Time -> timeText(time); is Words.Together -> parts.map { it.text() }.joinToString(", "); is Words.Res -> stringResource(id, *args.map { if (it is Words) it.text() else it }.toTypedArray())
+    is Words.Many -> pluralStringResource(id, count, *args.map { if (it is Words) it.text() else it }.toTypedArray()); is Words.Weekday -> weekdayIn(day, LocalConfiguration.current.locales[0]); is Words.Day -> dayIn(day, LocalConfiguration.current.locales[0]) }
 
 @Composable fun DiaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), content = content) }
@@ -77,10 +81,11 @@ fun Words.text(context: Context): String = when (this) { is Words.Plain -> text;
 
 /** A few words of which one is chosen. With large letters many of them stand in two rows, so that no word is cut. */
 @Composable fun <T> ChoiceBar(options: List<T>, chosen: T, onChoose: (T) -> Unit, modifier: Modifier = Modifier, label: @Composable (T) -> String) {
-    val perRow = if (LocalDensity.current.fontScale > 1.3f && options.size > 3) 2 else options.size
+    // Long words get more of a row when there is little of it.
+    val large = LocalDensity.current.fontScale > 1.3f; val perRow = if (large && options.size > 3) 2 else options.size
     Surface(modifier.fillMaxWidth(), RoundedCornerShape(26.dp), MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
-            for (row in options.chunked(perRow)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) { for (o in row) Choice(o == chosen, label(o), { onChoose(o) }, Modifier.weight(1f)) }
+            for (row in options.chunked(perRow)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) { for (o in row) { val words = label(o); Choice(o == chosen, words, { onChoose(o) }, Modifier.weight(if (large) words.length.coerceAtLeast(4).toFloat() else 1f)) } }
         }
     }
 }

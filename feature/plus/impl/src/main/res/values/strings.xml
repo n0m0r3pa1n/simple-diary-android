@@ -46,4 +46,9 @@
     <string name="plus_forever">You bought it once and it stays forever.</string>
     <string name="plus_manage">Manage in Google Play</string>
     <plurals name="plus_trial"><item quantity="one">%1$d day free, then %2$s a year</item><item quantity="other">%1$d days free, then %2$s a year</item></plurals>
+    <string name="plus_gives_insights">Insights: what goes with your good days</string>
+    <string name="plus_gives_past">On this day, and your year as a book</string>
+    <string name="plus_insights">Your numbers are free. The last 30 days, what goes with your good days and the week in review come with Plus.</string>
+    <string name="plus_on_this_day">All your entries are free to read. Seeing this day in other years together comes with Plus.</string>
+    <string name="plus_book">Taking your diary out as files is free. A book ready to print comes with Plus.</string>
 </resources>

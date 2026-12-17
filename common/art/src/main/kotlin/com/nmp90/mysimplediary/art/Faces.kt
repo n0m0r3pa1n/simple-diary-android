@@ -61,6 +61,13 @@ import androidx.compose.ui.unit.dp
 /** A face as a picture, for where nothing can be drawn: the widget and notifications. [size] is in pixels. */
 fun faceBitmap(context: Context, character: Character, level: Level, tint: Int, size: Int): Bitmap = faceImage(context, character, level, tint, size).asAndroidBitmap()
 
+/** The house by day as a picture, for the cover of a book. Seen from near, cut to [width] by [height]. */
+fun houseBitmap(context: Context, place: Place, width: Int, height: Int): Bitmap {
+    val image = ImageBitmap(width, height); val drawing = ArtShelf.of(context).place(place, night = false, rose = false).let { d -> HouseView.Near.part!!.let { d.part(it.left, it.top, it.width, it.height) } }; val scale = maxOf(width / drawing.width, height / drawing.height)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(width.toFloat(), height.toFloat())) { withTransform({ translate((width - drawing.width * scale) / 2, height - drawing.height * scale); scale(scale, scale, Offset.Zero); translate(-drawing.left, -drawing.top) }) { drawing.draw(this) } }
+    return image.asAndroidBitmap()
+}
+
 /** All faces of a busy screen fit in two megabytes. */
 private val kept = object : LruCache<String, ImageBitmap>(2_048) { override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 / 1024 + 1 }
 

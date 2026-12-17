@@ -52,6 +52,9 @@ import com.nmp90.mysimplediary.art.Scene
 import com.nmp90.mysimplediary.calendar.impl.R
 import com.nmp90.mysimplediary.richtext.EntryLines
 import com.nmp90.mysimplediary.ui.Diary
+import com.nmp90.mysimplediary.ui.DiaryRow
+import com.nmp90.mysimplediary.ui.DiaryCard
+import com.nmp90.mysimplediary.ui.Badge
 import com.nmp90.mysimplediary.ui.DiaryIcons
 import com.nmp90.mysimplediary.ui.dayText
 import com.nmp90.mysimplediary.ui.firstWeekday
@@ -66,11 +69,11 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /** Where a touch on the calendar leads. */
-internal class CalendarWays(val onMonth: (Int) -> Unit = {}, val onTracker: (String) -> Unit = {}, val onChoose: (LocalDate) -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTag: (String) -> Unit = {}, val onWrite: (LocalDate) -> Unit = {}, val onSearch: () -> Unit = {})
+internal class CalendarWays(val onMonth: (Int) -> Unit = {}, val onTracker: (String) -> Unit = {}, val onChoose: (LocalDate) -> Unit = {}, val onDay: (LocalDate) -> Unit = {}, val onOpen: (Long) -> Unit = {}, val onTag: (String) -> Unit = {}, val onWrite: (LocalDate) -> Unit = {}, val onSearch: () -> Unit = {}, val onMemories: () -> Unit = {})
 
-@Composable internal fun CalendarRoute(onDay: (LocalDate) -> Unit, onOpen: (Long) -> Unit, onTag: (String) -> Unit, onWrite: (LocalDate) -> Unit, onSearch: () -> Unit, model: CalendarViewModel = metroViewModel()) {
+@Composable internal fun CalendarRoute(onDay: (LocalDate) -> Unit, onOpen: (Long) -> Unit, onTag: (String) -> Unit, onWrite: (LocalDate) -> Unit, onSearch: () -> Unit, onMemories: (Boolean) -> Unit, model: CalendarViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
-    state?.let { CalendarScreen(it, CalendarWays(model::go, model::colorBy, model::choose, onDay, onOpen, onTag, onWrite, onSearch)) }
+    state?.let { CalendarScreen(it, CalendarWays(model::go, model::colorBy, model::choose, onDay, onOpen, onTag, onWrite, onSearch, { onMemories(it.plus) })) }
 }
 
 @Composable internal fun CalendarScreen(state: CalendarState, ways: CalendarWays) = Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -79,6 +82,7 @@ internal class CalendarWays(val onMonth: (Int) -> Unit = {}, val onTracker: (Str
         Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.Top) { Text(stringResource(R.string.calendar_title), Modifier.weight(1f).padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium); IconButton(ways.onSearch, Modifier.size(48.dp)) { Icon(DiaryIcons.Search, stringResource(R.string.calendar_search)) } }
             Month(state, ways)
+            if (state.memories > 0) DiaryCard { DiaryRow(stringResource(R.string.memories_title), detail = pluralStringResource(R.plurals.memories_count, state.memories, state.memories), icon = DiaryIcons.Recent, onClick = ways.onMemories) { if (!state.plus) Badge(stringResource(R.string.memories_plus)) } }
             Chosen(state, ways)
             Box(Modifier.size(8.dp))
         }

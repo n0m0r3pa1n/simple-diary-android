@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * A folder on the phone in the place of Google Drive, which the tests can carry from one "phone" to another. `--es drive offline|closed|full|online` is what happens from now on:
- * no internet, the permission is taken back, there is no room, and everything is well again. `cut` breaks the internet after `left` more calls.
+ * no internet, the permission is taken back, there is no room, and everything is well again. `another` makes a new phone of this one, with the same Drive. `cut` breaks the internet after `left` more calls.
  */
 class TestDrive(private val context: Context) : Drive {
     private val folder get() = File(context.getExternalFilesDir(null), "drive").apply { mkdirs() }
@@ -30,6 +30,10 @@ class TestDrive(private val context: Context) : Drive {
 
     companion object {
         private fun book(context: Context) = context.getSharedPreferences("e2e-drive", Context.MODE_PRIVATE)
-        fun tell(context: Context, what: String, left: Int = 4) { book(context).edit().putString("how", what).putInt("left", left).commit() }
+        fun tell(context: Context, what: String, left: Int = 4) {
+            // A new phone with the same account: everything of the app goes, but for this folder, and the app is closed before it can write anything again.
+            if (what == "another") { context.dataDir.listFiles().orEmpty().filter { it.name != "lib" }.forEach { it.deleteRecursively() }; android.os.Process.killProcess(android.os.Process.myPid()) }
+            book(context).edit().putString("how", what).putInt("left", left).commit()
+        }
     }
 }

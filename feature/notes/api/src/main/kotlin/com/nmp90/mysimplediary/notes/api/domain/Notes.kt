@@ -51,7 +51,20 @@ public interface TrashRepository {
 }
 
 /** The whole diary at once, the oldest first, for taking it out. Nothing deleted and nothing empty. */
-public interface WholeDiary { public suspend fun entries(): List<Note>; public val size: Flow<Int> }
+public interface WholeDiary {
+    public suspend fun entries(): List<Note>
+    public val size: Flow<Int>
+    /** The same, again after every change, for what is counted from everything. */
+    public val all: Flow<List<Note>>
+}
+
+/** The same day in the years before. */
+public interface Memories {
+    /** The newest first. The 29th of February is remembered on the 28th in the years that do not have it. */
+    public fun of(day: LocalDate): Flow<List<Note>>
+    /** The day of the very first entry. */
+    public val first: Flow<LocalDate?>
+}
 
 /** The photos that some entry still shows: one that is there, one that waits among the deleted, or an older version of either. */
 public interface PhotosInUse { public suspend fun ids(): Set<String> }

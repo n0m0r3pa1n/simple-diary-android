@@ -57,13 +57,23 @@ class Phone : TestWatcher() {
     fun language(tag: String) { if (android.os.Build.VERSION.SDK_INT >= 33) shell("cmd locale set-app-locales $APP --locales $tag") }
     fun moveClock(minutes: Long): String = shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --el minutes $minutes").substringAfter("data=\"").substringBefore('"')
 
+    /** Two months of entries with a pattern in them; see TestRemote. */
+    fun sixtyDays() { shell("am broadcast --receiver-foreground --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --ez sixty true"); until("the days did not come") { tell("count") == "121" } }
+    /** Buys Plus from the settings and comes back to them. */
+    fun plus() { shop("yes"); press("Settings"); press("Diary Plus"); press("Start free trial"); press("Back to my diary") }
+    /** A file from the shared folders, as it is. */
+    fun bytes(path: String): ByteArray = ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("cat $path")).use { it.readBytes() }
+    val files: java.io.File get() = ins.context.cacheDir.apply { mkdirs() }
+    /** Says yes to where the system wants to put a file. Each Android asks in its own words. */
+    fun saveFile() { val save = By.text(Pattern.compile("(?i)save")).pkg(Pattern.compile(".*documentsui")); until("nobody asks where") { device.findObject(save) != null }; steady { device.findObject(save).click() }; device.waitForIdle() }
+
     /** How the shop of the test build behaves from now on; see TestShop. */
     fun shop(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es shop $what"); device.waitForIdle() }
 
     /** What happens with Google Drive from now on; see TestDrive. */
     fun drive(what: String) { shell("am broadcast --include-stopped-packages -n $APP/com.nmp90.mysimplediary.app.TestRemote --es drive $what"); device.waitForIdle() }
     /** Another phone with the same Google account: the app is as new, and only what is in Drive is still there. */
-    fun another() { val drive = "/sdcard/Android/data/$APP/files/drive"; shell("rm -rf /data/local/tmp/diary-drive"); shell("cp -r $drive /data/local/tmp/diary-drive"); fresh(); shell("mkdir -p /sdcard/Android/data/$APP/files"); shell("cp -r /data/local/tmp/diary-drive $drive") }
+    fun another() { stop(); drive("another"); stop(); check(tell("notes").isEmpty()) { "the other phone is not new" }; stop() }
     /** The fields on the screen, from the first. */
     fun fill(vararg texts: String) { for ((i, t) in texts.withIndex()) steady { until("no field ${i + 1}") { device.findObjects(By.clazz("android.widget.EditText")).size > i }; device.findObjects(By.clazz("android.widget.EditText"))[i].text = t }; device.waitForIdle() }
 
@@ -71,6 +81,10 @@ class Phone : TestWatcher() {
     fun hasAPhoto() { shell("screencap -p /sdcard/Download/diary-test.png"); shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/diary-test.png"); shell("content call --uri content://media --method scan_volume --arg external_primary"); android.os.SystemClock.sleep(1_500) }
     /** The picker is a part of the system and looks different on each Android. */
     fun chooseAPhoto() {
+        // The picker may still show a picture that is already gone from the phone. Then the app says so, and the person takes another.
+        repeat(3) { pickAPhoto(); if (device.wait(Until.hasObject(By.text("This photo could not be opened. Try another one.")), 2_000) != true) return; press("Choose one") }; pickAPhoto()
+    }
+    private fun pickAPhoto() {
         val photo = By.desc(Pattern.compile("(?is)(photo|image|media item).*(taken|selected|on ).*")); val file = By.desc(Pattern.compile("diary-test.*")); val end = android.os.SystemClock.uptimeMillis() + 15_000
         while (android.os.SystemClock.uptimeMillis() < end) {
             val there = device.findObject(photo) ?: device.findObject(file) ?: device.findObject(By.res(Pattern.compile(".*:id/icon_thumbnail")))
@@ -87,6 +101,7 @@ class Phone : TestWatcher() {
     fun old(id: String): UiObject2 = device.wait(Until.findObject(By.res(APP, id)), 8_000) ?: error("the old app has no $id on the screen")
 
     fun see(text: String): UiObject2 = find(text) ?: error("\"$text\" is not on the screen, which says ${words()}")
+    fun seePart(text: String) = until("nothing with \"$text\"") { device.hasObject(By.textContains(text)) }
     fun sees(text: String): Boolean = device.hasObject(By.text(text))
     fun press(text: String) { steady { see(text).click() }; device.waitForIdle() }
     /** The screen may be drawn anew between finding something and touching it. Then one looks again, as the eye does. */

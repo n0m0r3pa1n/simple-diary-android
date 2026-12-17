@@ -1,0 +1,62 @@
+<resources>
+    <string name="insights_title">Insights</string>
+    <string name="insights_plus">PLUS</string>
+    <string name="insights_span">Last 30 days</string>
+    <string name="insights_mostly">Mostly %1$s</string>
+    <string name="insights_chart_said">%1$d of %2$d days are marked</string>
+    <string name="insights_so_far">%1$s so far</string>
+    <string name="insights_what_goes">What goes with your good days?</string>
+    <string name="insights_see_plus">See Diary Plus</string>
+    <string name="insights_see_all">See all</string>
+    <string name="insights_week">Week in review</string>
+    <string name="insights_look_back">Look back</string>
+    <string name="insights_counted">Counted from your entries, without AI.</string>
+    <string name="findings_title">What we noticed</string>
+    <string name="findings_none">Nothing stands out yet. That is fine too: it needs more days, or your days are simply alike.</string>
+    <string name="findings_hide">Hide</string>
+    <string name="findings_days">See days</string>
+    <string name="findings_hidden">Hidden for good</string>
+    <string name="findings_undo">Undo</string>
+    <string name="finding_sleep_lower">You feel lower after a bad night</string>
+    <string name="finding_sleep_higher">You feel better after a bad night</string>
+    <string name="finding_tag_better">You feel better on days with %1$s</string>
+    <string name="finding_tag_lower">You feel lower on days with %1$s</string>
+    <string name="finding_weekday">%1$s is your hardest day</string>
+    <string name="finding_person">You wrote about %1$s more this month</string>
+    <string name="finding_theme">You write most about %1$s</string>
+    <string name="finding_month_better">%1$s feels better than %2$s</string>
+    <string name="finding_month_harder">%1$s feels harder than %2$s</string>
+    <string name="finding_good_night">Good night</string>
+    <string name="finding_bad_night">Bad night</string>
+    <string name="finding_with">With %1$s</string>
+    <string name="finding_without">Without</string>
+    <string name="finding_days_are">%1$s days</string>
+    <string name="finding_from_sleep">%1$d bad nights, %2$d good ones</string>
+    <string name="finding_from_tag">%1$d days with, %2$d without</string>
+    <string name="finding_from_month">%1$d and %2$d marked days</string>
+    <string name="days_most">%1$d of %2$d days were %3$s</string>
+    <string name="days_no_cause">These things happen together. It doesn\'t mean one causes the other.</string>
+    <string name="review_good_day">A good day.</string>
+    <string name="review_okay_day">An ordinary day.</string>
+    <string name="review_hard_day">A hard day.</string>
+    <string name="review_ends">The hardest day was %1$s, and the best was %2$s.</string>
+    <string name="review_better_week">It was better than the week before.</string>
+    <string name="review_harder_week">It was harder than the week before.</string>
+    <string name="review_better_month">It was better than the month before.</string>
+    <string name="review_harder_month">It was harder than the month before.</string>
+    <plurals name="insights_streak"><item quantity="one">day in a row</item><item quantity="other">days in a row</item></plurals>
+    <plurals name="insights_month"><item quantity="one">entry this month</item><item quantity="other">entries this month</item></plurals>
+    <plurals name="insights_words"><item quantity="one">word written</item><item quantity="other">words written</item></plurals>
+    <plurals name="insights_missing"><item quantity="one">Mark how you feel on %1$d more day, and there will be something to see here.</item><item quantity="other">Mark how you feel on %1$d more days, and there will be something to see here.</item></plurals>
+    <plurals name="insights_locked"><item quantity="one">You have %1$d day to look through. Plus finds the patterns and shows the days behind them.</item><item quantity="other">You have %1$d days to look through. Plus finds the patterns and shows the days behind them.</item></plurals>
+    <plurals name="findings_from"><item quantity="one">From %1$d day. Worked out on your phone, without AI.</item><item quantity="other">From %1$d days. Worked out on your phone, without AI.</item></plurals>
+    <plurals name="finding_entries"><item quantity="one">%1$d entry</item><item quantity="other">%1$d entries</item></plurals>
+    <plurals name="finding_from_days"><item quantity="one">%1$d such day</item><item quantity="other">%1$d such days</item></plurals>
+    <plurals name="days_all"><item quantity="one">See all %1$d entry</item><item quantity="other">See all %1$d entries</item></plurals>
+    <plurals name="review_entries"><item quantity="one">%1$d entry.</item><item quantity="other">%1$d entries.</item></plurals>
+    <plurals name="review_good"><item quantity="one">Good or great on %1$d of %2$d day.</item><item quantity="other">Good or great on %1$d of %2$d days.</item></plurals>
+    <plurals name="review_harder"><item quantity="one">Harder: %1$d of %2$d day was not a good one.</item><item quantity="other">Harder: %1$d of %2$d days were not good ones.</item></plurals>
+    <plurals name="review_wrote"><item quantity="one">You wrote %1$d entry.</item><item quantity="other">You wrote %1$d entries.</item></plurals>
+    <plurals name="review_wrote_one"><item quantity="one">You wrote %1$d entry, most often about %2$s.</item><item quantity="other">You wrote %1$d entries, most often about %2$s.</item></plurals>
+    <plurals name="review_wrote_two"><item quantity="one">You wrote %1$d entry, most often about %2$s and %3$s.</item><item quantity="other">You wrote %1$d entries, most often about %2$s and %3$s.</item></plurals>
+</resources>

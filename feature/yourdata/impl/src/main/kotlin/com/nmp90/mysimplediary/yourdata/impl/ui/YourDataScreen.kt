@@ -39,6 +39,7 @@ import com.nmp90.mysimplediary.art.Scene
 import com.nmp90.mysimplediary.base.Outcome
 import com.nmp90.mysimplediary.notes.api.domain.TrashRepository
 import com.nmp90.mysimplediary.ui.BackButton
+import com.nmp90.mysimplediary.ui.Badge
 import com.nmp90.mysimplediary.ui.ChoiceBar
 import com.nmp90.mysimplediary.ui.Diary
 import com.nmp90.mysimplediary.ui.DiaryCard
@@ -50,13 +51,13 @@ import com.nmp90.mysimplediary.yourdata.impl.domain.Format
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.LocalDate
 
-@Composable internal fun YourDataRoute(today: () -> LocalDate, onBack: () -> Unit, onDeleted: () -> Unit, onBackup: () -> Unit, onBringBack: () -> Unit, model: YourDataViewModel = metroViewModel()) {
+@Composable internal fun YourDataRoute(today: () -> LocalDate, onBack: () -> Unit, onDeleted: () -> Unit, onBackup: () -> Unit, onBringBack: () -> Unit, onBook: (Boolean) -> Unit, model: YourDataViewModel = metroViewModel()) {
     val state by model.state.collectAsStateWithLifecycle(); var format by rememberSaveable { mutableStateOf(Format.Markdown) }
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) model.export(it.toString(), format) }
-    state?.let { s -> YourDataScreen(s, format, { format = it }, onBack, { choose.launch("my-diary-${today()}${if (format == Format.Json) "-json" else ""}.zip") }, onDeleted, onBackup, onBringBack) }
+    state?.let { s -> YourDataScreen(s, format, { format = it }, onBack, { choose.launch("my-diary-${today()}${if (format == Format.Json) "-json" else ""}.zip") }, onDeleted, onBackup, onBringBack) { onBook(s.plus) } }
 }
 
-@Composable internal fun YourDataScreen(state: YourDataState, format: Format, onFormat: (Format) -> Unit, onBack: () -> Unit, onExport: () -> Unit, onDeleted: () -> Unit, onBackup: () -> Unit = {}, onBringBack: () -> Unit = {}) = Box(Modifier.fillMaxSize().background(Diary.colors.room)) {
+@Composable internal fun YourDataScreen(state: YourDataState, format: Format, onFormat: (Format) -> Unit, onBack: () -> Unit, onExport: () -> Unit, onDeleted: () -> Unit, onBackup: () -> Unit = {}, onBringBack: () -> Unit = {}, onBook: () -> Unit = {}) = Box(Modifier.fillMaxSize().background(Diary.colors.room)) {
     if (LocalDensity.current.fontScale <= 1.3f) Corner(Scene.Chest, Modifier.fillMaxSize(), alignment = Alignment.BottomCenter)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 20.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) { BackButton(onBack); Text(stringResource(R.string.data_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall) }
@@ -67,7 +68,8 @@ import kotlinx.datetime.LocalDate
             }
             if (state.entries > 0) DiaryCard { Column(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(12.dp)) { Export(state, format, onFormat, onExport) } }
             DiaryCard {
-                DiaryRow(stringResource(R.string.data_backup), detail = stringResource(R.string.data_backup_detail), icon = DiaryIcons.Cloud, onClick = onBackup)
+                if (state.entries > 0) DiaryRow(stringResource(R.string.book_title), detail = stringResource(R.string.book_detail), icon = DiaryIcons.Journal, onClick = onBook) { if (!state.plus) Badge(stringResource(R.string.book_plus)) }
+                DiaryRow(stringResource(R.string.data_backup), detail = stringResource(R.string.data_backup_detail), icon = DiaryIcons.Cloud, divided = state.entries > 0, onClick = onBackup)
                 DiaryRow(stringResource(R.string.data_bring_back), detail = stringResource(R.string.data_bring_back_detail), icon = DiaryIcons.Recent, divided = true, onClick = onBringBack)
                 DiaryRow(stringResource(R.string.deleted_title), detail = if (state.deleted == 0) stringResource(R.string.deleted_none) else pluralStringResource(R.plurals.deleted_count, state.deleted, state.deleted, TrashRepository.DAYS), icon = DiaryIcons.Delete, divided = true, onClick = onDeleted)
             }

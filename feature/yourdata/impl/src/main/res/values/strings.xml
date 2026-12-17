@@ -30,4 +30,21 @@
     <string name="data_backup_detail">Locked with your password, photos included</string>
     <string name="data_bring_back">Bring your diary back</string>
     <string name="data_bring_back_detail">From a backup in Google Drive</string>
+    <string name="book_title">Make a book</string>
+    <string name="book_detail">A PDF to print or give</string>
+    <string name="book_plus">PLUS</string>
+    <string name="book_my_diary">My diary</string>
+    <string name="book_everything">The whole diary</string>
+    <string name="book_counting">Counting the pages…</string>
+    <string name="book_about">Your fonts, papers and photos, laid out to print.</string>
+    <string name="book_days">Which days</string>
+    <string name="book_photos">Photos</string>
+    <string name="book_tracked">What you kept track of</string>
+    <string name="book_tracked_detail">A small table for each month</string>
+    <string name="book_save">Save as PDF</string>
+    <string name="book_stop">Stop</string>
+    <string name="book_making">Making your book…</string>
+    <string name="book_done">Your book is in the file you chose.</string>
+    <plurals name="book_pages"><item quantity="one">Your book, %1$d page</item><item quantity="other">Your book, %1$d pages</item></plurals>
+    <plurals name="book_photos_count"><item quantity="one">%1$d photo</item><item quantity="other">%1$d photos</item></plurals>
 </resources>

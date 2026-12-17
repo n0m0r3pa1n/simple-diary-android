@@ -7,9 +7,11 @@ import com.nmp90.mysimplediary.base.DiaryClock
 import com.nmp90.mysimplediary.calendar.api.ui.DayKey
 import com.nmp90.mysimplediary.notes.api.domain.DayFact
 import com.nmp90.mysimplediary.notes.api.domain.DayFacts
+import com.nmp90.mysimplediary.notes.api.domain.Memories
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.NotesRepository
 import com.nmp90.mysimplediary.photos.api.domain.Photos
+import com.nmp90.mysimplediary.plus.api.domain.Plus
 import com.nmp90.mysimplediary.richtext.EntryBrief
 import com.nmp90.mysimplediary.richtext.Shown
 import com.nmp90.mysimplediary.tracking.api.domain.Tracker
@@ -47,19 +49,23 @@ internal fun monthOf(day: LocalDate) = LocalDate(day.year, day.month, 1)
     val today: LocalDate, val month: LocalDate, val chosen: LocalDate, val trackers: List<Tracker> = emptyList(), val tracker: String? = null,
     /** How many entries each day has, and how it was by the chosen tracker: 1 to 5, or nothing when it was not marked. */
     val days: Map<LocalDate, Pair<Int, Int?>> = emptyMap(), val entries: List<EntryBrief> = emptyList(),
+    /** How many entries there are from this date in other years, and whether they can be opened together. */
+    val memories: Int = 0, val plus: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject @ViewModelKey @ContributesIntoMap(AppScope::class)
-class CalendarViewModel(private val notes: NotesRepository, private val facts: DayFacts, trackers: Trackers, private val photos: Photos, private val clock: DiaryClock) : ViewModel() {
+class CalendarViewModel(private val notes: NotesRepository, private val facts: DayFacts, trackers: Trackers, private val photos: Photos, memories: Memories, plus: Plus, private val clock: DiaryClock) : ViewModel() {
     private data class Choice(val month: LocalDate? = null, val day: LocalDate? = null, val tracker: String? = null)
     private val choice = MutableStateFlow(Choice())
 
+    private val past = combine(clock.days().flatMapLatest { memories.of(it) }, plus.active) { l, has -> l.size to has }
+
     val state: StateFlow<CalendarState?> = combine(clock.days(), choice) { today, c -> today to c }.flatMapLatest { (today, c) ->
         val month = c.month ?: monthOf(today); val day = c.day ?: today
-        combine(facts.between(month, month.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)), notes.ofDay(day), trackers.mine, trackers.all) { inMonth, entries, mine, all ->
+        combine(facts.between(month, month.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)), notes.ofDay(day), trackers.mine, trackers.all, past) { inMonth, entries, mine, all, (memories, has) ->
             val by = mine.firstOrNull { it.id == c.tracker }?.id ?: mine.firstOrNull()?.id
-            CalendarState(today, month, day, mine, by, inMonth.mapValues { (_, f) -> f.notes to by?.let { f.levels[it] }?.let(Trackers::level) }, entries.map { it.brief(all, photos) })
+            CalendarState(today, month, day, mine, by, inMonth.mapValues { (_, f) -> f.notes to by?.let { f.levels[it] }?.let(Trackers::level) }, entries.map { it.brief(all, photos) }, memories, has)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

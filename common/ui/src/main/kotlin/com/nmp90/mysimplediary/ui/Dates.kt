@@ -35,6 +35,10 @@ import java.util.Locale
 /** The month in the middle of a sentence: "December", but "декември". */
 @Composable fun monthInText(day: LocalDate): String = written(day, "LLLL", first = false)
 
+/** Inside a sentence, where English writes "Monday" and Bulgarian "понеделник". */
+internal fun weekdayIn(day: LocalDate, locale: Locale): String = day.toJavaLocalDate().dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+internal fun dayIn(day: LocalDate, locale: Locale): String = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(day.toJavaLocalDate())
+
 /** "December", and with the year when it is another one. */
 @Composable fun monthText(day: LocalDate, today: LocalDate): String = written(day, if (day.year == today.year) "LLLL" else "LLLLy")
 

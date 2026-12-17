@@ -1,0 +1,62 @@
+<resources>
+    <string name="insights_title">Изводи</string>
+    <string name="insights_plus">PLUS</string>
+    <string name="insights_span">Последните 30 дни</string>
+    <string name="insights_mostly">Най-често %1$s</string>
+    <string name="insights_chart_said">Отбелязани са %1$d от %2$d дни</string>
+    <string name="insights_so_far">%1$s дотук</string>
+    <string name="insights_what_goes">Какво върви с добрите ти дни?</string>
+    <string name="insights_see_plus">Виж Diary Plus</string>
+    <string name="insights_see_all">Виж всички</string>
+    <string name="insights_week">Седмицата накратко</string>
+    <string name="insights_look_back">Поглед назад</string>
+    <string name="insights_counted">Сметнато от записите ти, без AI.</string>
+    <string name="findings_title">Какво забелязахме</string>
+    <string name="findings_none">Още нищо не изпъква. И това е добре: трябват повече дни или дните ти просто си приличат.</string>
+    <string name="findings_hide">Скрий</string>
+    <string name="findings_days">Виж дните</string>
+    <string name="findings_hidden">Скрито завинаги</string>
+    <string name="findings_undo">Върни</string>
+    <string name="finding_sleep_lower">След лоша нощ се чувстваш по-зле</string>
+    <string name="finding_sleep_higher">След лоша нощ се чувстваш по-добре</string>
+    <string name="finding_tag_better">Чувстваш се по-добре в дните с %1$s</string>
+    <string name="finding_tag_lower">Чувстваш се по-зле в дните с %1$s</string>
+    <string name="finding_weekday">Най-трудният ти ден: %1$s</string>
+    <string name="finding_person">Този месец пишеш повече за %1$s</string>
+    <string name="finding_theme">Най-често пишеш за %1$s</string>
+    <string name="finding_month_better">%1$s е по-лек от %2$s</string>
+    <string name="finding_month_harder">%1$s е по-труден от %2$s</string>
+    <string name="finding_good_night">Добра нощ</string>
+    <string name="finding_bad_night">Лоша нощ</string>
+    <string name="finding_with">С %1$s</string>
+    <string name="finding_without">Без</string>
+    <string name="finding_days_are">дни: %1$s</string>
+    <string name="finding_from_sleep">Лоши нощи: %1$d, добри: %2$d</string>
+    <string name="finding_from_tag">Дни с: %1$d, без: %2$d</string>
+    <string name="finding_from_month">Отбелязани дни: %1$d и %2$d</string>
+    <string name="days_most">%1$d от %2$d дни: %3$s</string>
+    <string name="days_no_cause">Тези неща се случват заедно. Това не значи, че едното е причина за другото.</string>
+    <string name="review_good_day">Хубав ден.</string>
+    <string name="review_okay_day">Обикновен ден.</string>
+    <string name="review_hard_day">Труден ден.</string>
+    <string name="review_ends">Най-труден ден: %1$s. Най-хубав: %2$s.</string>
+    <string name="review_better_week">По-добре от предишната седмица.</string>
+    <string name="review_harder_week">По-трудно от предишната седмица.</string>
+    <string name="review_better_month">По-добре от предишния месец.</string>
+    <string name="review_harder_month">По-трудно от предишния месец.</string>
+    <plurals name="insights_streak"><item quantity="one">ден подред</item><item quantity="other">дни подред</item></plurals>
+    <plurals name="insights_month"><item quantity="one">запис този месец</item><item quantity="other">записа този месец</item></plurals>
+    <plurals name="insights_words"><item quantity="one">написана дума</item><item quantity="other">написани думи</item></plurals>
+    <plurals name="insights_missing"><item quantity="one">Отбележи как се чувстваш още %1$d ден и тук ще има какво да видиш.</item><item quantity="other">Отбележи как се чувстваш още %1$d дни и тук ще има какво да видиш.</item></plurals>
+    <plurals name="insights_locked"><item quantity="one">Имаш %1$d ден за разглеждане. Plus намира закономерностите и показва дните зад тях.</item><item quantity="other">Имаш %1$d дни за разглеждане. Plus намира закономерностите и показва дните зад тях.</item></plurals>
+    <plurals name="findings_from"><item quantity="one">От %1$d ден. Сметнато на телефона ти, без AI.</item><item quantity="other">От %1$d дни. Сметнато на телефона ти, без AI.</item></plurals>
+    <plurals name="finding_entries"><item quantity="one">%1$d запис</item><item quantity="other">%1$d записа</item></plurals>
+    <plurals name="finding_from_days"><item quantity="one">%1$d такъв ден</item><item quantity="other">%1$d такива дни</item></plurals>
+    <plurals name="days_all"><item quantity="one">Виж %1$d запис</item><item quantity="other">Виж всички %1$d записа</item></plurals>
+    <plurals name="review_entries"><item quantity="one">%1$d запис.</item><item quantity="other">%1$d записа.</item></plurals>
+    <plurals name="review_good"><item quantity="one">Добре или чудесно в %1$d от %2$d ден.</item><item quantity="other">Добре или чудесно в %1$d от %2$d дни.</item></plurals>
+    <plurals name="review_harder"><item quantity="one">По-трудно: %1$d от %2$d ден не беше добър.</item><item quantity="other">По-трудно: %1$d от %2$d дни не бяха добри.</item></plurals>
+    <plurals name="review_wrote"><item quantity="one">Написа %1$d запис.</item><item quantity="other">Написа %1$d записа.</item></plurals>
+    <plurals name="review_wrote_one"><item quantity="one">Написа %1$d запис, най-често за %2$s.</item><item quantity="other">Написа %1$d записа, най-често за %2$s.</item></plurals>
+    <plurals name="review_wrote_two"><item quantity="one">Написа %1$d запис, най-често за %2$s и %3$s.</item><item quantity="other">Написа %1$d записа, най-често за %2$s и %3$s.</item></plurals>
+</resources>

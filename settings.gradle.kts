@@ -29,4 +29,5 @@ include(":feature:applock:api", ":feature:applock:impl", ":feature:yourdata:api"
 include(":feature:widget:api", ":feature:widget:impl")
 include(":feature:journal:api", ":feature:journal:impl", ":feature:calendar:api", ":feature:calendar:impl", ":feature:search:api", ":feature:search:impl")
 include(":feature:backup:api", ":feature:backup:impl")
+include(":feature:insights:api", ":feature:insights:impl", ":feature:ask:api", ":feature:ask:impl")
 include(":e2e:tests")

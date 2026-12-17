@@ -5,6 +5,7 @@ import com.nmp90.mysimplediary.markdown.Markdown
 import com.nmp90.mysimplediary.notes.api.domain.DayFact
 import com.nmp90.mysimplediary.notes.api.domain.DayFacts
 import com.nmp90.mysimplediary.notes.api.domain.NotesSearch
+import com.nmp90.mysimplediary.notes.api.domain.Memories
 import com.nmp90.mysimplediary.notes.api.domain.Note
 import com.nmp90.mysimplediary.notes.api.domain.PhotosInUse
 import com.nmp90.mysimplediary.notes.api.domain.photoOfBackground
@@ -52,5 +53,15 @@ class StoredPhotosInUse(private val db: DiaryDatabase) : PhotosInUse {
 @Inject @ContributesBinding(AppScope::class)
 class StoredWholeDiary(private val db: DiaryDatabase) : WholeDiary {
     override suspend fun entries(): List<Note> = db.notes().everything().map { it.toNote() }
+    override val all: Flow<List<Note>> = db.notes().watchEverything().distinctUntilChanged().map { l -> l.map { it.toNote() } }
     override val size: Flow<Int> = db.notes().count(null, FIRST_DAY, LAST_DAY).distinctUntilChanged()
+}
+
+@Inject @ContributesBinding(AppScope::class)
+class StoredMemories(private val db: DiaryDatabase) : Memories {
+    override fun of(day: LocalDate): Flow<List<Note>> {
+        val date = "$day".substring(5); val short = date == "02-28" && runCatching { LocalDate(day.year, 2, 29) }.isFailure
+        return db.notes().onDates(listOfNotNull(date, if (short) "02-29" else null), "${day.year}").map { l -> l.map { it.toNote() } }.distinctUntilChanged()
+    }
+    override val first: Flow<LocalDate?> = db.notes().firstDay().map { it?.let(LocalDate::parse) }.distinctUntilChanged()
 }

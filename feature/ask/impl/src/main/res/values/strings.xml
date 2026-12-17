@@ -1,0 +1,15 @@
+<resources>
+    <string name="back_whole">Your whole diary</string>
+    <string name="back_day">Day</string>
+    <string name="back_week">Week</string>
+    <string name="back_month">Month</string>
+    <string name="back_between">%1$s to %2$s</string>
+    <string name="back_earlier">Earlier</string>
+    <string name="back_later">Later</string>
+    <string name="back_nothing">Nothing was written then.</string>
+    <string name="back_nothing_with">Nothing was written then about this.</string>
+    <string name="back_keep">Keep in my diary</string>
+    <string name="back_about">Look back at</string>
+    <string name="back_no_tags">There are no tags or people in your diary yet.</string>
+    <plurals name="back_counted"><item quantity="one">%1$d word, counted from your entries, without AI.</item><item quantity="other">%1$d words, counted from your entries, without AI.</item></plurals>
+</resources>

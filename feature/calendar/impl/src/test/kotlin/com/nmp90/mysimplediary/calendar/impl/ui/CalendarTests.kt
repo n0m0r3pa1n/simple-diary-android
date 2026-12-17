@@ -1,5 +1,10 @@
 package com.nmp90.mysimplediary.calendar.impl.ui
 
+import com.nmp90.mysimplediary.notes.api.FakeMemories
+import com.nmp90.mysimplediary.plus.api.FakePlus
+import kotlinx.coroutines.flow.first
+import com.nmp90.mysimplediary.notes.api.domain.Note
+import kotlin.time.Instant
 import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import com.nmp90.mysimplediary.base.FakeClock
@@ -36,7 +41,8 @@ class CalendarViewModelsTest {
     private val clock = FakeClock(); private val notes = FakeNotes(clock = clock); private val trackers = FakeTrackers(); private val store = ViewModelStore()
     private fun test(body: suspend TestScope.() -> Unit) = runTest(main.dispatcher) { try { body() } finally { store.clear(); runCurrent() } }
     private suspend fun write(text: String, d: LocalDate = today, track: Track? = null) = notes.save(NoteDraft(day = d, text = text, track = track))!!
-    private fun TestScope.calendar() = CalendarViewModel(notes, FakeDayFacts(notes), trackers, FakePhotos(), clock).also { store.put("c", it); it.state.launchIn(backgroundScope); runCurrent() }
+    private val plus = FakePlus()
+    private fun TestScope.calendar() = CalendarViewModel(notes, FakeDayFacts(notes), trackers, FakePhotos(), FakeMemories(notes), plus, clock).also { store.put("c", it); it.state.launchIn(backgroundScope); runCurrent() }
     private fun TestScope.day(d: LocalDate) = DayViewModel(DayKey(d), notes, FakeDayFacts(notes), trackers, FakePhotos(), clock).also { store.put("d", it); it.state.launchIn(backgroundScope); runCurrent() }
 
     @Test fun `days are colored by what is chosen, with the average, and an unmarked day has no color`() = test {
@@ -66,4 +72,21 @@ class CalendarScreenPictureTest : PictureTest() {
 class DayScreenPictureTest : PictureTest() {
     @Test fun day() = picture("day") { DayScreen(DayState(day(13), today, listOf(face(0, 5), face(1, 5), face(2, 4)), entries), {}, {}, {}, {}, {}) }
     @Test fun `an empty day`() = picture("day-empty", Views.take(3)) { DayScreen(DayState(today, today), {}, {}, {}, {}, {}) }
+}
+
+class OnThisDayScreenPictureTest : PictureTest() {
+    private fun entry(id: Long, year: Int, text: String, background: String? = null) = com.nmp90.mysimplediary.richtext.EntryBrief.of(id, LocalDate(year, 12, 14), null, text, com.nmp90.mysimplediary.richtext.Shown(com.nmp90.mysimplediary.base.Words.Plain("Feeling"), "cat", 0, 5), emptyList(), background, null) { null }
+    private val state = OnThisDayState(LocalDate(2026, 12, 14), listOf(entry(1, 2025, "# First snow of the year\nWoke up and everything was white.", "color:sky"), entry(2, 2023, "# Boxes everywhere\nFirst night in the new flat.")), listOf(2024), LocalDate(2023, 3, 4))
+    @Test fun memories() = picture("memories") { OnThisDayScreen(state, {}, {}, {}) }
+    @Test fun none() = picture("memories-none", com.nmp90.mysimplediary.testing.Views.take(1)) { OnThisDayScreen(OnThisDayState(LocalDate(2026, 12, 14), first = LocalDate(2026, 3, 4)), {}, {}, {}) }
+}
+
+class OnThisDayViewModelTest {
+    @get:org.junit.Rule val main = com.nmp90.mysimplediary.base.MainDispatcherRule()
+    private fun state(vararg days: LocalDate) = kotlinx.coroutines.runBlocking { val n = FakeNotes(days.mapIndexed { i, d -> Note(i + 1L, d, null, "ден $d", changed = Instant.fromEpochMilliseconds(0)) }); OnThisDayViewModel(FakeMemories(n), FakeTrackers(), FakePhotos(), com.nmp90.mysimplediary.base.FakeClock()).state.first { it != null }!! }
+    @Test fun `years without an entry are named, but not those before the diary`() {
+        state(LocalDate(2025, 12, 14), LocalDate(2022, 3, 1)).run { assertThat(entries).hasSize(1); assertThat(empty).containsExactly(2024, 2023, 2022).inOrder(); assertThat(first).isEqualTo(LocalDate(2022, 3, 1)) }
+        // The diary began after this date of its first year, so that year has nothing to miss.
+        assertThat(state(LocalDate(2024, 12, 20), LocalDate(2025, 12, 14)).empty).isEmpty(); state().run { assertThat(entries).isEmpty(); assertThat(empty).isEmpty(); assertThat(first).isNull() }
+    }
 }

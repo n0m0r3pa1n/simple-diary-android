@@ -101,12 +101,14 @@ internal class PlusActions(val onClose: () -> Unit = {}, val onChoose: (Term) ->
 
 private class Good(val text: Int, vararg val of: Wanted)
 private val Goods = listOf(
+    Good(R.string.plus_gives_insights, Wanted.Insights), Good(R.string.plus_gives_past, Wanted.OnThisDay, Wanted.Book),
     Good(R.string.plus_gives_photos, Wanted.Photos), Good(R.string.plus_gives_backup, Wanted.Backup), Good(R.string.plus_gives_looks, Wanted.Place, Wanted.Background, Wanted.Font, Wanted.AppIcon),
     Good(R.string.plus_gives_own, Wanted.OwnPhoto, Wanted.OwnFont), Good(R.string.plus_gives_day, Wanted.Reminders, Wanted.Questions, Wanted.Templates),
 )
 private val Wanted.free get() = when (this) {
     Wanted.Place -> R.string.plus_place; Wanted.Background -> R.string.plus_background; Wanted.Font -> R.string.plus_font; Wanted.Photos -> R.string.plus_photos; Wanted.OwnPhoto -> R.string.plus_own_photo; Wanted.OwnFont -> R.string.plus_own_font
     Wanted.AppIcon -> R.string.plus_app_icon; Wanted.Reminders -> R.string.plus_reminders; Wanted.Questions -> R.string.plus_questions; Wanted.Templates -> R.string.plus_templates; Wanted.Backup -> R.string.plus_backup
+    Wanted.Insights -> R.string.plus_insights; Wanted.OnThisDay -> R.string.plus_on_this_day; Wanted.Book -> R.string.plus_book
 }
 
 @Composable private fun Goods() = Column(Modifier.padding(vertical = 4.dp), Arrangement.spacedBy(9.dp)) {
@@ -158,8 +160,8 @@ private val Wanted.free get() = when (this) {
     if (said != null && (state.offers !is Offers.None || state.said == Said.NothingToRestore)) Told(stringResource(said))
     if (state.has) { MainButton(stringResource(R.string.plus_back), actions.onClose); return@Column }
     val offer = (state.offers as? Offers.There)?.all?.firstOrNull { it.term == state.chosen }
-    // With large letters the prices may be out of sight, and nobody should agree to one that is not seen.
-    if (offer != null && LocalDensity.current.fontScale > 1.3f) Text(if (offer.term == Term.Year) yearly(offer) else offer.price, Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+    // The prices may be out of sight above, and nobody should agree to one that is not seen.
+    if (offer != null) Text(if (offer.term == Term.Year) yearly(offer) else offer.price, Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
     if (offer != null) MainButton(stringResource(if (offer.trialDays > 0) R.string.plus_start_trial else if (offer.term == Term.Forever) R.string.plus_buy_once else R.string.plus_subscribe), actions.onBuy, enabled = !state.busy)
     if (offer != null && offer.term != Term.Forever) Text(stringResource(R.string.plus_cancel), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     TextButton(actions.onRestore, Modifier.heightIn(min = 48.dp), enabled = !state.busy) { Text(stringResource(R.string.plus_restore)) }
